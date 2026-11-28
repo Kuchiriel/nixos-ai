@@ -269,7 +269,9 @@ def f201_summary() -> str:
         d = json.loads(p.read_text(encoding='utf-8'))
         ok = (d['val_loss'] <= 1.4104 and d['acc'] >= 0.6299
               and 1.4258 - d['val_loss'] >= 0.015)
-        melhor = d['val_loss'] <= 1.4134 and d['acc'] >= 0.6298
+        # F200 e' o melhor medido atual (1,4108/0,6315) — F199 1,4134 era
+        # o baseline da frente, nao o recorde comparativo.
+        melhor = d['val_loss'] <= 1.4108 and d['acc'] >= 0.6315
         return (f"F201 MODELO REAL seed46: val={d['val_loss']} acc={d['acc']} "
                 f"tokens/s={d['tokens_per_second']} VRAM={d['peak_vram_bytes']} "
                 + ('GATE PASSOU — novo baseline promovido' if ok else
