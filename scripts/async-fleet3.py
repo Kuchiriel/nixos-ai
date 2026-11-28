@@ -21,6 +21,20 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'F143-local',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/f143-local.json'),
+        'task': 'improver-termux-fast: termux/F143-calibracao-temperatura',
+        'reason': 'F143: aguardando migracao local',
+    },
+    {
+        'id': 'F144-local',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/f144-local.json'),
+        'task': 'improver-termux-fast: termux/F144-robustez-calibracao',
+        'reason': 'F144: aguardando migracao local',
+    },
+    {
         'id': 'F172-tag-revelacao',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/f172-reveal.json'),
@@ -168,6 +182,51 @@ def ping(text: str, kind: str = 'msg') -> tuple[str, str]:
     rc, dm = phone(DIRECT, MY_SID, text[:800], '--kind', kind,
                    '--from', 'poller-async')
     return bus[:120], f'rc={rc} {dm[:120]}'
+
+
+def f143_local_summary() -> str:
+    p = HERE / 'work/hybrid/f143-local.json'
+    if not p.exists():
+        return 'F143-local: JSON ainda nao existe'
+    try:
+        rows = json.loads(p.read_text(encoding='utf-8'))['results']
+        ctrl = {r['d']: r for r in rows if not r['anchored']}
+        anch = {r['d']: r for r in rows if r['anchored']}
+        parts, ok = [], True
+        for dim in sorted(ctrl):
+            c, a = ctrl[dim], anch[dim]
+            de = round(a['before']['ece'] - c['before']['ece'], 4)
+            dv = round(a['before']['val_loss'] - c['before']['val_loss'], 4)
+            da = round(a['before']['acc'] - c['before']['acc'], 4)
+            good = de <= -0.01 and dv <= 0.02 and da >= -0.01
+            ok = ok and good
+            parts.append(f"d{dim} dECE={de:+.4f} dval={dv:+.4f} dacc={da:+.4f}")
+        return ('F143 LOCAL (GPU host, gate original): ' + ' | '.join(parts)
+                + ('. GATE PASSOU' if ok else '. GATE NAO PASSOU'))
+    except Exception as e:
+        return f'F143-local: falha no gate: {type(e).__name__}: {e}'
+
+
+def f144_local_summary() -> str:
+    p = HERE / 'work/hybrid/f144-local.json'
+    if not p.exists():
+        return 'F144-local: JSON ainda nao existe'
+    try:
+        rows = json.loads(p.read_text(encoding='utf-8'))['results']
+        ctrl = {r['d']: r for r in rows if not r['anchored']}
+        anch = {r['d']: r for r in rows if r['anchored']}
+        parts, ok = [], True
+        for dim in sorted(ctrl):
+            c, a = ctrl[dim]['before'], anch[dim]['before']
+            dv = round(a['val_loss'] - c['val_loss'], 4)
+            da = round(a['acc'] - c['acc'], 4)
+            good = dv <= 0.02 and da >= -0.01
+            ok = ok and good
+            parts.append(f"d{dim} dval={dv:+.4f} dacc={da:+.4f}")
+        return ('F144 LOCAL (GPU host, seed43, gate original): ' + ' | '.join(parts)
+                + ('. GATE PASSOU' if ok else '. GATE NAO PASSOU'))
+    except Exception as e:
+        return f'F144-local: falha no gate: {type(e).__name__}: {e}'
 
 
 def f143_summary(out: Path, fname: str = 'f143-calibracao.json', label: str = 'F143') -> str:
@@ -472,7 +531,11 @@ def main() -> None:
                         job['reason'] += ' | output=' + (b or a)[:120]
             if not ok:
                 continue
-            if job['id'] == 'F172-tag-revelacao':
+            if job['id'] == 'F143-local':
+                job['reason'] = f143_local_summary()
+            elif job['id'] == 'F144-local':
+                job['reason'] = f144_local_summary()
+            elif job['id'] == 'F172-tag-revelacao':
                 job['reason'] = f172_summary()
             elif job['id'] == 'F171-quant-tag-cega':
                 job['reason'] = f171_summary()
