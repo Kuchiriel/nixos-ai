@@ -36,7 +36,11 @@ from pathlib import Path
 HOME = Path.home()
 STATE = Path(os.environ.get("JARVIS_STATE_DIR", str(HOME / ".local/state/jarvis")))
 COOLDOWN = STATE / "provider-cooldown.json"
-SERVE = os.environ.get("AGENTS_OC_URL", "http://127.0.0.1:4599")
+# (28/11, medido) O opencode-serve escuta SÓ no IP da tailnet
+# (opencode serve --hostname 100.121.100.103 --port 4599); o
+# loopback da recusa a conexao. Medido: 127.0.0.1:4599 -> 000 e
+# 100.121.100.103:4599 -> 200.
+SERVE = os.environ.get("AGENTS_OC_URL", "http://100.121.100.103:4599")
 ENVFILE = HOME / ".config/opencode/server.env"
 # (27/11, medido) O timeout POR TENTATIVA tem de caber no orcamento do
 # CHAMADOR. O provider-guard roda este script com
@@ -238,7 +242,15 @@ def _catalog_id(model: dict | None) -> str:
     1a tentativa da rotacao e a remocao dele era um no-op.
 
     Aqui devolvemos o id do catalogo REAL: procuramos a entrada cujo
-    caminho termina com o id da sessao (e pertence ao mesmo provider).
+    model_id (a parte depois do provider) e' igual ao id da sessao.
+
+    (28/11, medido) O early return `if "/" in mid: return mid` (do commit
+    e893c4d1) FAZIA a busca ser pulada justamente no caso que mais importa:
+    a API devolve o id DENTRO do provider, e 52 dos 70 ids do catalogo tem
+    barra no model_id (nvidia/minimaxai/..., nvidia/nvidia/nemotron-3-ultra...,
+    groq/openai/gpt-oss-120b). Medido nas sessoes vivas: 41 de 50 (82%) com
+    catalog_id fora do catalogo, e a 1a tentativa da rotacao morria com
+    "Model unavailable". A busca agora acontece SEMPRE.
     """
     if not isinstance(model, dict):
         return ""
@@ -246,20 +258,23 @@ def _catalog_id(model: dict | None) -> str:
     if not mid:
         return ""
     provider = str(model.get("providerID") or "")
-    if "/" in mid:
-        return mid
-    # o catalogo e a fonte da verdade do id completo
+    # o catalogo e' a fonte da verdade do id completo
     for m in registry_models():
         cid = str(m.get("id") or
                   f"{m.get('provider_id','')}/{m.get('model_id','')}".strip("/"))
         if not cid:
             continue
-        # o catalogo tem `google/gemma-4-31b-it` e a sessao devolve
-        # `gemma-4-31b-it`: compara o ULTIMO segmento do caminho
-        if cid.split("/")[-1] != mid:
+        # o model_id do catalogo e' a parte depois do provider:
+        # `nvidia/google/gemma-4-31b-it` -> `google/gemma-4-31b-it`, que e'
+        # o id que a sessao devolve (a API entrega o id DENTRO do provider).
+        # A sessao tambem pode devolver o id SEM a barra interna
+        # (`gemma-4-31b-it`): os dois casos casam com o catalogo.
+        model_id = cid.split("/", 1)[1] if "/" in cid else cid
+        if model_id != mid and model_id.split("/")[-1] != mid and cid != mid:
+            continue
             continue
         if provider and not cid.startswith(provider + "/"):
-            # mesmo id em outro provider: nao e o nosso
+            # mesmo id em outro provider: nao e' o nosso
             continue
         return cid
     return f"{provider}/{mid}" if provider else mid

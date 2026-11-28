@@ -147,6 +147,48 @@ def test_o_id_da_sessao_aceita_o_caminho_completo(am):
     assert am._catalog_id(sessao) == "nvidia/google/gemma-4-31b-it"
 
 
+def test_o_id_real_da_api_com_barra_interna_casa_com_o_catalogo(am):
+    """(28/11, medido) O caso REAL da API: o id DENTRO do provider, com a
+    barra do vendor.
+
+    Medido nas sessoes vivas: a API devolve providerID=nvidia e
+    id=minimaxai/minimax-m3.1-flash (ou google/gemma-4-31b-it), e o
+    catalogo usa o caminho completo nvidia/minimaxai/minimax-m3.1-flash.
+    O early return `if "/" in mid: return mid` (do commit e893c4d1) pulava
+    a busca do catalogo justamente nesse caso: 52 dos 70 ids do catalogo tem
+    barra no model_id, e 41 de 50 sessoes vivas ficavam com catalog_id fora
+    do catalogo (82%). A 1a tentativa da rotacao morria com
+    "Model unavailable" e sobrava so 1 tentativa real.
+    """
+    for sessao, esperado in (
+        ({"id": "minimaxai/minimax-m3.1-flash", "providerID": "nvidia"},
+         "nvidia/minimaxai/minimax-m3.1-flash"),
+        ({"id": "google/gemma-4-31b-it", "providerID": "nvidia"},
+         "nvidia/google/gemma-4-31b-it"),
+        ({"id": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning",
+          "providerID": "nvidia"},
+         "nvidia/nvidia/nemotron-3-nano-omni-30b-a3b-reasoning"),
+        ({"id": "gemini-2.5-flash", "providerID": "gemini"},
+         "gemini/gemini-2.5-flash"),
+    ):
+        cid = am._catalog_id(sessao)
+        assert cid == esperado, (
+            f"o id real da API nao casou com o catalogo: {cid!r} != {esperado!r}")
+
+
+def test_o_id_do_catalogo_existe_depois_da_resolucao(am):
+    """(28/11) O contract: o id devolvido tem de EXISTIR no catalogo, porque
+    e' a chave que o cooldown usa (provider-cooldown.json e' lido pelo
+    agent-model.py e pelo team.py)."""
+    regids = {m.get("id") or
+              f"{m.get('provider_id','')}/{m.get('model_id','')}".strip("/")
+              for m in am.registry_models()}
+    for sessao in ({"id": "minimaxai/minimax-m3.1-flash", "providerID": "nvidia"},
+                   {"id": "google/gemma-4-31b-it", "providerID": "nvidia"}):
+        cid = am._catalog_id(sessao)
+        assert cid in regids, f"id fora do catalogo: {cid!r}"
+
+
 def test_o_id_vazio_nao_quebra(am):
     assert am._catalog_id({}) == ""
     assert am._catalog_id(None) == ""
