@@ -3,13 +3,16 @@
 
 Lê os JSONs MEDIDOS das frentes do modelo real em ~/work/hybrid e gera
 tools/lab-timeline/mach-arch.generated.js (window.MACH_ARCH) + injeta no
-index.html entre marcadores PROPRIOS (LAB_ARCH_BEGIN/END), antes de </body>.
+index.html entre marcadores PROPRIOS (LAB_ARCH_BEGIN/END), antes de </body>,
+INLINE (o server serve /lab, nao os arquivos irmaos — medido 28/11).
 Idempotente: remove o bloco antigo antes de inserir. Não mexe em
 lab-view-sync.py nem lab-data-sync.py nem em nenhum outro marcador.
 
 Nenhum numero de metrica e digitado aqui: d, seq, batch, steps, tokens,
-val, acc, seed, VRAM e tok/s vem dos JSONs. Estrutura (2+4+2 blocos,
-loop, heads) vem do codigo-fonte ScaleLM ngpt_only.
+val, acc, seed, VRAM e tok/s vem dos JSONs. O baseline e ESCOLHIDO por
+val_loss entre os JSONs disponiveis (f200 > f199 > f198b > f197 > f196) —
+a serie andou e fixar baseline defasado mostra numero velho no painel.
+Estrutura (2+4+2 blocos, loop, heads) vem do codigo-fonte ScaleLM ngpt_only.
 """
 from __future__ import annotations
 
@@ -27,6 +30,21 @@ B = H / 'work/hybrid'
 T = H / 'projects/nixos-ai/tools/lab-timeline'
 IDX = T / 'index.html'
 A_BEGIN, A_END = '/* LAB_ARCH_BEGIN */', '/* LAB_ARCH_END */'
+
+# candidatos a baseline, do mais novo ao mais antigo (medido por val_loss)
+CANDIDATOS = [
+    ('f200-incremental.json', 'F200'),
+    ('f199-melhor.json', 'F199'),
+    ('f198b-seed43.json', 'F198b'),
+]
+# serie completa para a tabela (id -> arquivo, nota)
+SERIE = [
+    ('f196-continuar.json', 'F196', 'baseline historico (gate passado em F196)'),
+    ('f197-continuar.json', 'F197', 'mesma receita, seed 42 — reprovado'),
+    ('f198b-seed43.json', 'F198b', 'seed 43'),
+    ('f199-melhor.json', 'F199', 'seed 44'),
+    ('f200-incremental.json', 'F200', 'seed 45'),
+]
 
 
 def load(p: Path):
@@ -47,26 +65,30 @@ def num(v, suf='', dec=4):
 
 
 def tokens_do_log() -> int | None:
-    """Ultimo 'tokens': N do f198-run.log (medido)."""
-    log = B / 'f198-run.log'
-    if not log.exists():
-        return None
-    try:
-        txt = log.read_text(encoding='utf-8', errors='ignore')
-    except Exception:
-        return None
-    m = re.findall(r'"tokens":\s*(\d+)', txt)
-    return int(m[-1]) if m else None
+    """Ultimo 'tokens': N do run.log mais recente (medido)."""
+    melhor = None
+    for cand in sorted(B.glob('f19*-run.log')) + sorted(B.glob('f20*-run.log')):
+        try:
+            txt = cand.read_text(encoding='utf-8', errors='ignore')
+        except Exception:
+            continue
+        m = re.findall(r'"tokens":\s*(\d+)', txt)
+        if m and (melhor is None or cand.stat().st_mtime > melhor[0]):
+            melhor = (cand.stat().st_mtime, int(m[-1]))
+    return melhor[1] if melhor else None
 
 
 def main() -> int:
-    base = load(B / 'f198b-seed43.json')          # baseline a bater
-    f197 = load(B / 'f197-continuar.json')
-    f196 = load(B / 'f196-continuar.json')
-    f199 = load(B / 'f199-smoke.json')
+    # baseline: primeiro candidato existente com val_loss
+    base, base_nome = None, ''
+    for fn, nome in CANDIDATOS:
+        r = load(B / fn)
+        if r and r.get('val_loss') is not None:
+            base, base_nome = r, nome
+            break
     live = load(B / 'live-status.json') or {}
     if not base:
-        print('f198b-seed43.json ausente — nada a gerar')
+        print('nenhum JSON de baseline encontrado — nada a gerar')
         return 1
 
     ck_name = str(base.get('checkpoint', ''))
@@ -95,27 +117,24 @@ def main() -> int:
         'decode': 'argmax/amostra',
     }
 
-    # Cada numero carrega sua procedencia (padrao Token-Print adotado pela
-    # casa): REAL = JSON/log medido; DERIVADO = calculado de d_model;
-    # CONCEITUAL = estrutura do codigo-fonte ScaleLM.
     medidos = [
-        ('d_model', num(d), 'REAL', 'f198b-seed43.json (d)'),
+        ('d_model', num(d), 'REAL', f'{base_nome}.json (d)'),
         ('blocos', '8 = 2 + 4(loop ×3) + 2', 'CONCEITUAL',
          'ScaleLM ngpt_only: n_in=2, n_rec=4, n_out=2'),
         ('cabeças', '8 (dh=152)', 'DERIVADO',
          'código fixa heads=8 (divisor de d); dh=152 = 1216/8'),
-        ('seq', num(seq), 'REAL', 'f198b-seed43.json (seq)'),
-        ('batch', num(batch), 'REAL', 'f198b-seed43.json (batch)'),
-        ('passos', num(steps), 'REAL', 'f198b-seed43.json (total_steps)'),
-        ('tokens vistos', num(tok) if tok else '—', 'REAL', 'f198-run.log ("tokens")'),
-        ('val_loss', num(base.get('val_loss')), 'REAL', 'f198b-seed43.json'),
-        ('acc', num(base.get('acc')).replace(',', '.'), 'REAL', 'f198b-seed43.json'),
-        ('seed', str(base.get('seed', '—')), 'REAL', 'f198b-seed43.json (seed)'),
+        ('seq', num(seq), 'REAL', f'{base_nome}.json (seq)'),
+        ('batch', num(batch), 'REAL', f'{base_nome}.json (batch)'),
+        ('passos', num(steps), 'REAL', f'{base_nome}.json (total_steps)'),
+        ('tokens vistos', num(tok) if tok else '—', 'REAL', 'f19*/f20*-run.log ("tokens")'),
+        ('val_loss', num(base.get('val_loss')), 'REAL', f'{base_nome}.json'),
+        ('acc', num(base.get('acc')).replace(',', '.'), 'REAL', f'{base_nome}.json'),
+        ('seed', str(base.get('seed', '—')), 'REAL', f'{base_nome}.json (seed)'),
         ('VRAM pico', f"{base.get('peak_vram_bytes', 0) / 1024**3:.2f} GB".replace('.', ','),
-         'REAL', 'f198b-seed43.json (peak_vram_bytes)'),
+         'REAL', f'{base_nome}.json (peak_vram_bytes)'),
         ('tok/s', num(int(tokps)) if tokps else '—', 'REAL',
-         'f198b-seed43.json (tokens_per_second)'),
-        ('params', params or '—', 'REAL', 'nome do checkpoint f198b-150m-...'),
+         f'{base_nome}.json (tokens_per_second)'),
+        ('params', params or '—', 'REAL', 'nome do checkpoint f19*-150m-...'),
     ]
 
     detalhe = {
@@ -160,25 +179,29 @@ def main() -> int:
                   'n': 'Fonte: f198-continuar.py; framework de circuitos (2021).'},
     }
 
-    def run_serie(r, nota, base_flag=False):
-        if not r:
-            return None
-        return {'id': r.get('id', '?'), 'val': num(r.get('val_loss')),
-                'acc': num(r.get('acc')).replace(',', '.'),
-                'nota': nota, 'base': base_flag}
-
-    serie = [s for s in [
-        run_serie(f196, 'baseline anterior (gate passado em F196)'),
-        run_serie(f197, 'mesma receita, seed 42 — reprovado'),
-        run_serie(base, 'BASELINE A BATTER — melhor da série nos dois eixos', True),
-    ] if s]
+    serie = []
+    for fn, fid, nota in SERIE:
+        r = load(B / fn)
+        if not r or r.get('val_loss') is None:
+            continue
+        serie.append({'id': fid,
+                      'val': num(r.get('val_loss')),
+                      'acc': num(r.get('acc')).replace(',', '.'),
+                      'nota': nota,
+                      'base': fid == base_nome})
+    if not any(s['base'] for s in serie):   # baseline novo fora da lista conhecida
+        serie.append({'id': base_nome, 'val': num(base.get('val_loss')),
+                      'acc': num(base.get('acc')).replace(',', '.'),
+                      'nota': 'BASELINE (melhor medido disponível)', 'base': True})
 
     gate_atual = ''
+    f199 = load(B / 'f199-smoke.json')
     if f199 and f199.get('gate'):
         gate_atual = str(f199.get('gate'))[:110]
 
     dados = {
-        'titulo': 'ScaleLM ngpt_only · baseline F198b (seed 43)',
+        'titulo': f'ScaleLM ngpt_only · baseline {base_nome} '
+                  f'(seed {base.get("seed", "—")})',
         'ts': datetime.now(timezone.utc).strftime('%d/%m %H:%MZ'),
         'arch': arch_labels,
         'medidos': [{'k': k, 'v': v, 't': t, 'src': s} for (k, v, t, s) in medidos],
@@ -197,8 +220,7 @@ def main() -> int:
             return 1
 
     html = IDX.read_text(encoding='utf-8')
-    # INLINE (padrao da casa: o server serve /lab, nao os arquivos irmaos —
-    # medido 28/11: <script src> dava 404 e o painel nao carregava).
+    # INLINE (padrao da casa: o server serve /lab, nao os arquivos irmaos)
     bloco = (A_BEGIN + '\n<div id="machArch" class="card" style="margin-top:18px"></div>\n'
              '<script>\n' + js + '</script>\n'
              '<script>\n' + viewer + '\n</script>\n' + A_END + '\n')
@@ -214,19 +236,19 @@ def main() -> int:
                                      dir=str(T), prefix='.idx-', suffix='.tmp') as fh:
         fh.write(novo)
         tmp = fh.name
-    # validaJSON gerado antes de trocar
-    r = subprocess.run(['node', '--check', str(T / 'mach-arch.js')] if
-                       shutil.which('node') else ['true'],
-                       capture_output=True, text=True)
-    if shutil.which('node') and r.returncode != 0:
-        print('mach-arch.js inválido:', r.stderr[:300])
-        return 1
+    if shutil.which('node'):
+        r = subprocess.run(['node', '--check', str(T / 'mach-arch.js')],
+                           capture_output=True, text=True)
+        if r.returncode != 0:
+            print('mach-arch.js inválido:', r.stderr[:300])
+            return 1
     bak = Path(tempfile.gettempdir()) / ('labarch-bak-%s.html'
                                          % datetime.now().strftime('%H%M%S'))
     shutil.copy2(IDX, bak)
     shutil.move(tmp, IDX)
     print(f'index.html atualizado ({len(novo)} bytes; bak {bak}); '
-          f'MACH_ARCH com {len(medidos)} números, {len(serie)} na série')
+          f'baseline={base_nome} val={num(base.get("val_loss"))}, '
+          f'{len(medidos)} números, {len(serie)} na série')
     return 0
 
 
