@@ -156,6 +156,30 @@
     return s + '</div>';
   }
 
+  function markdown() {
+    var L = [];
+    L.push('### ' + D.titulo + '  (gerado ' + D.ts + ' pelo /lab · mach-arch)');
+    L.push('');
+    L.push('**Medido:**');
+    (D.medidos || []).forEach(function (n) {
+      L.push('- ' + n.k + ': `' + n.v + '` (' + n.t + ' — ' + n.src + ')');
+    });
+    L.push('');
+    L.push('| frente | val_loss | acc | leitura |');
+    L.push('|---|---|---|---|');
+    (D.serie || []).forEach(function (r) {
+      L.push('| ' + r.id + (r.base ? ' (baseline)' : '') + ' | ' + r.val + ' | '
+        + r.acc + ' | ' + r.nota + ' |');
+    });
+    if (D.gate_atual) { L.push(''); L.push('Gate atual: `' + D.gate_atual + '`'); }
+    var viva = (D.frente_viva || []).filter(function (f) { return !!f; });
+    if (viva.length) { L.push('Em execução: ' + viva.join(', ')); }
+    L.push('');
+    L.push('Procedência: REAL = JSON/log medido · DERIVADO = calculado de '
+      + 'd_model · CONCEITUAL = estrutura do código ScaleLM.');
+    return L.join('\n');
+  }
+
   // ---- render -----------------------------------------------------------------
   var modo = 'treino';
   var serieIdx = -1;   // -1 = segue o baseline marcado no JSON
@@ -259,6 +283,10 @@
            + 'padding:4px 12px;font-size:12px;cursor:pointer" '
            + 'title="rolar ate a maquina 3D existente do /lab">ver em 3D ↓</button>'
          : '')
+      + '<button id="archExport" style="background:' + COR.card + ';color:'
+      + COR.txt + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
+      + 'padding:4px 12px;font-size:12px;cursor:pointer" '
+      + 'title="copiar o estado medido em markdown">exportar markdown</button>'
       + '</div>'
       + svgAll()
       + '<div id="archDetalhe"></div>'
@@ -301,6 +329,38 @@
         var alvo = document.getElementById('lab3dCanvas');
         if (alvo && alvo.scrollIntoView) {
           alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    }
+    var bx = document.getElementById('archExport');
+    if (bx) {
+      bx.addEventListener('click', function () {
+        var md = markdown();
+        var box = document.getElementById('archExportBox');
+        function fallback() {
+          if (!box) {
+            box = document.createElement('div');
+            box.id = 'archExportBox';
+            box.style.marginTop = '10px';
+            host.appendChild(box);
+          }
+          box.innerHTML = '<textarea readonly style="width:100%;height:180px;'
+            + 'background:' + COR.bg + ';color:' + COR.txt + ';border:1px solid '
+            + COR.linha + ';border-radius:8px;padding:10px;font-size:12px;'
+            + 'font-family:monospace"></textarea>';
+          var ta = box.querySelector('textarea');
+          ta.value = md;
+          ta.focus();
+          ta.select();
+          bx.textContent = 'selecione e copie (clipboard indisponível)';
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md).then(function () {
+            bx.textContent = 'copiado!';
+            setTimeout(function () { bx.textContent = 'exportar markdown'; }, 2000);
+          }, fallback);
+        } else {
+          fallback();
         }
       });
     }
