@@ -21,6 +21,13 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'F198-modelo-108k',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/f198-continuar.json'),
+        'task': 'improver-termux-fast: termux/F198-modelo-128k',
+        'reason': 'F198: aguardando modelo real F196->108k apos F197 reprovado',
+    },
+    {
         'id': 'F197-modelo-104k',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/f197-continuar.json'),
@@ -210,6 +217,21 @@ def ping(text: str, kind: str = 'msg') -> tuple[str, str]:
     rc, dm = phone(DIRECT, MY_SID, text[:800], '--kind', kind,
                    '--from', 'poller-async')
     return bus[:120], f'rc={rc} {dm[:120]}'
+
+
+def f198_summary() -> str:
+    p = HERE / 'work/hybrid/f198-continuar.json'
+    if not p.exists():
+        return 'F198: JSON ainda nao existe (treino do modelo real em curso)'
+    try:
+        d = json.loads(p.read_text(encoding='utf-8'))
+        ok = d['val_loss'] <= 1.4058 and d['acc'] >= 0.6267
+        return (f"F198 MODELO REAL (F196->108k): val={d['val_loss']} acc={d['acc']} "
+                f"tokens/s={d['tokens_per_second']} VRAM={d['peak_vram_bytes']} "
+                + ('GATE PASSOU (novo melhor)' if ok
+                   else 'GATE NAO PASSOU — F196 segue melhor; sem renegociar'))
+    except Exception as e:
+        return f'F198: falha no gate: {type(e).__name__}: {e}'
 
 
 def f197_summary() -> str:
@@ -629,7 +651,9 @@ def main() -> None:
                         job['reason'] += ' | output=' + (b or a)[:120]
             if not ok:
                 continue
-            if job['id'] == 'F197-modelo-104k':
+            if job['id'] == 'F198-modelo-108k':
+                job['reason'] = f198_summary()
+            elif job['id'] == 'F197-modelo-104k':
                 job['reason'] = f197_summary()
             elif job['id'] == 'F196-modelo-real-lr1e5':
                 job['reason'] = f196_summary()
