@@ -162,7 +162,9 @@
     const box = document.createElement('div');
     box.id = 'labSamples';
     box.innerHTML = '<b style="color:#79c0ff;font:600 13px ui-monospace,monospace">' +
-      'Amostras humanas · ' + S.length + ' textos · tags ficam neste navegador</b>' +
+      'Galeria · ' + S.length + ' textos reais (F52) · tags ficam neste navegador</b>' +
+      '<div style="font:11px ui-monospace,monospace;color:#8b949e">' +
+      (window.LAB_GALLERY_NOTE || 'amostras de mini-modelo — texto pode ser repetitivo') + '</div>' +
       '<div id="labSampleGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:8px"></div>';
     document.body.insertBefore(box, document.body.firstChild);
     const grid = document.getElementById('labSampleGrid');

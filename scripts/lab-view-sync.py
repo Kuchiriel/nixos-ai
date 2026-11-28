@@ -32,13 +32,24 @@ def main() -> int:
         live_js = live_js.replace('/* ' + marker + ' */', '')
     status = json.loads(LIVE.read_text(encoding='utf-8')) if LIVE.exists() else {}
     live_data = 'window.LAB_LIVE=' + json.dumps(status, ensure_ascii=False) + ';\n'
-    sp = H / 'work/hybrid/f171-quant.json'
-    if not sp.exists():
-        sp = H / 'work/hybrid/f170-samples.json'
+    sp = H / 'work/hybrid/lab-gallery-samples.json'
     if sp.exists():
         sd = json.loads(sp.read_text(encoding='utf-8'))
-        flat = sd.get('samples') or [s for r in sd.get('runs', []) for s in r.get('samples', [])]
+        flat = sd.get('samples', [])
         live_data += 'window.LAB_SAMPLES=' + json.dumps(flat, ensure_ascii=False) + ';\n'
+        live_data += ('window.LAB_REVEAL=' + json.dumps(
+            [{'pair': f'real-{i}', 'A': 'F52·amostra A', 'B': 'F52·amostra B'}
+             for i in range(15)], ensure_ascii=False) + ';\n')
+        live_data += ('window.LAB_GALLERY_NOTE=' + json.dumps(
+            sd.get('note', ''), ensure_ascii=False) + ';\n')
+    else:
+        sp = H / 'work/hybrid/f171-quant.json'
+        if not sp.exists():
+            sp = H / 'work/hybrid/f170-samples.json'
+        if sp.exists():
+            sd = json.loads(sp.read_text(encoding='utf-8'))
+            flat = sd.get('samples') or [s for r in sd.get('runs', []) for s in r.get('samples', [])]
+            live_data += 'window.LAB_SAMPLES=' + json.dumps(flat, ensure_ascii=False) + ';\n'
     mp = H / 'work/hybrid/f180-gallery.json'
     if mp.exists():
         md = json.loads(mp.read_text(encoding='utf-8'))
