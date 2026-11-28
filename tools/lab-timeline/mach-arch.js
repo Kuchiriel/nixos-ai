@@ -152,11 +152,18 @@
     s += fluxo() + residual() + loopGroup() + saida() + gradientes();
     return s + '</svg>';
   }
+  function badge(t) {
+    var cor = t === 'REAL' ? COR.acc : (t === 'DERIVADO' ? COR.head : COR.sub);
+    return '<span title="' + esc('procedência: ' + t) + '" style="border:1px solid '
+      + cor + ';color:' + cor + ';border-radius:4px;padding:0 4px;font-size:9px;'
+      + 'margin-left:4px;vertical-align:1px">' + esc(t) + '</span>';
+  }
   function numeros() {
-    var m = D.medidos, out = '';
-    Object.keys(m).forEach(function (k) {
+    var out = '';
+    (D.medidos || []).forEach(function (n) {
       out += '<span style="margin-right:16px;white-space:nowrap"><span style="color:'
-        + COR.sub + '">' + esc(k) + '</span> <b>' + esc(m[k]) + '</b></span>';
+        + COR.sub + '">' + esc(n.k) + '</span> <b>' + esc(n.v) + '</b>'
+        + '<span title="' + esc(n.src) + '">' + badge(n.t) + '</span></span>';
     });
     return out;
   }
@@ -193,6 +200,11 @@
       + '<div style="margin-top:12px;font-size:12px;line-height:2">' + numeros() + '</div>'
       + '<div style="margin-top:6px;font-size:12px;color:' + COR.sub + '">Série medida '
       + '(baseline a bater em verde):</div>' + serie()
+      + '<div style="margin-top:8px;font-size:10px;color:' + COR.sub + '">Procedência '
+      + '(padrão Token-Print): ' + badge('REAL') + ' JSON/log medido &nbsp; '
+      + badge('DERIVADO') + ' calculado de d_model &nbsp; '
+      + badge('CONCEITUAL') + ' estrutura do código ScaleLM. Passe o mouse em cada '
+      + 'badge para a fonte primária.</div>'
       + '<p style="color:' + COR.sub + '; font-size:11px;margin:10px 0 0">'
       + 'Níveis progressivos segundo <b>Transformer Explainer</b> (CHI 2026); views de '
       + 'treino/inferência segundo <b>AnimatedLLM</b> (arXiv 2601.04213); residual stream '

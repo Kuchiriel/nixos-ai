@@ -95,21 +95,28 @@ def main() -> int:
         'decode': 'argmax/amostra',
     }
 
-    medidos = {
-        'd_model': num(d),
-        'blocos': '8 = 2 + 4(loop ×3) + 2',
-        'cabeças': '8 (dh=152)',
-        'seq': num(seq),
-        'batch': num(batch),
-        'passos': num(steps),
-        'tokens vistos': num(tok) if tok else '—',
-        'val_loss': num(base.get('val_loss')),
-        'acc': num(base.get('acc')).replace(',', '.'),
-        'seed': str(base.get('seed', '—')),
-        'VRAM pico': f"{base.get('peak_vram_bytes', 0) / 1024**3:.2f} GB".replace('.', ','),
-        'tok/s': num(int(tokps)) if tokps else '—',
-        'params': params or '—',
-    }
+    # Cada numero carrega sua procedencia (padrao Token-Print adotado pela
+    # casa): REAL = JSON/log medido; DERIVADO = calculado de d_model;
+    # CONCEITUAL = estrutura do codigo-fonte ScaleLM.
+    medidos = [
+        ('d_model', num(d), 'REAL', 'f198b-seed43.json (d)'),
+        ('blocos', '8 = 2 + 4(loop ×3) + 2', 'CONCEITUAL',
+         'ScaleLM ngpt_only: n_in=2, n_rec=4, n_out=2'),
+        ('cabeças', '8 (dh=152)', 'DERIVADO',
+         'código fixa heads=8 (divisor de d); dh=152 = 1216/8'),
+        ('seq', num(seq), 'REAL', 'f198b-seed43.json (seq)'),
+        ('batch', num(batch), 'REAL', 'f198b-seed43.json (batch)'),
+        ('passos', num(steps), 'REAL', 'f198b-seed43.json (total_steps)'),
+        ('tokens vistos', num(tok) if tok else '—', 'REAL', 'f198-run.log ("tokens")'),
+        ('val_loss', num(base.get('val_loss')), 'REAL', 'f198b-seed43.json'),
+        ('acc', num(base.get('acc')).replace(',', '.'), 'REAL', 'f198b-seed43.json'),
+        ('seed', str(base.get('seed', '—')), 'REAL', 'f198b-seed43.json (seed)'),
+        ('VRAM pico', f"{base.get('peak_vram_bytes', 0) / 1024**3:.2f} GB".replace('.', ','),
+         'REAL', 'f198b-seed43.json (peak_vram_bytes)'),
+        ('tok/s', num(int(tokps)) if tokps else '—', 'REAL',
+         'f198b-seed43.json (tokens_per_second)'),
+        ('params', params or '—', 'REAL', 'nome do checkpoint f198b-150m-...'),
+    ]
 
     detalhe = {
         'token': {'t': 'tokens', 'x': 'Entrada: ids do vocab (remap top-10000), '
@@ -174,7 +181,7 @@ def main() -> int:
         'titulo': 'ScaleLM ngpt_only · baseline F198b (seed 43)',
         'ts': datetime.now(timezone.utc).strftime('%d/%m %H:%MZ'),
         'arch': arch_labels,
-        'medidos': medidos,
+        'medidos': [{'k': k, 'v': v, 't': t, 'src': s} for (k, v, t, s) in medidos],
         'detalhe': detalhe,
         'serie': serie,
         'gate_atual': gate_atual,
@@ -183,11 +190,18 @@ def main() -> int:
 
     js = 'window.MACH_ARCH=' + json.dumps(dados, ensure_ascii=False) + ';\n'
     (T / 'mach-arch.generated.js').write_text(js, encoding='utf-8')
+    viewer = (T / 'mach-arch.js').read_text(encoding='utf-8')
+    for nome, corpo in (('mach-arch.generated.js', js), ('mach-arch.js', viewer)):
+        if '</script' in corpo.lower():
+            print(f'{nome} contém </script — abortando (quebraria o HTML)')
+            return 1
 
     html = IDX.read_text(encoding='utf-8')
+    # INLINE (padrao da casa: o server serve /lab, nao os arquivos irmaos —
+    # medido 28/11: <script src> dava 404 e o painel nao carregava).
     bloco = (A_BEGIN + '\n<div id="machArch" class="card" style="margin-top:18px"></div>\n'
-             '<script src="mach-arch.generated.js"></script>\n'
-             '<script src="mach-arch.js"></script>\n' + A_END + '\n')
+             '<script>\n' + js + '</script>\n'
+             '<script>\n' + viewer + '\n</script>\n' + A_END + '\n')
     novo = re.sub(re.escape(A_BEGIN) + r'[\s\S]*?' + re.escape(A_END) + r'\n?', '', html)
     for marker in (A_BEGIN, A_END):
         novo = novo.replace(marker, '')
@@ -212,7 +226,7 @@ def main() -> int:
     shutil.copy2(IDX, bak)
     shutil.move(tmp, IDX)
     print(f'index.html atualizado ({len(novo)} bytes; bak {bak}); '
-          f'MACH_ARCH com {len(medidos)} números medidos, {len(serie)} na série')
+          f'MACH_ARCH com {len(medidos)} números, {len(serie)} na série')
     return 0
 
 
