@@ -158,6 +158,7 @@
 
   // ---- render -----------------------------------------------------------------
   var modo = 'treino';
+  var serieIdx = -1;   // -1 = segue o baseline marcado no JSON
   function svgAll() {
     // CSS da animacao DENTRO do meu SVG: escopo zero vazamento, nao toca no
     // CSS do index.html alheio. Desliga com prefers-reduced-motion.
@@ -194,8 +195,12 @@
     var s = '<table style="border-collapse:collapse;font-size:12px;margin-top:8px">'
       + '<tr style="color:' + COR.sub + '"><td>frente</td><td>val_loss</td>'
       + '<td>acc</td><td>leitura</td></tr>';
-    D.serie.forEach(function (r) {
-      s += '<tr><td style="padding:2px 10px 2px 0">' + esc(r.id) + '</td>'
+    D.serie.forEach(function (r, i) {
+      var on = (i === serieIdx) || (serieIdx === -1 && r.base);
+      s += '<tr data-serie="' + i + '" style="cursor:pointer'
+        + (on ? ';background:#1c2330' : '') + '">'
+        + '<td style="padding:2px 10px 2px 0' + (r.base ? ';color:' + COR.acc + ';font-weight:bold' : '')
+        + '">' + esc(r.id) + '</td>'
         + '<td style="padding:2px 10px 2px 0'
         + (r.base ? ';color:' + COR.acc + ';font-weight:bold' : '')
         + '">' + esc(r.val) + '</td>'
@@ -203,6 +208,17 @@
         + '<td style="color:' + COR.sub + '">' + esc(r.nota) + '</td></tr>';
     });
     return s + '</table>';
+  }
+  function serieDestaque() {
+    var i = serieIdx;
+    if (i === -1) {
+      for (var k = 0; k < D.serie.length; k++) { if (D.serie[k].base) { i = k; } }
+    }
+    var r = D.serie[i];
+    if (!r) { return ''; }
+    return '<div id="archSerieDestaque" style="margin-top:6px;font-size:12px;color:'
+      + COR.txt + '">frente selecionada: <b>' + esc(r.id) + '</b> · val_loss <b>'
+      + esc(r.val) + '</b> · acc <b>' + esc(r.acc) + '</b>' + '</div>';
   }
   function gateViva() {
     var out = '';
@@ -248,7 +264,7 @@
       + '<div id="archDetalhe"></div>'
       + '<div style="margin-top:12px;font-size:12px;line-height:2">' + numeros() + '</div>'
       + '<div style="margin-top:6px;font-size:12px;color:' + COR.sub + '">Série medida '
-      + '(baseline a bater em verde):</div>' + serie() + gateViva()
+      + '(baseline a bater em verde):</div>' + serie() + serieDestaque() + gateViva()
       + '<div style="margin-top:8px;font-size:10px;color:' + COR.sub + '">Procedência '
       + '(padrão Token-Print): ' + badge('REAL') + ' JSON/log medido &nbsp; '
       + badge('DERIVADO') + ' calculado de d_model &nbsp; '
@@ -258,11 +274,18 @@
       + 'Níveis progressivos segundo <b>Transformer Explainer</b> (CHI 2026); views de '
       + 'treino/inferência segundo <b>AnimatedLLM</b> (arXiv 2601.04213); residual stream '
       + 'como eixo central segundo <b>A Mathematical Framework for Transformer Circuits</b> '
-      + '(2021). Clique num componente para o detalhe. '
+      + '(2021). Clique num componente para o detalhe. Atalhos: ←/→ percorrem a '
+      + 'série medida, T/I alternam Treino/Inferência. '
       + 'Fonte: mach-arch.generated.js (JSONs medidos) — gerado às ' + esc(D.ts) + '.</p>';
     host.querySelectorAll('button[data-modo]').forEach(function (b) {
       b.addEventListener('click', function () {
         modo = b.getAttribute('data-modo');
+        render();
+      });
+    });
+    host.querySelectorAll('tr[data-serie]').forEach(function (tr) {
+      tr.addEventListener('click', function () {
+        serieIdx = parseInt(tr.getAttribute('data-serie'), 10) || 0;
         render();
       });
     });
@@ -283,6 +306,35 @@
     }
   }
   render();
+  // Atalhos (padrao AnimatedLLM): setas percorrem a serie, T/I trocam aba.
+  // Guarda: nao intercepta com foco em input/select/textarea — o lab tem
+  // controle proprio (machRange) e nao devo quebrar o alheio.
+  document.addEventListener('keydown', function (e) {
+    var t = e.target || {};
+    var tag = String(t.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') { return; }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      var n = (D.serie || []).length;
+      if (!n) { return; }
+      var cur = serieIdx === -1 ? -1 : serieIdx;
+      if (cur === -1) {
+        for (var k = 0; k < n; k++) { if (D.serie[k].base) { cur = k; } }
+      }
+      if (cur < 0) { cur = 0; }
+      cur = e.key === 'ArrowRight' ? Math.min(n - 1, cur + 1) : Math.max(0, cur - 1);
+      if (cur !== serieIdx) {
+        serieIdx = cur;
+        render();
+      }
+      e.preventDefault();
+    } else if (e.key === 't' || e.key === 'T') {
+      if (modo !== 'treino') { modo = 'treino'; render(); }
+      e.preventDefault();
+    } else if (e.key === 'i' || e.key === 'I') {
+      if (modo !== 'inferencia') { modo = 'inferencia'; render(); }
+      e.preventDefault();
+    }
+  });
   } catch (e) {
     // falha do painel NUNCA derruba o resto do /lab
     if (host) {

@@ -49,12 +49,27 @@ else
 fi
 
 # (4) peças renderizadas no HTML servido
-html="$(curl -s "$URL")"
-for padrao in "Arquitetura real" "Série medida" "gate atual" "em execução" \
-              "nível 3 · fórmula" "Procedência" "ver em 3D"; do
-  echo "$html" | grep -qF -- "$padrao" && ok "servido contém: $padrao" \
-    || bad "servido NAO contém: $padrao"
-done
+#     Verificacao em PYTHON com normalizacao NFC dos dois lados: padrão com
+#     acento em composição diferente (NFC vs NFD) casava falso no bash+grep
+#     — achado medido 28/11.
+python3 - "$URL" <<'PY'
+import subprocess, sys, unicodedata
+url = sys.argv[1]
+html = unicodedata.normalize('NFC', subprocess.run(
+    ['curl', '-s', url], capture_output=True, text=True).stdout)
+padroes = ['Arquitetura real', 'Série medida', 'gate atual', 'em execução',
+           'nível 3 · fórmula', 'Procedência', 'ver em 3D',
+           'Atalhos: ←/→ percorrem']
+falhas = 0
+for p in padroes:
+    if unicodedata.normalize('NFC', p) in html:
+        print('OK    servido contém:', p)
+    else:
+        print('FALHA servido NAO contém:', p)
+        falhas += 1
+sys.exit(1 if falhas else 0)
+PY
+[ $? -ne 0 ] && falhas=$((falhas + 1))
 
 # (5) idempotência do gerador (2 runs, mesmo tamanho)
 s1=$(wc -c < "$IDX")
