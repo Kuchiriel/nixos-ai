@@ -91,6 +91,23 @@
           strip.textContent = `treino ${p.run} · step ${p.step}/${p.steps} · loss ${p.loss} · ${p.ts}s`;
         } catch (err) {}
       });
+      es.addEventListener('tags', e => {
+        try {
+          const t = JSON.parse(e.data);
+          Object.keys(t).forEach(id => {
+            const el = grid.querySelector('span[data-tag="' + id + '"]');
+            if (el) el.textContent = t[id];
+          });
+          if (!document.getElementById('labTagCount')) {
+            const c = document.createElement('div');
+            c.id = 'labTagCount';
+            c.style.cssText = 'font:11px ui-monospace,monospace;color:#3fb950';
+            box.appendChild(c);
+          }
+          document.getElementById('labTagCount').textContent =
+            Object.keys(t).length + '/30 tags do dono importadas';
+        } catch (err) {}
+      });
       es.addEventListener('concordance', e => {
         try {
           const c = JSON.parse(e.data);
@@ -135,7 +152,9 @@
       '<div id="labSampleGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:8px"></div>';
     document.body.insertBefore(box, document.body.firstChild);
     const grid = document.getElementById('labSampleGrid');
-    const tags = JSON.parse(localStorage.getItem('lab-sample-tags') || '{}');
+    const tags = Object.assign({},
+      JSON.parse(localStorage.getItem('lab-sample-tags') || '{}'),
+      window.LAB_HUMAN_TAGS || {});
     const reveal = {};
     (window.LAB_REVEAL || []).forEach(r => { reveal[r.pair] = r; });
     const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));

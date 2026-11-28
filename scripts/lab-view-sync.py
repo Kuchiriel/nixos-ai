@@ -44,6 +44,9 @@ def main() -> int:
         md = json.loads(mp.read_text(encoding='utf-8'))
         live_data += 'window.LAB_METRICS=' + json.dumps(
             md.get('arms', {}), ensure_ascii=False) + ';\n'
+    tp = H / 'work/hybrid/lab-human-tags.json'
+    if tp.exists():
+        live_data += 'window.LAB_HUMAN_TAGS=' + tp.read_text(encoding='utf-8') + ';\n'
     rp = H / 'work/hybrid/f172-reveal.json'
     if rp.exists():
         rd = json.loads(rp.read_text(encoding='utf-8'))
