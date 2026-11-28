@@ -730,422 +730,174 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 
 
-/* LAB_ARCH_BEGIN */
-<div id="machArch" class="card" style="margin-top:18px"></div>
-<script>
-window.MACH_ARCH={"titulo": "ScaleLM ngpt_only · baseline F200 (seed 45)", "ts": "28/11 23:17Z", "arch": {"token": "256 × 8 ids", "emb": "vocab→1.216", "pos": "512→1.216", "in1": "d=1.216", "in2": "d=1.216", "rec1": "ι=0", "rec2": "ι=1", "rec3": "ι=2", "rec4": "ι=3", "out1": "d=1.216", "out2": "d=1.216", "head": "LN → linear", "logits": "vocab", "loss": "CE", "decode": "argmax/amostra"}, "medidos": [{"k": "d_model", "v": "1.216", "t": "REAL", "src": "F200.json (d)"}, {"k": "blocos", "v": "8 = 2 + 4(loop ×3) + 2", "t": "CONCEITUAL", "src": "ScaleLM ngpt_only: n_in=2, n_rec=4, n_out=2"}, {"k": "cabeças", "v": "8 (dh=152)", "t": "DERIVADO", "src": "código fixa heads=8 (divisor de d); dh=152 = 1216/8"}, {"k": "seq", "v": "256", "t": "REAL", "src": "F200.json (seq)"}, {"k": "batch", "v": "8", "t": "REAL", "src": "F200.json (batch)"}, {"k": "passos", "v": "148.000", "t": "REAL", "src": "F200.json (total_steps)"}, {"k": "tokens vistos", "v": "469.429.994", "t": "REAL", "src": "f19*/f20*-run.log (\"tokens\")"}, {"k": "val_loss", "v": "1,4108", "t": "REAL", "src": "F200.json"}, {"k": "acc", "v": "0.6315", "t": "REAL", "src": "F200.json"}, {"k": "seed", "v": "45", "t": "REAL", "src": "F200.json (seed)"}, {"k": "VRAM pico", "v": "3,69 GB", "t": "REAL", "src": "F200.json (peak_vram_bytes)"}, {"k": "tok/s", "v": "29.930", "t": "REAL", "src": "F200.json (tokens_per_second)"}, {"k": "params", "v": "~150M (nome do checkpoint)", "t": "REAL", "src": "nome do checkpoint f19*-150m-..."}], "detalhe": {"token": {"t": "tokens", "x": "Entrada: ids do vocab (remap top-10000), seq 256 posições, batch 8 por passo.", "n": "Fonte: seq/batch dos JSONs medidos.", "f": "x = ids∈[0, vocab)", "c": "self.tok = nn.Embedding(vocab, d)"}, "emb": {"t": "tok-emb + pos-emb", "x": "nn.Embedding(vocab, d=1216) + nn.Embedding(512, d=1216) (F24: 64 ctx + 256 gerados > 256).", "n": "Fonte: ScaleLM ngpt_only (scale-loop-ablation.py).", "f": "h = tok(x)", "c": "self.tok = nn.Embedding(vocab, d)"}, "pos": {"t": "+ posição", "x": "Embedding posicional aprendido, somado ao token embedding antes do primeiro bloco.", "n": "Fonte: ScaleLM ngpt_only.", "f": "h = tok(x) + pos(t)", "c": "self.pos = nn.Embedding(512, d)  # F24: 64 ctx + 256 gerados"}, "in1": {"t": "bloco 1 (entrada)", "x": "Pré-LN → Attn(8 cabeças × 152, scale_in ngpt) → +skip → LN → FFN(1216→4864→1216, GELU) → +skip.", "n": "Fonte: Block(d, heads=8, scale_in=True) — d=1216 divisível por 8.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "self.blocks = nn.ModuleList([Block(d, heads=8, scale_in=True) × 8])"}, "in2": {"t": "bloco 2 (entrada)", "x": "Mesma estrutura do bloco 1.", "n": "Fonte: ScaleLM ngpt_only, n_in=2.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.ff = nn.Sequential(nn.Linear(d, 4·d), nn.GELU(), nn.Linear(4·d, d))"}, "rec1": {"t": "loop ι=0 · bloco recorrente 1", "x": "Os 4 blocos recorrentes ('rec') rodam 3 vezes (ι 0→3) com pesos COMPARTILHADOS entre as passadas — é o loop-count do projeto (inspiração Dory, estudada do zero). scale_in ativo (variante ngpt_only).", "n": "Fonte: ScaleLM.blocks[n_in:n_in+n_rec], n_rec=4, loop 0→3.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 0]", "c": "n_in, n_rec, n_out = 2, 4, 2  ·  loop 0→3, pesos COMPARTILHADOS"}, "rec2": {"t": "loop ι=1 · bloco recorrente 2", "x": "Mesmos pesos do bloco recorrente 2 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 1]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec3": {"t": "loop ι=2 · bloco recorrente 3", "x": "Mesmos pesos do bloco recorrente 3 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 2]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec4": {"t": "loop ι=3 · bloco recorrente 4", "x": "Mesmos pesos do bloco recorrente 4 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 3]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "out1": {"t": "bloco 7 (saída)", "x": "Bloco de saída 1 (n_out=2).", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.att = Attn(d, heads=8, scale_in=True)"}, "out2": {"t": "bloco 8 (saída)", "x": "Bloco de saída 2 — último bloco antes da LN final.", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Attn: q,k,v = Linear(d→d);  softmax(QKᵀ/√152)·V, 8 cabeças"}, "head": {"t": "LN final + head", "x": "LayerNorm(1216) → Linear(1216 → vocab) → logits por posição.", "n": "Fonte: ScaleLM.ln + ScaleLM.head.", "f": "h ← LN(h);  logits = Linear(h)", "c": "self.ln = nn.LayerNorm(d)  ·  self.head = nn.Linear(d, vocab)"}, "logits": {"t": "logits", "x": "Tensor [seq, vocab] por passo; no treino, cross-entropy contra o próximo token; na inferência, amostragem do próximo id (autoregressivo, KV cache pelos 512 de posição).", "n": "Fonte: f198-continuar.py (loss) — CE reduction=sum.", "f": "logits ∈ R^(seq×vocab)", "c": "F.cross_entropy(lg.reshape(-1, ck['vocab']).float(), y.reshape(-1))"}, "saida": {"t": "loss (treino) / próximo token (inferência)", "x": "Treino: cross-entropy + backward (setas tracejadas vermelhas). Inferência: token realimentado, KV cache evita recomputo.", "n": "Fonte: f198-continuar.py; framework de circuitos (2021).", "f": "treino: ℒ = −log p(alvo∣ctx) + backward ←   ·   inferência: argmax/amostra", "c": "loss.backward()  ·  próximo id realimentado (KV cache)"}}, "serie": [{"id": "F196", "val": "1,4258", "acc": "0.6267", "nota": "baseline historico (gate passado em F196)", "base": false}, {"id": "F197", "val": "1,4386", "acc": "0.6249", "nota": "mesma receita, seed 42 — reprovado", "base": false}, {"id": "F198b", "val": "1,4177", "acc": "0.6292", "nota": "seed 43", "base": false}, {"id": "F199", "val": "1,4134", "acc": "0.6299", "nota": "seed 44", "base": false}, {"id": "F200", "val": "1,4108", "acc": "0.6315", "nota": "seed 45", "base": true}], "gate_atual": "NOVO: val<=1,4104 e acc>=0,6299 e acumulado F196-val>=0,015", "frente_viva": ["F202-modelo-continuo", "F198-modelo-108k"]};
-</script>
-<script>
-/* Lab Arch — arquitetura REAL do modelo em 2D, medida e explicável.
-   Consome window.MACH_ARCH (mach-arch.generated.js). Nenhum número é
-   digitado aqui: tudo vem dos JSONs medidos em ~/work/hybrid.
 
-   Inspiração (papers lidos 28/11):
-   - Transformer Explainer (CHI 2026): níveis progressivos, overview →
-     detalhe matemático sob demanda, números reais dos checkpoints.
-   - AnimatedLLM (arXiv 2601.04213, Kasner & Dusek): views de treino e
-     inferência; simples vs detalhado; play/pause/step.
-   - A Mathematical Framework for Transformer Circuits (2021): residual
-     stream como eixo central de comunicação; blocos leem e escrevem.
-*/
+
+/* LAB_AB_BEGIN */
+<div id="machAB" class="card" style="margin-top:18px"></div>
+<script>
+/* Lab A/B — avaliação por VENCEDOR, com botões (pedido do dono 28/11 23:47Z).
+   Consome window.LAB_SAMPLES (a galeria da outra lane já injeta os dados no
+   index.html — aqui NÃO duplico dados, adiciono a camada de decisão que
+   falta: 3 botões por par (A melhor / empate / B melhor), voto persistido
+   no navegador (localStorage), progresso e export pronto para colar no bus.
+   Nenhum número é inventado: os textos vêm dos JSONs medidos. */
 (function () {
   'use strict';
   try {
-  var D = window.MACH_ARCH;
-  var host = document.getElementById('machArch');
-  if (!D || !host) { return; }
+    var COR = { bg: '#0d1117', card: '#161b22', linha: '#30363d', txt: '#e6edf3',
+                sub: '#8b949e', acc: '#3fb950', a: '#1f6feb', b: '#8957e5',
+                head: '#d29922' };
+    var host = document.getElementById('machAB');
+    var S = window.LAB_SAMPLES || [];
+    if (!host || !S.length) { return; }
+    var KEY = 'lab-ab-votes-v1';
 
-  var COR = { bg: '#0d1117', card: '#161b22', linha: '#30363d', txt: '#e6edf3',
-              sub: '#8b949e', inp: '#1f6feb', loop: '#8957e5', out: '#238636',
-              head: '#d29922', res: '#f0883e', grad: '#f85149', acc: '#3fb950' };
-  var W = 1060, SLOT = 92, BW = 80, BH = 62, Y = 170, MARGEM = 26;
+    function esc(s) {
+      var amp = String.fromCharCode(38) + 'amp;', lt = String.fromCharCode(38) + 'lt;';
+      return String(s).split(String.fromCharCode(38)).join(amp).split('<').join(lt);
+    }
+    function loadVotes() {
+      try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function saveVotes(v) { localStorage.setItem(KEY, JSON.stringify(v)); }
 
-  function esc(s) {
-    var amp = String.fromCharCode(38) + 'amp;';
-    var lt = String.fromCharCode(38) + 'lt;';
-    return String(s).split(String.fromCharCode(38)).join(amp).split('<').join(lt);
-  }
-  function x(i) { return MARGEM + i * SLOT; }
+    var pairs = {};
+    S.forEach(function (s) { (pairs[s.pair] = pairs[s.pair] || {})[s.side] = s; });
+    var ids = Object.keys(pairs);
+    var reveal = {};
+    (window.LAB_REVEAL || []).forEach(function (r) { reveal[r.pair] = r; });
 
-  // ---- slots do fluxo (fileira 1) ----------------------------------------
-  var slots = [
-    { k: 'token', t: 'tokens', c: COR.inp },
-    { k: 'emb', t: 'tok-emb', c: COR.inp },
-    { k: 'pos', t: '+ pos', c: COR.inp },
-    { k: 'in1', t: 'bloco 1', c: COR.inp },
-    { k: 'in2', t: 'bloco 2', c: COR.inp },
-    { k: 'rec1', t: 'rec 1', c: COR.loop, loop: true },
-    { k: 'rec2', t: 'rec 2', c: COR.loop, loop: true },
-    { k: 'rec3', t: 'rec 3', c: COR.loop, loop: true },
-    { k: 'rec4', t: 'rec 4', c: COR.loop, loop: true },
-    { k: 'out1', t: 'bloco 7', c: COR.out },
-    { k: 'out2', t: 'bloco 8', c: COR.out },
-    { k: 'head', t: 'LN + head', c: COR.head }
-  ];
-  var slotX = {};
-  slots.forEach(function (s, i) { slotX[s.k] = x(i); });
-  var LOOP_X0 = x(5) - 8;
-  var LOOP_W = 4 * SLOT - (SLOT - BW) + 12;
-
-  // ---- peças do SVG --------------------------------------------------------
-  function caixa(s) {
-    var xx = slotX[s.k];
-    return '<g data-part="' + s.k + '" style="cursor:pointer">'
-      + '<rect x="' + xx + '" y="' + Y + '" width="' + BW + '" height="' + BH
-      + '" rx="7" fill="' + COR.card + '" stroke="' + s.c + '" stroke-width="1.4"/>'
-      + '<text x="' + (xx + BW / 2) + '" y="' + (Y + 24) + '" text-anchor="middle" '
-      + 'font-size="11" fill="' + COR.txt + '">' + esc(s.t) + '</text>'
-      + '<text x="' + (xx + BW / 2) + '" y="' + (Y + 40) + '" text-anchor="middle" '
-      + 'font-size="9" fill="' + COR.sub + '">' + esc(D.arch[s.k] || '') + '</text>'
-      + '</g>';
-  }
-  function seta(x1, y1, x2, y2, cor, dash, cls) {
-    return '<line class="' + (cls || '') + '" x1="' + x1 + '" y1="' + y1
-      + '" x2="' + x2 + '" y2="' + y2
-      + '" stroke="' + cor + '" stroke-width="1.3"'
-      + (dash ? ' stroke-dasharray="4 3"' : '') + '/>'
-      + '<circle class="' + (cls || '') + '" cx="' + x2 + '" cy="' + y2
-      + '" r="2.4" fill="' + cor + '"/>';
-  }
-  function fluxo() {
-    var s = '';
-    for (var i = 0; i < slots.length - 1; i++) {
-      s += seta(x(i) + BW, Y + BH / 2, x(i + 1), Y + BH / 2, COR.sub, false);
+    function lado(p, side) {
+      var s = p[side];
+      if (!s) { return '<div style="flex:1"></div>'; }
+      var nome = reveal[p.pairName || Object.keys(p)[0]] && reveal[pair]
+        ? '' : '';
+      var cor = side === 'A' ? COR.a : COR.b;
+      return '<div style="flex:1;min-width:0;border-left:2px solid ' + cor + ';padding-left:8px">'
+        + '<div style="font:10px ui-monospace,monospace;color:' + COR.sub + '">lado '
+        + esc(side) + ' · ' + esc(s.variant || '') + '</div>'
+        + '<div style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;'
+        + 'overflow:auto;font:12px ui-monospace,monospace;margin-top:4px">'
+        + esc(s.text) + '</div></div>';
     }
-    return s;
-  }
-  function residual() {
-    var y = Y + BH / 2, x1 = MARGEM, x2 = x(slots.length - 1) + BW;
-    var s = '<line x1="' + x1 + '" y1="' + (y + 40) + '" x2="' + x2 + '" y2="' + (y + 40)
-      + '" stroke="' + COR.res + '" stroke-width="3" opacity="0.85"/>'
-      + '<text x="' + x2 + '" y="' + (y + 62) + '" text-anchor="end" font-size="10" fill="'
-      + COR.res + '">residual stream — eixo central de comunicação '
-      + '(Transformer Circuits 2021)</text>';
-    var blocos = ['in1', 'in2', 'rec1', 'rec2', 'rec3', 'rec4', 'out1', 'out2'];
-    blocos.forEach(function (k) {
-      var bx = slotX[k] + BW / 2;
-      s += seta(bx - 7, y + 40, bx - 7, y + BH / 2 + 6, COR.res, true, 'archFlow')
-        + seta(bx + 7, y + BH / 2 + 6, bx + 7, y + 40, COR.res, true, 'archFlow');
-    });
-    return s;
-  }
-  function loopGroup() {
-    return '<rect class="archLoop" x="' + LOOP_X0 + '" y="' + (Y - 30) + '" width="' + LOOP_W
-      + '" height="' + (BH + 60) + '" rx="12" fill="none" stroke="' + COR.loop
-      + '" stroke-width="1.4" stroke-dasharray="7 5"/>'
-      + '<text x="' + (LOOP_X0 + LOOP_W / 2) + '" y="' + (Y - 38)
-      + '" text-anchor="middle" font-size="11" fill="' + COR.loop + '">'
-      + 'loop ι 0→3 · 4 blocos, pesos compartilhados</text>';
-  }
-  function saida() {
-    var y2 = Y + 118, bx = slotX.head + BW / 2;
-    var s = seta(bx, Y + BH, bx, y2, COR.sub, false)
-      + '<g data-part="logits" style="cursor:pointer">'
-      + '<rect x="' + slotX.out2 + '" y="' + y2 + '" width="' + BW
-      + '" height="' + BH + '" rx="7" fill="' + COR.card + '" stroke="'
-      + COR.head + '" stroke-width="1.4"/>'
-      + '<text x="' + (slotX.out2 + BW / 2) + '" y="' + (y2 + 24)
-      + '" text-anchor="middle" font-size="11" fill="' + COR.txt + '">logits</text>'
-      + '<text x="' + (slotX.out2 + BW / 2) + '" y="' + (y2 + 40)
-      + '" text-anchor="middle" font-size="9" fill="' + COR.sub + '">'
-      + esc(D.arch.logits || '') + '</text></g>'
-      + seta(slotX.out2 + BW, y2 + BH / 2, x(slots.length - 1) + 30, y2 + BH / 2, COR.sub, false)
-      + '<g data-part="saida" style="cursor:pointer">'
-      + '<rect x="' + x(slots.length - 1) + '" y="' + y2 + '" width="' + (BW + 40)
-      + '" height="' + BH + '" rx="7" fill="' + COR.card + '" stroke="'
-      + (modo === 'treino' ? COR.grad : COR.acc) + '" stroke-width="1.4"/>'
-      + '<text x="' + (x(slots.length - 1) + (BW + 40) / 2) + '" y="' + (y2 + 24)
-      + '" text-anchor="middle" font-size="11" fill="' + COR.txt + '" id="archSaidaLabel">'
-      + (modo === 'treino' ? 'loss (cross-entropy)' : 'próximo token') + '</text>'
-      + '<text x="' + (x(slots.length - 1) + (BW + 40) / 2) + '" y="' + (y2 + 40)
-      + '" text-anchor="middle" font-size="9" fill="' + COR.sub + '" id="archSaidaSub">'
-      + (modo === 'treino' ? esc(D.arch.loss || '') : esc(D.arch.decode || ''))
-      + '</text></g>';
-    return s;
-  }
-  function gradientes() {
-    if (modo !== 'treino') { return ''; }
-    var y = Y + BH / 2 + 40, s = '';
-    for (var i = slots.length - 1; i > 0; i--) {
-      s += seta(x(i), y - 4, x(i - 1) + BW, y - 4, COR.grad, true);
+    function botoes(pair, voto) {
+      var mk = function (val, label, cor) {
+        var on = voto === val;
+        return '<button data-voto="' + val + '" data-pair="' + esc(pair) + '" '
+          + 'style="background:' + (on ? cor : COR.card) + ';color:'
+          + (on ? COR.bg : COR.txt) + ';border:1px solid ' + (on ? cor : COR.linha)
+          + ';border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer">'
+          + label + '</button>';
+      };
+      return '<div style="display:flex;gap:8px;margin-top:8px;align-items:center">'
+        + mk('A', '← A melhor', COR.a)
+        + mk('tie', 'empate', COR.sub)
+        + mk('B', 'B melhor →', COR.b)
+        + '<span style="color:' + COR.sub + ';font-size:11px">voto fica neste '
+        + 'navegador · exportar manda para o bus</span></div>';
     }
-    return '<text x="' + MARGEM + '" y="' + (y - 12) + '" font-size="10" fill="'
-      + COR.grad + '">gradiente (treino) <-</text>' + s;
-  }
-
-  // ---- drilldown ------------------------------------------------------------
-  function detalhe(k) {
-    var d = D.detalhe[k];
-    if (!d) { return ''; }
-    var s = '<div style="margin-top:10px;background:' + COR.bg + ';border:1px solid '
-      + COR.linha + ';border-radius:8px;padding:12px;font-size:13px;line-height:1.6">'
-      + '<b style="color:' + COR.head + '">' + esc(d.t) + '</b><br/>'
-      + esc(d.x) + '<br/><span style="color:' + COR.sub + '">' + esc(d.n) + '</span>';
-    if (d.f) {
-      s += '<div style="margin-top:8px;font-size:12px"><span style="color:'
-        + COR.sub + '">nível 3 · fórmula:</span> <code style="color:' + COR.head
-        + '">' + esc(d.f) + '</code></div>';
+    function card(pair) {
+      var p = pairs[pair], v = loadVotes(), voto = v[pair];
+      var st = voto ? 'border:1px solid ' + COR.acc : 'border:1px solid ' + COR.linha;
+      return '<div style="background:' + COR.card + ';' + st + ';border-radius:9px;'
+        + 'padding:12px;margin-bottom:10px">'
+        + '<div style="display:flex;align-items:baseline;gap:10px">'
+        + '<b style="font:12px ui-monospace,monospace;color:' + COR.head + '">'
+        + esc(pair) + (voto ? ' · votado: ' + esc(voto) : ' · sem voto') + '</b>'
+        + '<span style="color:' + COR.sub + ';font-size:11px">prompt: '
+        + esc((p.A || p.B || {}).prompt || '') + '</span></div>'
+        + '<div style="display:flex;gap:14px;margin-top:8px">'
+        + lado(p, 'A') + lado(p, 'B') + '</div>'
+        + botoes(pair, voto) + '</div>';
     }
-    if (d.c) {
-      s += '<div style="margin-top:4px;font-size:12px"><span style="color:'
-        + COR.sub + '">código (ScaleLM ngpt_only):</span> <code style="color:'
-        + COR.acc + '">' + esc(d.c) + '</code></div>';
-    }
-    return s + '</div>';
-  }
-
-  function markdown() {
-    var L = [];
-    L.push('### ' + D.titulo + '  (gerado ' + D.ts + ' pelo /lab · mach-arch)');
-    L.push('');
-    L.push('**Medido:**');
-    (D.medidos || []).forEach(function (n) {
-      L.push('- ' + n.k + ': `' + n.v + '` (' + n.t + ' — ' + n.src + ')');
-    });
-    L.push('');
-    L.push('| frente | val_loss | acc | leitura |');
-    L.push('|---|---|---|---|');
-    (D.serie || []).forEach(function (r) {
-      L.push('| ' + r.id + (r.base ? ' (baseline)' : '') + ' | ' + r.val + ' | '
-        + r.acc + ' | ' + r.nota + ' |');
-    });
-    if (D.gate_atual) { L.push(''); L.push('Gate atual: `' + D.gate_atual + '`'); }
-    var viva = (D.frente_viva || []).filter(function (f) { return !!f; });
-    if (viva.length) { L.push('Em execução: ' + viva.join(', ')); }
-    L.push('');
-    L.push('Procedência: REAL = JSON/log medido · DERIVADO = calculado de '
-      + 'd_model · CONCEITUAL = estrutura do código ScaleLM.');
-    return L.join('\n');
-  }
-
-  // ---- render -----------------------------------------------------------------
-  var modo = 'treino';
-  var serieIdx = -1;   // -1 = segue o baseline marcado no JSON
-  function svgAll() {
-    // CSS da animacao DENTRO do meu SVG: escopo zero vazamento, nao toca no
-    // CSS do index.html alheio. Desliga com prefers-reduced-motion.
-    var estilo = '<style>'
-      + '.archFlow{animation:archPulsa 2.6s ease-in-out infinite}'
-      + '.archLoop{animation:archLoopDash 6s linear infinite}'
-      + '@keyframes archPulsa{0%,100%{opacity:.4}50%{opacity:1}}'
-      + '@keyframes archLoopDash{to{stroke-dashoffset:-24}}'
-      + '@media (prefers-reduced-motion: reduce){'
-      + '.archFlow,.archLoop{animation:none}}'
-      + '</style>';
-    var s = '<svg viewBox="0 0 ' + W + ' 470" width="100%" style="display:block" '
-      + 'font-family="system-ui">' + estilo;
-    slots.forEach(function (sl) { s += caixa(sl); });
-    s += fluxo() + residual() + loopGroup() + saida() + gradientes();
-    return s + '</svg>';
-  }
-  function badge(t) {
-    var cor = t === 'REAL' ? COR.acc : (t === 'DERIVADO' ? COR.head : COR.sub);
-    return '<span title="' + esc('procedência: ' + t) + '" style="border:1px solid '
-      + cor + ';color:' + cor + ';border-radius:4px;padding:0 4px;font-size:9px;'
-      + 'margin-left:4px;vertical-align:1px">' + esc(t) + '</span>';
-  }
-  function numeros() {
-    var out = '';
-    (D.medidos || []).forEach(function (n) {
-      out += '<span style="margin-right:16px;white-space:nowrap"><span style="color:'
-        + COR.sub + '">' + esc(n.k) + '</span> <b>' + esc(n.v) + '</b>'
-        + '<span title="' + esc(n.src) + '">' + badge(n.t) + '</span></span>';
-    });
-    return out;
-  }
-  function serie() {
-    var s = '<table style="border-collapse:collapse;font-size:12px;margin-top:8px">'
-      + '<tr style="color:' + COR.sub + '"><td>frente</td><td>val_loss</td>'
-      + '<td>acc</td><td>leitura</td></tr>';
-    D.serie.forEach(function (r, i) {
-      var on = (i === serieIdx) || (serieIdx === -1 && r.base);
-      s += '<tr data-serie="' + i + '" style="cursor:pointer'
-        + (on ? ';background:#1c2330' : '') + '">'
-        + '<td style="padding:2px 10px 2px 0' + (r.base ? ';color:' + COR.acc + ';font-weight:bold' : '')
-        + '">' + esc(r.id) + '</td>'
-        + '<td style="padding:2px 10px 2px 0'
-        + (r.base ? ';color:' + COR.acc + ';font-weight:bold' : '')
-        + '">' + esc(r.val) + '</td>'
-        + '<td style="padding:2px 10px 2px 0">' + esc(r.acc) + '</td>'
-        + '<td style="color:' + COR.sub + '">' + esc(r.nota) + '</td></tr>';
-    });
-    return s + '</table>';
-  }
-  function serieDestaque() {
-    var i = serieIdx;
-    if (i === -1) {
-      for (var k = 0; k < D.serie.length; k++) { if (D.serie[k].base) { i = k; } }
-    }
-    var r = D.serie[i];
-    if (!r) { return ''; }
-    return '<div id="archSerieDestaque" style="margin-top:6px;font-size:12px;color:'
-      + COR.txt + '">frente selecionada: <b>' + esc(r.id) + '</b> · val_loss <b>'
-      + esc(r.val) + '</b> · acc <b>' + esc(r.acc) + '</b>' + '</div>';
-  }
-  function gateViva() {
-    var out = '';
-    if (D.gate_atual) {
-      out += '<div style="margin-top:8px;font-size:12px"><span style="color:'
-        + COR.sub + '">gate atual (pré-registrado):</span> <code style="color:'
-        + COR.head + '">' + esc(D.gate_atual) + '</code></div>';
-    }
-    var viva = (D.frente_viva || []).filter(function (f) { return !!f; });
-    if (viva.length) {
-      out += '<div style="margin-top:6px;font-size:12px;color:' + COR.sub
-        + '">em execução: '
-        + viva.map(function (f) {
-            return '<span style="border:1px solid ' + COR.acc + ';color:' + COR.acc
-              + ';border-radius:10px;padding:1px 9px;margin-left:6px;font-size:11px">'
-              + esc(f) + '</span>';
-          }).join('')
-        + '</div>';
-    }
-    return out;
-  }
-  function render() {
-    host.innerHTML =
-      '<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">'
-      + '<b style="font-size:14px">Arquitetura real — ' + esc(D.titulo) + '</b>'
-      + '<span style="margin-left:auto"></span>'
-      + ['treino', 'inferencia'].map(function (m) {
-          var on = m === modo;
-          return '<button data-modo="' + m + '" style="background:'
-            + (on ? COR.head : COR.card) + ';color:' + (on ? COR.bg : COR.txt)
-            + ';border:1px solid ' + COR.linha + ';border-radius:6px;padding:4px 12px'
-            + ';font-size:12px;cursor:pointer">' + (m === 'treino' ? 'Treino' : 'Inferência')
-            + '</button>';
-        }).join('')
-      + (document.getElementById('lab3dCanvas')
-         ? '<button id="archVer3d" style="background:' + COR.card + ';color:'
-           + COR.res + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
-           + 'padding:4px 12px;font-size:12px;cursor:pointer" '
-           + 'title="rolar ate a maquina 3D existente do /lab">ver em 3D ↓</button>'
-         : '')
-      + '<button id="archExport" style="background:' + COR.card + ';color:'
-      + COR.txt + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
-      + 'padding:4px 12px;font-size:12px;cursor:pointer" '
-      + 'title="copiar o estado medido em markdown">exportar markdown</button>'
-      + '</div>'
-      + svgAll()
-      + '<div id="archDetalhe"></div>'
-      + '<div style="margin-top:12px;font-size:12px;line-height:2">' + numeros() + '</div>'
-      + '<div style="margin-top:6px;font-size:12px;color:' + COR.sub + '">Série medida '
-      + '(baseline a bater em verde):</div>' + serie() + serieDestaque() + gateViva()
-      + '<div style="margin-top:8px;font-size:10px;color:' + COR.sub + '">Procedência '
-      + '(padrão Token-Print): ' + badge('REAL') + ' JSON/log medido &nbsp; '
-      + badge('DERIVADO') + ' calculado de d_model &nbsp; '
-      + badge('CONCEITUAL') + ' estrutura do código ScaleLM. Passe o mouse em cada '
-      + 'badge para a fonte primária.</div>'
-      + '<p style="color:' + COR.sub + '; font-size:11px;margin:10px 0 0">'
-      + 'Níveis progressivos segundo <b>Transformer Explainer</b> (CHI 2026); views de '
-      + 'treino/inferência segundo <b>AnimatedLLM</b> (arXiv 2601.04213); residual stream '
-      + 'como eixo central segundo <b>A Mathematical Framework for Transformer Circuits</b> '
-      + '(2021). Clique num componente para o detalhe. Atalhos: ←/→ percorrem a '
-      + 'série medida, T/I alternam Treino/Inferência. '
-      + 'Fonte: mach-arch.generated.js (JSONs medidos) — gerado às ' + esc(D.ts) + '.</p>';
-    host.querySelectorAll('button[data-modo]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        modo = b.getAttribute('data-modo');
-        render();
+    function render() {
+      var v = loadVotes();
+      var nv = ids.filter(function (i) { return !v[i]; }).length;
+      host.innerHTML =
+        '<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap">'
+        + '<b style="font-size:14px">Avaliação A/B — ' + ids.length + ' pares</b>'
+        + '<span style="color:' + COR.sub + ';font-size:12px">'
+        + (ids.length - nv) + '/' + ids.length + ' votados</span>'
+        + '<span style="margin-left:auto"></span>'
+        + '<button id="abExport" style="background:' + COR.card + ';color:' + COR.txt
+        + ';border:1px solid ' + COR.linha + ';border-radius:6px;padding:4px 12px;'
+        + 'font-size:12px;cursor:pointer">exportar votos (markdown)</button>'
+        + '<button id="abClear" style="background:' + COR.card + ';color:' + COR.sub
+        + ';border:1px solid ' + COR.linha + ';border-radius:6px;padding:4px 12px;'
+        + 'font-size:12px;cursor:pointer">limpar votos</button></div>'
+        + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:10px">'
+        + 'Os pares real-* são duas amostragens independentes do MESMO modelo '
+        + '(F52 · f52-150m-68k, temp 0,8 · 60 tokens) — "A melhor" aqui é '
+        + 'preferência de amostragem, não de variante. Onde há reveal (f172), o '
+        + 'lado é fp32 vs ternário. Textos: JSONs medidos, nada inventado.</div>'
+        + ids.map(function (i) { return card(i); }).join('');
+      host.querySelectorAll('button[data-voto]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var vv = loadVotes();
+          vv[b.getAttribute('data-pair')] = b.getAttribute('data-voto');
+          saveVotes(vv);
+          render();
+        });
       });
-    });
-    host.querySelectorAll('tr[data-serie]').forEach(function (tr) {
-      tr.addEventListener('click', function () {
-        serieIdx = parseInt(tr.getAttribute('data-serie'), 10) || 0;
-        render();
-      });
-    });
-    host.querySelectorAll('g[data-part]').forEach(function (g) {
-      g.addEventListener('click', function () {
-        document.getElementById('archDetalhe').innerHTML =
-          detalhe(g.getAttribute('data-part'));
-      });
-    });
-    var b3 = document.getElementById('archVer3d');
-    if (b3) {
-      b3.addEventListener('click', function () {
-        var alvo = document.getElementById('lab3dCanvas');
-        if (alvo && alvo.scrollIntoView) {
-          alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('abClear').addEventListener('click', function () {
+        if (confirm('apagar todos os votos A/B deste navegador?')) {
+          localStorage.removeItem(KEY);
+          render();
         }
       });
-    }
-    var bx = document.getElementById('archExport');
-    if (bx) {
-      bx.addEventListener('click', function () {
-        var md = markdown();
-        var box = document.getElementById('archExportBox');
-        function fallback() {
-          if (!box) {
-            box = document.createElement('div');
-            box.id = 'archExportBox';
-            box.style.marginTop = '10px';
-            host.appendChild(box);
+      document.getElementById('abExport').addEventListener('click', function () {
+        var vv = loadVotes(), L = [];
+        L.push('### Votação A/B do dono (' + new Date().toISOString() + ')');
+        L.push('');
+        ids.forEach(function (i) {
+          var p = pairs[i], g = vv[i];
+          L.push('**' + i + '** · prompt: ' + (p.A || p.B || {}).prompt);
+          if (g) {
+            L.push('- voto: **' + (g === 'tie' ? 'empate' : g + ' melhor') + '**');
+          } else {
+            L.push('- voto: (sem voto)');
           }
-          box.innerHTML = '<textarea readonly style="width:100%;height:180px;'
-            + 'background:' + COR.bg + ';color:' + COR.txt + ';border:1px solid '
-            + COR.linha + ';border-radius:8px;padding:10px;font-size:12px;'
-            + 'font-family:monospace"></textarea>';
-          var ta = box.querySelector('textarea');
-          ta.value = md;
-          ta.focus();
-          ta.select();
-          bx.textContent = 'selecione e copie (clipboard indisponível)';
-        }
+          L.push('');
+        });
+        L.push('Resumo: ' + ids.filter(function (i) { return vv[i]; }).length + '/'
+          + ids.length + ' votados');
+        var md = L.join('\n');
+        var bx = document.getElementById('abExportBox');
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(md).then(function () {
-            bx.textContent = 'copiado!';
-            setTimeout(function () { bx.textContent = 'exportar markdown'; }, 2000);
-          }, fallback);
-        } else {
-          fallback();
-        }
+            document.getElementById('abExport').textContent = 'copiado!';
+          }, function () { fallback(md); });
+        } else { fallback(md); }
       });
-    }
-  }
-  render();
-  // Atalhos (padrao AnimatedLLM): setas percorrem a serie, T/I trocam aba.
-  // Guarda: nao intercepta com foco em input/select/textarea — o lab tem
-  // controle proprio (machRange) e nao devo quebrar o alheio.
-  document.addEventListener('keydown', function (e) {
-    var t = e.target || {};
-    var tag = String(t.tagName || '').toUpperCase();
-    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') { return; }
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      var n = (D.serie || []).length;
-      if (!n) { return; }
-      var cur = serieIdx === -1 ? -1 : serieIdx;
-      if (cur === -1) {
-        for (var k = 0; k < n; k++) { if (D.serie[k].base) { cur = k; } }
+      function fallback(md) {
+        if (!document.getElementById('abExportBox')) {
+          var d = document.createElement('div');
+          d.id = 'abExportBox';
+          d.style.marginTop = '8px';
+          host.appendChild(d);
+        }
+        var box = document.getElementById('abExportBox');
+        box.innerHTML = '<textarea readonly style="width:100%;height:160px;background:'
+          + COR.bg + ';color:' + COR.txt + ';border:1px solid ' + COR.linha
+          + ';border-radius:8px;padding:8px;font-size:12px"></textarea>';
+        var ta = box.querySelector('textarea');
+        ta.value = md; ta.focus(); ta.select();
       }
-      if (cur < 0) { cur = 0; }
-      cur = e.key === 'ArrowRight' ? Math.min(n - 1, cur + 1) : Math.max(0, cur - 1);
-      if (cur !== serieIdx) {
-        serieIdx = cur;
-        render();
-      }
-      e.preventDefault();
-    } else if (e.key === 't' || e.key === 'T') {
-      if (modo !== 'treino') { modo = 'treino'; render(); }
-      e.preventDefault();
-    } else if (e.key === 'i' || e.key === 'I') {
-      if (modo !== 'inferencia') { modo = 'inferencia'; render(); }
-      e.preventDefault();
     }
-  });
+    render();
   } catch (e) {
-    // falha do painel NUNCA derruba o resto do /lab
-    if (host) {
-      host.innerHTML = '<p style="color:#f85149;font-size:12px">painel arquitetura '
-        + 'indisponível: ' + String(e && e.message || e) + '</p>';
+    if (document.getElementById('machAB')) {
+      document.getElementById('machAB').innerHTML =
+        '<p style="color:#f85149;font-size:12px">painel A/B indisponível: '
+        + String((e && e.message) || e) + '</p>';
     }
   }
 })();
 </script>
-/* LAB_ARCH_END */
+/* LAB_AB_END */
 /* LAB_LIVE_BEGIN */
 <script>
-window.LAB_LIVE={"ts": "2026-11-28T23:17:27Z", "epoch": 1795907847, "jobs": [{"id": "F202-modelo-continuo", "done": false, "kaggle": "", "file": false}, {"id": "F201-modelo-continuo", "done": true, "kaggle": "", "file": true}, {"id": "F143-kaggle-fix", "done": true, "kaggle": "", "file": null}, {"id": "F144-kaggle-fix", "done": true, "kaggle": "", "file": null}, {"id": "F200-promocao-incremental", "done": true, "kaggle": "", "file": true}, {"id": "F199-melhor-medido", "done": true, "kaggle": "", "file": true}, {"id": "F198b-seed43", "done": true, "kaggle": "", "file": true}, {"id": "F198-modelo-108k", "done": false, "kaggle": "", "file": false}, {"id": "F197-modelo-104k", "done": true, "kaggle": "", "file": true}, {"id": "F196-modelo-real-lr1e5", "done": true, "kaggle": "", "file": true}, {"id": "F195-modelo-real", "done": true, "kaggle": "", "file": true}, {"id": "F190-atencao-profundidade", "done": true, "kaggle": "", "file": true}, {"id": "F143-local", "done": true, "kaggle": "", "file": true}, {"id": "F144-local", "done": true, "kaggle": "", "file": true}, {"id": "F172-tag-revelacao", "done": true, "kaggle": "", "file": true}, {"id": "F171-quant-tag-cega", "done": true, "kaggle": "", "file": true}, {"id": "F170-humano-tags", "done": true, "kaggle": "", "file": true}, {"id": "F169-janelas-distribuidas", "done": true, "kaggle": "", "file": true}, {"id": "F168-dedup-variantes", "done": true, "kaggle": "", "file": true}, {"id": "F167-escala-parametros", "done": true, "kaggle": "", "file": true}, {"id": "F166-corpus-mais-passos", "done": true, "kaggle": "", "file": true}, {"id": "F160-posicao4096", "done": true, "kaggle": "", "file": null}, {"id": "F144-robustez", "done": true, "kaggle": "kuchiriel/f144-robustez has status \"KernelWorkerStatus.ERROR\"", "file": null}, {"id": "F143-calibracao-v2", "done": true, "kaggle": "kuchiriel/f143-calibracao-v2 has status \"KernelWorkerStatus.ERROR\"", "file": null}, {"id": "F156-elastic", "done": true, "kaggle": "", "file": true}, {"id": "F154-H1", "done": true, "kaggle": "", "file": true}, {"id": "KAGGLE-BETA-ANCHOR", "done": true, "kaggle": "", "file": null}], "local": {"f166": true, "f167": {"step": null, "loss": null, "seed": 43, "d": 1216}, "f168": {"step": null, "loss": null, "seed": null, "d": null}, "f160": {"tail": "F160 ALL_DONE 2026-11-28T14:32:15Z"}}, "queue": "/home/nixos/work/hybrid/async-events.jsonl"};
+window.LAB_LIVE={"ts": "2026-11-28T23:48:40Z", "epoch": 1795909720, "jobs": [{"id": "F203-modelo-continuo", "done": false, "kaggle": "", "file": false}, {"id": "F202-modelo-continuo", "done": true, "kaggle": "", "file": true}, {"id": "F201-modelo-continuo", "done": true, "kaggle": "", "file": true}, {"id": "F143-kaggle-fix", "done": true, "kaggle": "", "file": null}, {"id": "F144-kaggle-fix", "done": true, "kaggle": "", "file": null}, {"id": "F200-promocao-incremental", "done": true, "kaggle": "", "file": true}, {"id": "F199-melhor-medido", "done": true, "kaggle": "", "file": true}, {"id": "F198b-seed43", "done": true, "kaggle": "", "file": true}, {"id": "F198-modelo-108k", "done": false, "kaggle": "", "file": false}, {"id": "F197-modelo-104k", "done": true, "kaggle": "", "file": true}, {"id": "F196-modelo-real-lr1e5", "done": true, "kaggle": "", "file": true}, {"id": "F195-modelo-real", "done": true, "kaggle": "", "file": true}, {"id": "F190-atencao-profundidade", "done": true, "kaggle": "", "file": true}, {"id": "F143-local", "done": true, "kaggle": "", "file": true}, {"id": "F144-local", "done": true, "kaggle": "", "file": true}, {"id": "F172-tag-revelacao", "done": true, "kaggle": "", "file": true}, {"id": "F171-quant-tag-cega", "done": true, "kaggle": "", "file": true}, {"id": "F170-humano-tags", "done": true, "kaggle": "", "file": true}, {"id": "F169-janelas-distribuidas", "done": true, "kaggle": "", "file": true}, {"id": "F168-dedup-variantes", "done": true, "kaggle": "", "file": true}, {"id": "F167-escala-parametros", "done": true, "kaggle": "", "file": true}, {"id": "F166-corpus-mais-passos", "done": true, "kaggle": "", "file": true}, {"id": "F160-posicao4096", "done": true, "kaggle": "", "file": null}, {"id": "F144-robustez", "done": true, "kaggle": "kuchiriel/f144-robustez has status \"KernelWorkerStatus.ERROR\"", "file": null}, {"id": "F143-calibracao-v2", "done": true, "kaggle": "kuchiriel/f143-calibracao-v2 has status \"KernelWorkerStatus.ERROR\"", "file": null}, {"id": "F156-elastic", "done": true, "kaggle": "", "file": true}, {"id": "F154-H1", "done": true, "kaggle": "", "file": true}, {"id": "KAGGLE-BETA-ANCHOR", "done": true, "kaggle": "", "file": null}], "local": {"f166": true, "f167": {"step": null, "loss": null, "seed": 43, "d": 1216}, "f168": {"step": null, "loss": null, "seed": null, "d": null}, "f160": {"tail": "F160 ALL_DONE 2026-11-28T14:32:15Z"}}, "queue": "/home/nixos/work/hybrid/async-events.jsonl"};
 window.LAB_SAMPLES=[{"id": "real-0-A", "pair": "real-0", "side": "A", "variant": "f52-150m-68k", "prompt": "Once upon a time", "text": "Once upon a time , there was a little boy named Timmy. Timmy loved to play outside with his friends. One day, Timmy and his friends decided to have a race. Timmy ran as fast as he could and his friends followed him.\nTimmy was having fun, but then his friend yelled"}, {"id": "real-0-B", "pair": "real-0", "side": "B", "variant": "f52-150m-68k", "prompt": "Once upon a time", "text": "Once upon a time , there was a little boy named Timmy. Timmy loved to play in the park with his friends. One day, Timmy and his friends found a big box in the park. It looked like the box was going to be opened.\nTimmy's friend Johnny said, \"Let's"}, {"id": "real-1-A", "pair": "real-1", "side": "A", "variant": "f52-150m-68k", "prompt": "The little girl", "text": "The little girl  asked why she was so sad and what was wrong. The old woman said, “I am just trying to make the bird happy again, but it's no right.”\nThe little girl was so grateful for the old woman’s help. She said, “You are"}, {"id": "real-1-B", "pair": "real-1", "side": "B", "variant": "f52-150m-68k", "prompt": "The little girl", "text": "The little girl  said, \"No, I won't let you stay. You're so small and weak, I don't think of you.\"\nThe King was so happy that he gave the little girl a big hug. The little girl was so happy that she could stay in the garden without touching the King's"}, {"id": "real-2-A", "pair": "real-2", "side": "A", "variant": "f52-150m-68k", "prompt": "One day, a dog", "text": "One day, a dog  named Spot found a big, clean bone in the yard. He was very happy. Spot wanted to show his bone to his friends.\nSpot called his friends, Doggy, and two friends, to come out and see his bone. They were excited too. Spot showed them his clean bone and"}, {"id": "real-2-B", "pair": "real-2", "side": "B", "variant": "f52-150m-68k", "prompt": "One day, a dog", "text": "One day, a dog  named Buddy walked into the room. He saw a big red ball. Buddy wanted to play with the ball, but he could not reach it. His friend, a little girl named Lily, saw Buddy and wanted to help.\nLily said, \"Let's get the ball to you, Buddy"}, {"id": "real-3-A", "pair": "real-3", "side": "A", "variant": "f52-150m-68k", "prompt": "In the garden", "text": "In the garden , there were lots of pretty flowers. They were all different colors and shapes. Jo and Sam clapped their hands in delight.\nThe birds were happy to see Jo and Sam happy to be part of the garden. They flew around, playing in the flowers, and bright flowers. Jo and Sam"}, {"id": "real-3-B", "pair": "real-3", "side": "B", "variant": "f52-150m-68k", "prompt": "In the garden", "text": "In the garden , they see a big bird. The bird has feathers, the sun is angry. The bird has a cage on its head. It can bury seeds and seeds.\nTim and Sam are scared of the bird. They run inside the house. They tell their mom what they found. She smiles and"}, {"id": "real-4-A", "pair": "real-4", "side": "A", "variant": "f52-150m-68k", "prompt": "A small red car", "text": "A small red car  on the road. He felt sad and wanted to go home. But then he remembered what his mom told him: \"If you ever get lost, you should look for it again.\" So, he got a little louder and went to look for his mom.\nAs he walked, he saw a"}, {"id": "real-4-B", "pair": "real-4", "side": "B", "variant": "f52-150m-68k", "prompt": "A small red car", "text": "A small red car  came out of the pit. It was lying on the sand.\nTom and Lily were very scared. They ran away from the hole. They hid behind a big tree. They hugged each other.\n\"Are you okay, Lily?\" Tom asked.\n\"Yes, I'm okay, Tom"}, {"id": "real-5-A", "pair": "real-5", "side": "A", "variant": "f52-150m-68k", "prompt": "The brave boy", "text": "The brave boy  was amazed. He shared the pastry with his clever friends. They all enjoyed the sweet treat!\n<|endoftext|>\n\nOnce, there was a little girl named Susie. She was very happy and loved to play in the garden. One day she saw a butterfly that was stuck in a branch. The"}, {"id": "real-5-B", "pair": "real-5", "side": "B", "variant": "f52-150m-68k", "prompt": "The brave boy", "text": "The brave boy  went to his mom and said, \"Mom, I'm scared!\" His mom smiled and said, \"It's ok. That's just your imagination and I'll keep you safe.\"\nThe moral of this story is that no matter how fearful we are, never give up. With courage and courage"}, {"id": "real-6-A", "pair": "real-6", "side": "A", "variant": "f52-150m-68k", "prompt": "At the beach", "text": "At the beach , they saw a big boat with a shiny anchor. The boat was troubled because it had no anchor. Tim wanted to help the anchor, but he didn't know what to do.\nTim saw a man near the anchor. The man was trying to blow a hole, but he didn't know"}, {"id": "real-6-B", "pair": "real-6", "side": "B", "variant": "f52-150m-68k", "prompt": "At the beach", "text": "At the beach  and the little girl was so excited. The sun was out and the sky was blue. \nThe little girl was so happy that she jumped up and down. She waved goodbye to the sun as she walked away. She felt the sun on her face and the sand was warm.\nThe little"}, {"id": "real-7-A", "pair": "real-7", "side": "A", "variant": "f52-150m-68k", "prompt": "My best friend", "text": "My best friend , Peggy, what happened to my teddy bear?\" Lily and Justin apologised for their argument. They were not excited to make each other feel better.\nLily and Justin realized that they had been silly and mean. They hugged and said sorry. They decided to be kind and share their toys."}, {"id": "real-7-B", "pair": "real-7", "side": "B", "variant": "f52-150m-68k", "prompt": "My best friend", "text": "My best friend ,\" Ben says.\nThey smile at each other. They are happy. They are happy.\n<|endoftext|>\n\nAnna and Ben are twins. They like to play with their toys and books. But sometimes they fight.\nOne day, they are playing with a ball. Anna wants to play with"}, {"id": "real-8-A", "pair": "real-8", "side": "A", "variant": "f52-150m-68k", "prompt": "The old tree", "text": "The old tree  was so happy and proud of itself for giving the bird a good lesson. It said, \"You have done a great job!\"\nFrom that day, the tree and the little bird were best friends. Every day the tree would turn and say, \"Thank you!\"\nThe little bird was happy"}, {"id": "real-8-B", "pair": "real-8", "side": "B", "variant": "f52-150m-68k", "prompt": "The old tree", "text": "The old tree  smiled and waved its branches. It made the sky a little brighter. Then it heard a clap. It thought it was in the most beautiful spell! The two friends waved together to make the spell fly away. \nThe little tree smiled, hugged its two friends and they waved goodbye. They"}, {"id": "real-9-A", "pair": "real-9", "side": "A", "variant": "f52-150m-68k", "prompt": "A rainy morning", "text": "A rainy morning , Sammy woke up to find a beautiful rainbow in the sky. He was so excited that he ran outside to watch it.\nThe rainbow was so bright and pretty he wanted to see it all so badly. He swam and splashed and tried to reach up to the sky. But he couldn"}, {"id": "real-9-B", "pair": "real-9", "side": "B", "variant": "f52-150m-68k", "prompt": "A rainy morning", "text": "A rainy morning  came and the clouds reached the end of the day, the sun began to set. They all looked up and saw the most wonderful thing they had ever seen. The sky was full of colorful colors and it was beautiful.\nThe family was so happy they had seen such a beautiful rainbow that eventually they"}, {"id": "real-10-A", "pair": "real-10", "side": "A", "variant": "f52-150m-68k", "prompt": "The cat and the mouse", "text": "The cat and the mouse  were very good friends. They would go to the lab together and have lots of fun.\nEvery day the bird and the mouse would go to the lab together and have lots of fun. They would go to the lab and have lots of adventures.\nThe elderly cat and the mouse were very happy"}, {"id": "real-10-B", "pair": "real-10", "side": "B", "variant": "f52-150m-68k", "prompt": "The cat and the mouse", "text": "The cat and the mouse  became very good friends. They began to talk and dance together every day. And whenever the mouse had a problem, the cat wanted to help the mouse.\n<|endoftext|>\nOnce upon a time, there was a little boy named Tim. Tim loved to play outside. One day, he saw a big"}, {"id": "real-11-A", "pair": "real-11", "side": "A", "variant": "f52-150m-68k", "prompt": "A big castle", "text": "A big castle  lived in a peaceful castle. The castle had many trees and flowers. One day, a little girl named Lily went out to play and met a new friend. It was a friendly dragon named Sparkles. Lily and Sparkles became the best of friends. They played together every day and had lots of"}, {"id": "real-11-B", "pair": "real-11", "side": "B", "variant": "f52-150m-68k", "prompt": "A big castle", "text": "A big castle  with lots of rooms and a big tree.\nBut Sam's mom told him that he should not go near the scary castle. She said that he must listen to her and he would be safe. So, Sam listened to his mom and stayed away from the scary castle.\nLater that day,"}, {"id": "real-12-A", "pair": "real-12", "side": "A", "variant": "f52-150m-68k", "prompt": "The happy family", "text": "The happy family  was so excited to have the melon. They hugged each other and it made them feel so happy.\n<|endoftext|>\n \nOnce there was a little boy called Paul. He was only three years old. One day his mom told him to take a bath. He went to the bathroom and filled"}, {"id": "real-12-B", "pair": "real-12", "side": "B", "variant": "f52-150m-68k", "prompt": "The happy family", "text": "The happy family  took a picture of the little girl. They all clapped and cheered for her and she smiled.\nThe little girl was so happy that she had made some new friends. She was no longer scared and she was very proud of herself.\nThe End.\n<|endoftext|>\n\nOnce upon a time"}, {"id": "real-13-A", "pair": "real-13", "side": "A", "variant": "f52-150m-68k", "prompt": "On the moon", "text": "On the moon  visit, the moon and its friends gave it lots of hugs, and it felt so warm and happy.\nThe moon was now a special place for the sleepy friends to be. It was a magical place full of wonderful things. The moon and its friends enjoyed having lots of fun together.\nThe"}, {"id": "real-13-B", "pair": "real-13", "side": "B", "variant": "f52-150m-68k", "prompt": "On the moon", "text": "On the moon , she saw a big red van. The van was delivering a package. Lily knew it was Santa's favorite. She thought Santa was trying to take it away from her.\nLily called her friend, Tom to show him the package. Tom was excited to see what Santa was delivering. When"}, {"id": "real-14-A", "pair": "real-14", "side": "A", "variant": "f52-150m-68k", "prompt": "A winter day", "text": "A winter day , Frosty's friends decided to have a party. They invited all of their friends, a dog named Spot, and more.\nAt the party, all of the animals came to the party. They ate cake and played games. They ate cake and drank water. They all had a great time"}, {"id": "real-14-B", "pair": "real-14", "side": "B", "variant": "f52-150m-68k", "prompt": "A winter day", "text": "A winter day  was coming. In the morning, the sky was dark and the sky was cloudy. The kids were very sad.\nThen, they heard a sound. It was the sound of thunder start until it started to rain. The kids ran inside and took off their raincoat. They put on their warm"}];
 window.LAB_REVEAL=[{"pair": "real-0", "A": "F52·amostra A", "B": "F52·amostra B"}, {"pair": "real-1", "A": "F52·amostra A", "B": "F52·amostra B"}, {"pair": "real-2", "A": "F52·amostra A", "B": "F52·amostra B"}, {"pair": "real-3", "A": "F52·amostra A", "B": "F52·amostra B"}, {"pair": "real-4", "A": "F52·amostra A", "B": "F52·amostra B"}, {"pair": "real-5", "A": "F52·amostra A", "B": "F52·amostra B"}, {"pair": "real-6", "A": "F52·amostra A", "B": "F52·amostra B"}, {"pair": "real-7", "A": "F52·amostra A", "B": "F52·amostra B"}, {"pair": "real-8", "A": "F52·amostra A", "B": "F52·amostra B"}, {"pair": "real-9", "A": "F52·amostra A", "B": "F52·amostra B"}, {"pair": "real-10", "A": "F52·amostra A", "B": "F52·amostra B"}, {"pair": "real-11", "A": "F52·amostra A", "B": "F52·amostra B"}, {"pair": "real-12", "A": "F52·amostra A", "B": "F52·amostra B"}, {"pair": "real-13", "A": "F52·amostra A", "B": "F52·amostra B"}, {"pair": "real-14", "A": "F52·amostra A", "B": "F52·amostra B"}];
 window.LAB_GALLERY_NOTE="A/B sao duas amostragens independentes do MESMO modelo real; nao comparacao FP32/ternario";
@@ -1666,4 +1418,417 @@ window.LAB_REVEAL=[{"pair": "d192-0", "A": "fp32", "B": "ternario"}, {"pair": "d
 
 </script>
 /* LAB_MOBILE_END */
+/* LAB_ARCH_BEGIN */
+<div id="machArch" class="card" style="margin-top:18px"></div>
+<script>
+window.MACH_ARCH={"titulo": "ScaleLM ngpt_only · baseline F200 (seed 45)", "ts": "28/11 23:49Z", "arch": {"token": "256 × 8 ids", "emb": "vocab→1.216", "pos": "512→1.216", "in1": "d=1.216", "in2": "d=1.216", "rec1": "ι=0", "rec2": "ι=1", "rec3": "ι=2", "rec4": "ι=3", "out1": "d=1.216", "out2": "d=1.216", "head": "LN → linear", "logits": "vocab", "loss": "CE", "decode": "argmax/amostra"}, "medidos": [{"k": "d_model", "v": "1.216", "t": "REAL", "src": "F200.json (d)"}, {"k": "blocos", "v": "8 = 2 + 4(loop ×3) + 2", "t": "CONCEITUAL", "src": "ScaleLM ngpt_only: n_in=2, n_rec=4, n_out=2"}, {"k": "cabeças", "v": "8 (dh=152)", "t": "DERIVADO", "src": "código fixa heads=8 (divisor de d); dh=152 = 1216/8"}, {"k": "seq", "v": "256", "t": "REAL", "src": "F200.json (seq)"}, {"k": "batch", "v": "8", "t": "REAL", "src": "F200.json (batch)"}, {"k": "passos", "v": "148.000", "t": "REAL", "src": "F200.json (total_steps)"}, {"k": "tokens vistos", "v": "469.429.994", "t": "REAL", "src": "f19*/f20*-run.log (\"tokens\")"}, {"k": "val_loss", "v": "1,4108", "t": "REAL", "src": "F200.json"}, {"k": "acc", "v": "0.6315", "t": "REAL", "src": "F200.json"}, {"k": "seed", "v": "45", "t": "REAL", "src": "F200.json (seed)"}, {"k": "VRAM pico", "v": "3,69 GB", "t": "REAL", "src": "F200.json (peak_vram_bytes)"}, {"k": "tok/s", "v": "29.930", "t": "REAL", "src": "F200.json (tokens_per_second)"}, {"k": "params", "v": "~150M (nome do checkpoint)", "t": "REAL", "src": "nome do checkpoint f19*-150m-..."}], "detalhe": {"token": {"t": "tokens", "x": "Entrada: ids do vocab (remap top-10000), seq 256 posições, batch 8 por passo.", "n": "Fonte: seq/batch dos JSONs medidos.", "f": "x = ids∈[0, vocab)", "c": "self.tok = nn.Embedding(vocab, d)"}, "emb": {"t": "tok-emb + pos-emb", "x": "nn.Embedding(vocab, d=1216) + nn.Embedding(512, d=1216) (F24: 64 ctx + 256 gerados > 256).", "n": "Fonte: ScaleLM ngpt_only (scale-loop-ablation.py).", "f": "h = tok(x)", "c": "self.tok = nn.Embedding(vocab, d)"}, "pos": {"t": "+ posição", "x": "Embedding posicional aprendido, somado ao token embedding antes do primeiro bloco.", "n": "Fonte: ScaleLM ngpt_only.", "f": "h = tok(x) + pos(t)", "c": "self.pos = nn.Embedding(512, d)  # F24: 64 ctx + 256 gerados"}, "in1": {"t": "bloco 1 (entrada)", "x": "Pré-LN → Attn(8 cabeças × 152, scale_in ngpt) → +skip → LN → FFN(1216→4864→1216, GELU) → +skip.", "n": "Fonte: Block(d, heads=8, scale_in=True) — d=1216 divisível por 8.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "self.blocks = nn.ModuleList([Block(d, heads=8, scale_in=True) × 8])"}, "in2": {"t": "bloco 2 (entrada)", "x": "Mesma estrutura do bloco 1.", "n": "Fonte: ScaleLM ngpt_only, n_in=2.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.ff = nn.Sequential(nn.Linear(d, 4·d), nn.GELU(), nn.Linear(4·d, d))"}, "rec1": {"t": "loop ι=0 · bloco recorrente 1", "x": "Os 4 blocos recorrentes ('rec') rodam 3 vezes (ι 0→3) com pesos COMPARTILHADOS entre as passadas — é o loop-count do projeto (inspiração Dory, estudada do zero). scale_in ativo (variante ngpt_only).", "n": "Fonte: ScaleLM.blocks[n_in:n_in+n_rec], n_rec=4, loop 0→3.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 0]", "c": "n_in, n_rec, n_out = 2, 4, 2  ·  loop 0→3, pesos COMPARTILHADOS"}, "rec2": {"t": "loop ι=1 · bloco recorrente 2", "x": "Mesmos pesos do bloco recorrente 2 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 1]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec3": {"t": "loop ι=2 · bloco recorrente 3", "x": "Mesmos pesos do bloco recorrente 3 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 2]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec4": {"t": "loop ι=3 · bloco recorrente 4", "x": "Mesmos pesos do bloco recorrente 4 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 3]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "out1": {"t": "bloco 7 (saída)", "x": "Bloco de saída 1 (n_out=2).", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.att = Attn(d, heads=8, scale_in=True)"}, "out2": {"t": "bloco 8 (saída)", "x": "Bloco de saída 2 — último bloco antes da LN final.", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Attn: q,k,v = Linear(d→d);  softmax(QKᵀ/√152)·V, 8 cabeças"}, "head": {"t": "LN final + head", "x": "LayerNorm(1216) → Linear(1216 → vocab) → logits por posição.", "n": "Fonte: ScaleLM.ln + ScaleLM.head.", "f": "h ← LN(h);  logits = Linear(h)", "c": "self.ln = nn.LayerNorm(d)  ·  self.head = nn.Linear(d, vocab)"}, "logits": {"t": "logits", "x": "Tensor [seq, vocab] por passo; no treino, cross-entropy contra o próximo token; na inferência, amostragem do próximo id (autoregressivo, KV cache pelos 512 de posição).", "n": "Fonte: f198-continuar.py (loss) — CE reduction=sum.", "f": "logits ∈ R^(seq×vocab)", "c": "F.cross_entropy(lg.reshape(-1, ck['vocab']).float(), y.reshape(-1))"}, "saida": {"t": "loss (treino) / próximo token (inferência)", "x": "Treino: cross-entropy + backward (setas tracejadas vermelhas). Inferência: token realimentado, KV cache evita recomputo.", "n": "Fonte: f198-continuar.py; framework de circuitos (2021).", "f": "treino: ℒ = −log p(alvo∣ctx) + backward ←   ·   inferência: argmax/amostra", "c": "loss.backward()  ·  próximo id realimentado (KV cache)"}}, "serie": [{"id": "F196", "val": "1,4258", "acc": "0.6267", "nota": "baseline historico (gate passado em F196)", "base": false}, {"id": "F197", "val": "1,4386", "acc": "0.6249", "nota": "mesma receita, seed 42 — reprovado", "base": false}, {"id": "F198b", "val": "1,4177", "acc": "0.6292", "nota": "seed 43", "base": false}, {"id": "F199", "val": "1,4134", "acc": "0.6299", "nota": "seed 44", "base": false}, {"id": "F200", "val": "1,4108", "acc": "0.6315", "nota": "seed 45", "base": true}], "gate_atual": "NOVO: val<=1,4104 e acc>=0,6299 e acumulado F196-val>=0,015", "frente_viva": ["F203-modelo-continuo", "F198-modelo-108k"]};
+</script>
+<script>
+/* Lab Arch — arquitetura REAL do modelo em 2D, medida e explicável.
+   Consome window.MACH_ARCH (mach-arch.generated.js). Nenhum número é
+   digitado aqui: tudo vem dos JSONs medidos em ~/work/hybrid.
+
+   Inspiração (papers lidos 28/11):
+   - Transformer Explainer (CHI 2026): níveis progressivos, overview →
+     detalhe matemático sob demanda, números reais dos checkpoints.
+   - AnimatedLLM (arXiv 2601.04213, Kasner & Dusek): views de treino e
+     inferência; simples vs detalhado; play/pause/step.
+   - A Mathematical Framework for Transformer Circuits (2021): residual
+     stream como eixo central de comunicação; blocos leem e escrevem.
+*/
+(function () {
+  'use strict';
+  try {
+  var D = window.MACH_ARCH;
+  var host = document.getElementById('machArch');
+  if (!D || !host) { return; }
+
+  var COR = { bg: '#0d1117', card: '#161b22', linha: '#30363d', txt: '#e6edf3',
+              sub: '#8b949e', inp: '#1f6feb', loop: '#8957e5', out: '#238636',
+              head: '#d29922', res: '#f0883e', grad: '#f85149', acc: '#3fb950' };
+  var W = 1060, SLOT = 92, BW = 80, BH = 62, Y = 170, MARGEM = 26;
+
+  function esc(s) {
+    var amp = String.fromCharCode(38) + 'amp;';
+    var lt = String.fromCharCode(38) + 'lt;';
+    return String(s).split(String.fromCharCode(38)).join(amp).split('<').join(lt);
+  }
+  function x(i) { return MARGEM + i * SLOT; }
+
+  // ---- slots do fluxo (fileira 1) ----------------------------------------
+  var slots = [
+    { k: 'token', t: 'tokens', c: COR.inp },
+    { k: 'emb', t: 'tok-emb', c: COR.inp },
+    { k: 'pos', t: '+ pos', c: COR.inp },
+    { k: 'in1', t: 'bloco 1', c: COR.inp },
+    { k: 'in2', t: 'bloco 2', c: COR.inp },
+    { k: 'rec1', t: 'rec 1', c: COR.loop, loop: true },
+    { k: 'rec2', t: 'rec 2', c: COR.loop, loop: true },
+    { k: 'rec3', t: 'rec 3', c: COR.loop, loop: true },
+    { k: 'rec4', t: 'rec 4', c: COR.loop, loop: true },
+    { k: 'out1', t: 'bloco 7', c: COR.out },
+    { k: 'out2', t: 'bloco 8', c: COR.out },
+    { k: 'head', t: 'LN + head', c: COR.head }
+  ];
+  var slotX = {};
+  slots.forEach(function (s, i) { slotX[s.k] = x(i); });
+  var LOOP_X0 = x(5) - 8;
+  var LOOP_W = 4 * SLOT - (SLOT - BW) + 12;
+
+  // ---- peças do SVG --------------------------------------------------------
+  function caixa(s) {
+    var xx = slotX[s.k];
+    return '<g data-part="' + s.k + '" style="cursor:pointer">'
+      + '<rect x="' + xx + '" y="' + Y + '" width="' + BW + '" height="' + BH
+      + '" rx="7" fill="' + COR.card + '" stroke="' + s.c + '" stroke-width="1.4"/>'
+      + '<text x="' + (xx + BW / 2) + '" y="' + (Y + 24) + '" text-anchor="middle" '
+      + 'font-size="11" fill="' + COR.txt + '">' + esc(s.t) + '</text>'
+      + '<text x="' + (xx + BW / 2) + '" y="' + (Y + 40) + '" text-anchor="middle" '
+      + 'font-size="9" fill="' + COR.sub + '">' + esc(D.arch[s.k] || '') + '</text>'
+      + '</g>';
+  }
+  function seta(x1, y1, x2, y2, cor, dash, cls) {
+    return '<line class="' + (cls || '') + '" x1="' + x1 + '" y1="' + y1
+      + '" x2="' + x2 + '" y2="' + y2
+      + '" stroke="' + cor + '" stroke-width="1.3"'
+      + (dash ? ' stroke-dasharray="4 3"' : '') + '/>'
+      + '<circle class="' + (cls || '') + '" cx="' + x2 + '" cy="' + y2
+      + '" r="2.4" fill="' + cor + '"/>';
+  }
+  function fluxo() {
+    var s = '';
+    for (var i = 0; i < slots.length - 1; i++) {
+      s += seta(x(i) + BW, Y + BH / 2, x(i + 1), Y + BH / 2, COR.sub, false);
+    }
+    return s;
+  }
+  function residual() {
+    var y = Y + BH / 2, x1 = MARGEM, x2 = x(slots.length - 1) + BW;
+    var s = '<line x1="' + x1 + '" y1="' + (y + 40) + '" x2="' + x2 + '" y2="' + (y + 40)
+      + '" stroke="' + COR.res + '" stroke-width="3" opacity="0.85"/>'
+      + '<text x="' + x2 + '" y="' + (y + 62) + '" text-anchor="end" font-size="10" fill="'
+      + COR.res + '">residual stream — eixo central de comunicação '
+      + '(Transformer Circuits 2021)</text>';
+    var blocos = ['in1', 'in2', 'rec1', 'rec2', 'rec3', 'rec4', 'out1', 'out2'];
+    blocos.forEach(function (k) {
+      var bx = slotX[k] + BW / 2;
+      s += seta(bx - 7, y + 40, bx - 7, y + BH / 2 + 6, COR.res, true, 'archFlow')
+        + seta(bx + 7, y + BH / 2 + 6, bx + 7, y + 40, COR.res, true, 'archFlow');
+    });
+    return s;
+  }
+  function loopGroup() {
+    return '<rect class="archLoop" x="' + LOOP_X0 + '" y="' + (Y - 30) + '" width="' + LOOP_W
+      + '" height="' + (BH + 60) + '" rx="12" fill="none" stroke="' + COR.loop
+      + '" stroke-width="1.4" stroke-dasharray="7 5"/>'
+      + '<text x="' + (LOOP_X0 + LOOP_W / 2) + '" y="' + (Y - 38)
+      + '" text-anchor="middle" font-size="11" fill="' + COR.loop + '">'
+      + 'loop ι 0→3 · 4 blocos, pesos compartilhados</text>';
+  }
+  function saida() {
+    var y2 = Y + 118, bx = slotX.head + BW / 2;
+    var s = seta(bx, Y + BH, bx, y2, COR.sub, false)
+      + '<g data-part="logits" style="cursor:pointer">'
+      + '<rect x="' + slotX.out2 + '" y="' + y2 + '" width="' + BW
+      + '" height="' + BH + '" rx="7" fill="' + COR.card + '" stroke="'
+      + COR.head + '" stroke-width="1.4"/>'
+      + '<text x="' + (slotX.out2 + BW / 2) + '" y="' + (y2 + 24)
+      + '" text-anchor="middle" font-size="11" fill="' + COR.txt + '">logits</text>'
+      + '<text x="' + (slotX.out2 + BW / 2) + '" y="' + (y2 + 40)
+      + '" text-anchor="middle" font-size="9" fill="' + COR.sub + '">'
+      + esc(D.arch.logits || '') + '</text></g>'
+      + seta(slotX.out2 + BW, y2 + BH / 2, x(slots.length - 1) + 30, y2 + BH / 2, COR.sub, false)
+      + '<g data-part="saida" style="cursor:pointer">'
+      + '<rect x="' + x(slots.length - 1) + '" y="' + y2 + '" width="' + (BW + 40)
+      + '" height="' + BH + '" rx="7" fill="' + COR.card + '" stroke="'
+      + (modo === 'treino' ? COR.grad : COR.acc) + '" stroke-width="1.4"/>'
+      + '<text x="' + (x(slots.length - 1) + (BW + 40) / 2) + '" y="' + (y2 + 24)
+      + '" text-anchor="middle" font-size="11" fill="' + COR.txt + '" id="archSaidaLabel">'
+      + (modo === 'treino' ? 'loss (cross-entropy)' : 'próximo token') + '</text>'
+      + '<text x="' + (x(slots.length - 1) + (BW + 40) / 2) + '" y="' + (y2 + 40)
+      + '" text-anchor="middle" font-size="9" fill="' + COR.sub + '" id="archSaidaSub">'
+      + (modo === 'treino' ? esc(D.arch.loss || '') : esc(D.arch.decode || ''))
+      + '</text></g>';
+    return s;
+  }
+  function gradientes() {
+    if (modo !== 'treino') { return ''; }
+    var y = Y + BH / 2 + 40, s = '';
+    for (var i = slots.length - 1; i > 0; i--) {
+      s += seta(x(i), y - 4, x(i - 1) + BW, y - 4, COR.grad, true);
+    }
+    return '<text x="' + MARGEM + '" y="' + (y - 12) + '" font-size="10" fill="'
+      + COR.grad + '">gradiente (treino) <-</text>' + s;
+  }
+
+  // ---- drilldown ------------------------------------------------------------
+  function detalhe(k) {
+    var d = D.detalhe[k];
+    if (!d) { return ''; }
+    var s = '<div style="margin-top:10px;background:' + COR.bg + ';border:1px solid '
+      + COR.linha + ';border-radius:8px;padding:12px;font-size:13px;line-height:1.6">'
+      + '<b style="color:' + COR.head + '">' + esc(d.t) + '</b><br/>'
+      + esc(d.x) + '<br/><span style="color:' + COR.sub + '">' + esc(d.n) + '</span>';
+    if (d.f) {
+      s += '<div style="margin-top:8px;font-size:12px"><span style="color:'
+        + COR.sub + '">nível 3 · fórmula:</span> <code style="color:' + COR.head
+        + '">' + esc(d.f) + '</code></div>';
+    }
+    if (d.c) {
+      s += '<div style="margin-top:4px;font-size:12px"><span style="color:'
+        + COR.sub + '">código (ScaleLM ngpt_only):</span> <code style="color:'
+        + COR.acc + '">' + esc(d.c) + '</code></div>';
+    }
+    return s + '</div>';
+  }
+
+  function markdown() {
+    var L = [];
+    L.push('### ' + D.titulo + '  (gerado ' + D.ts + ' pelo /lab · mach-arch)');
+    L.push('');
+    L.push('**Medido:**');
+    (D.medidos || []).forEach(function (n) {
+      L.push('- ' + n.k + ': `' + n.v + '` (' + n.t + ' — ' + n.src + ')');
+    });
+    L.push('');
+    L.push('| frente | val_loss | acc | leitura |');
+    L.push('|---|---|---|---|');
+    (D.serie || []).forEach(function (r) {
+      L.push('| ' + r.id + (r.base ? ' (baseline)' : '') + ' | ' + r.val + ' | '
+        + r.acc + ' | ' + r.nota + ' |');
+    });
+    if (D.gate_atual) { L.push(''); L.push('Gate atual: `' + D.gate_atual + '`'); }
+    var viva = (D.frente_viva || []).filter(function (f) { return !!f; });
+    if (viva.length) { L.push('Em execução: ' + viva.join(', ')); }
+    L.push('');
+    L.push('Procedência: REAL = JSON/log medido · DERIVADO = calculado de '
+      + 'd_model · CONCEITUAL = estrutura do código ScaleLM.');
+    return L.join('\n');
+  }
+
+  // ---- render -----------------------------------------------------------------
+  var modo = 'treino';
+  var serieIdx = -1;   // -1 = segue o baseline marcado no JSON
+  function svgAll() {
+    // CSS da animacao DENTRO do meu SVG: escopo zero vazamento, nao toca no
+    // CSS do index.html alheio. Desliga com prefers-reduced-motion.
+    var estilo = '<style>'
+      + '.archFlow{animation:archPulsa 2.6s ease-in-out infinite}'
+      + '.archLoop{animation:archLoopDash 6s linear infinite}'
+      + '@keyframes archPulsa{0%,100%{opacity:.4}50%{opacity:1}}'
+      + '@keyframes archLoopDash{to{stroke-dashoffset:-24}}'
+      + '@media (prefers-reduced-motion: reduce){'
+      + '.archFlow,.archLoop{animation:none}}'
+      + '</style>';
+    var s = '<svg viewBox="0 0 ' + W + ' 470" width="100%" style="display:block" '
+      + 'font-family="system-ui">' + estilo;
+    slots.forEach(function (sl) { s += caixa(sl); });
+    s += fluxo() + residual() + loopGroup() + saida() + gradientes();
+    return s + '</svg>';
+  }
+  function badge(t) {
+    var cor = t === 'REAL' ? COR.acc : (t === 'DERIVADO' ? COR.head : COR.sub);
+    return '<span title="' + esc('procedência: ' + t) + '" style="border:1px solid '
+      + cor + ';color:' + cor + ';border-radius:4px;padding:0 4px;font-size:9px;'
+      + 'margin-left:4px;vertical-align:1px">' + esc(t) + '</span>';
+  }
+  function numeros() {
+    var out = '';
+    (D.medidos || []).forEach(function (n) {
+      out += '<span style="margin-right:16px;white-space:nowrap"><span style="color:'
+        + COR.sub + '">' + esc(n.k) + '</span> <b>' + esc(n.v) + '</b>'
+        + '<span title="' + esc(n.src) + '">' + badge(n.t) + '</span></span>';
+    });
+    return out;
+  }
+  function serie() {
+    var s = '<table style="border-collapse:collapse;font-size:12px;margin-top:8px">'
+      + '<tr style="color:' + COR.sub + '"><td>frente</td><td>val_loss</td>'
+      + '<td>acc</td><td>leitura</td></tr>';
+    D.serie.forEach(function (r, i) {
+      var on = (i === serieIdx) || (serieIdx === -1 && r.base);
+      s += '<tr data-serie="' + i + '" style="cursor:pointer'
+        + (on ? ';background:#1c2330' : '') + '">'
+        + '<td style="padding:2px 10px 2px 0' + (r.base ? ';color:' + COR.acc + ';font-weight:bold' : '')
+        + '">' + esc(r.id) + '</td>'
+        + '<td style="padding:2px 10px 2px 0'
+        + (r.base ? ';color:' + COR.acc + ';font-weight:bold' : '')
+        + '">' + esc(r.val) + '</td>'
+        + '<td style="padding:2px 10px 2px 0">' + esc(r.acc) + '</td>'
+        + '<td style="color:' + COR.sub + '">' + esc(r.nota) + '</td></tr>';
+    });
+    return s + '</table>';
+  }
+  function serieDestaque() {
+    var i = serieIdx;
+    if (i === -1) {
+      for (var k = 0; k < D.serie.length; k++) { if (D.serie[k].base) { i = k; } }
+    }
+    var r = D.serie[i];
+    if (!r) { return ''; }
+    return '<div id="archSerieDestaque" style="margin-top:6px;font-size:12px;color:'
+      + COR.txt + '">frente selecionada: <b>' + esc(r.id) + '</b> · val_loss <b>'
+      + esc(r.val) + '</b> · acc <b>' + esc(r.acc) + '</b>' + '</div>';
+  }
+  function gateViva() {
+    var out = '';
+    if (D.gate_atual) {
+      out += '<div style="margin-top:8px;font-size:12px"><span style="color:'
+        + COR.sub + '">gate atual (pré-registrado):</span> <code style="color:'
+        + COR.head + '">' + esc(D.gate_atual) + '</code></div>';
+    }
+    var viva = (D.frente_viva || []).filter(function (f) { return !!f; });
+    if (viva.length) {
+      out += '<div style="margin-top:6px;font-size:12px;color:' + COR.sub
+        + '">em execução: '
+        + viva.map(function (f) {
+            return '<span style="border:1px solid ' + COR.acc + ';color:' + COR.acc
+              + ';border-radius:10px;padding:1px 9px;margin-left:6px;font-size:11px">'
+              + esc(f) + '</span>';
+          }).join('')
+        + '</div>';
+    }
+    return out;
+  }
+  function render() {
+    host.innerHTML =
+      '<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">'
+      + '<b style="font-size:14px">Arquitetura real — ' + esc(D.titulo) + '</b>'
+      + '<span style="margin-left:auto"></span>'
+      + ['treino', 'inferencia'].map(function (m) {
+          var on = m === modo;
+          return '<button data-modo="' + m + '" style="background:'
+            + (on ? COR.head : COR.card) + ';color:' + (on ? COR.bg : COR.txt)
+            + ';border:1px solid ' + COR.linha + ';border-radius:6px;padding:4px 12px'
+            + ';font-size:12px;cursor:pointer">' + (m === 'treino' ? 'Treino' : 'Inferência')
+            + '</button>';
+        }).join('')
+      + (document.getElementById('lab3dCanvas')
+         ? '<button id="archVer3d" style="background:' + COR.card + ';color:'
+           + COR.res + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
+           + 'padding:4px 12px;font-size:12px;cursor:pointer" '
+           + 'title="rolar ate a maquina 3D existente do /lab">ver em 3D ↓</button>'
+         : '')
+      + '<button id="archExport" style="background:' + COR.card + ';color:'
+      + COR.txt + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
+      + 'padding:4px 12px;font-size:12px;cursor:pointer" '
+      + 'title="copiar o estado medido em markdown">exportar markdown</button>'
+      + '</div>'
+      + svgAll()
+      + '<div id="archDetalhe"></div>'
+      + '<div style="margin-top:12px;font-size:12px;line-height:2">' + numeros() + '</div>'
+      + '<div style="margin-top:6px;font-size:12px;color:' + COR.sub + '">Série medida '
+      + '(baseline a bater em verde):</div>' + serie() + serieDestaque() + gateViva()
+      + '<div style="margin-top:8px;font-size:10px;color:' + COR.sub + '">Procedência '
+      + '(padrão Token-Print): ' + badge('REAL') + ' JSON/log medido &nbsp; '
+      + badge('DERIVADO') + ' calculado de d_model &nbsp; '
+      + badge('CONCEITUAL') + ' estrutura do código ScaleLM. Passe o mouse em cada '
+      + 'badge para a fonte primária.</div>'
+      + '<p style="color:' + COR.sub + '; font-size:11px;margin:10px 0 0">'
+      + 'Níveis progressivos segundo <b>Transformer Explainer</b> (CHI 2026); views de '
+      + 'treino/inferência segundo <b>AnimatedLLM</b> (arXiv 2601.04213); residual stream '
+      + 'como eixo central segundo <b>A Mathematical Framework for Transformer Circuits</b> '
+      + '(2021). Clique num componente para o detalhe. Atalhos: ←/→ percorrem a '
+      + 'série medida, T/I alternam Treino/Inferência. '
+      + 'Fonte: mach-arch.generated.js (JSONs medidos) — gerado às ' + esc(D.ts) + '.</p>';
+    host.querySelectorAll('button[data-modo]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        modo = b.getAttribute('data-modo');
+        render();
+      });
+    });
+    host.querySelectorAll('tr[data-serie]').forEach(function (tr) {
+      tr.addEventListener('click', function () {
+        serieIdx = parseInt(tr.getAttribute('data-serie'), 10) || 0;
+        render();
+      });
+    });
+    host.querySelectorAll('g[data-part]').forEach(function (g) {
+      g.addEventListener('click', function () {
+        document.getElementById('archDetalhe').innerHTML =
+          detalhe(g.getAttribute('data-part'));
+      });
+    });
+    var b3 = document.getElementById('archVer3d');
+    if (b3) {
+      b3.addEventListener('click', function () {
+        var alvo = document.getElementById('lab3dCanvas');
+        if (alvo && alvo.scrollIntoView) {
+          alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    }
+    var bx = document.getElementById('archExport');
+    if (bx) {
+      bx.addEventListener('click', function () {
+        var md = markdown();
+        var box = document.getElementById('archExportBox');
+        function fallback() {
+          if (!box) {
+            box = document.createElement('div');
+            box.id = 'archExportBox';
+            box.style.marginTop = '10px';
+            host.appendChild(box);
+          }
+          box.innerHTML = '<textarea readonly style="width:100%;height:180px;'
+            + 'background:' + COR.bg + ';color:' + COR.txt + ';border:1px solid '
+            + COR.linha + ';border-radius:8px;padding:10px;font-size:12px;'
+            + 'font-family:monospace"></textarea>';
+          var ta = box.querySelector('textarea');
+          ta.value = md;
+          ta.focus();
+          ta.select();
+          bx.textContent = 'selecione e copie (clipboard indisponível)';
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md).then(function () {
+            bx.textContent = 'copiado!';
+            setTimeout(function () { bx.textContent = 'exportar markdown'; }, 2000);
+          }, fallback);
+        } else {
+          fallback();
+        }
+      });
+    }
+  }
+  render();
+  // Atalhos (padrao AnimatedLLM): setas percorrem a serie, T/I trocam aba.
+  // Guarda: nao intercepta com foco em input/select/textarea — o lab tem
+  // controle proprio (machRange) e nao devo quebrar o alheio.
+  document.addEventListener('keydown', function (e) {
+    var t = e.target || {};
+    var tag = String(t.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') { return; }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      var n = (D.serie || []).length;
+      if (!n) { return; }
+      var cur = serieIdx === -1 ? -1 : serieIdx;
+      if (cur === -1) {
+        for (var k = 0; k < n; k++) { if (D.serie[k].base) { cur = k; } }
+      }
+      if (cur < 0) { cur = 0; }
+      cur = e.key === 'ArrowRight' ? Math.min(n - 1, cur + 1) : Math.max(0, cur - 1);
+      if (cur !== serieIdx) {
+        serieIdx = cur;
+        render();
+      }
+      e.preventDefault();
+    } else if (e.key === 't' || e.key === 'T') {
+      if (modo !== 'treino') { modo = 'treino'; render(); }
+      e.preventDefault();
+    } else if (e.key === 'i' || e.key === 'I') {
+      if (modo !== 'inferencia') { modo = 'inferencia'; render(); }
+      e.preventDefault();
+    }
+  });
+  } catch (e) {
+    // falha do painel NUNCA derruba o resto do /lab
+    if (host) {
+      host.innerHTML = '<p style="color:#f85149;font-size:12px">painel arquitetura '
+        + 'indisponível: ' + String(e && e.message || e) + '</p>';
+    }
+  }
+})();
+</script>
+/* LAB_ARCH_END */
 </body></html>
