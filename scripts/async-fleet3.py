@@ -21,6 +21,13 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'F199-melhor-medido',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/f199-melhor.json'),
+        'task': 'improver-termux-fast: termux/F199-modelo-148k',
+        'reason': 'F199: aguardando modelo real 128k a partir do melhor medido',
+    },
+    {
         'id': 'F198b-seed43',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/f198b-seed43.json'),
@@ -226,6 +233,23 @@ def ping(text: str, kind: str = 'msg') -> tuple[str, str]:
     return bus[:120], f'rc={rc} {dm[:120]}'
 
 
+def f199_summary() -> str:
+    p = HERE / 'work/hybrid/f199-melhor.json'
+    if not p.exists():
+        return 'F199: JSON ainda nao existe (treino do melhor medido em curso)'
+    try:
+        d = json.loads(p.read_text(encoding='utf-8'))
+        ok = d['val_loss'] <= 1.3977 and d['acc'] >= 0.6292
+        melhor = d['val_loss'] <= 1.4177 and d['acc'] >= 0.6292
+        return (f"F199 MODELO REAL 128k: val={d['val_loss']} acc={d['acc']} "
+                f"tokens/s={d['tokens_per_second']} VRAM={d['peak_vram_bytes']} "
+                + ('GATE PASSOU (novo baseline promovido)' if ok else
+                   ('GATE NAO PASSOU, mas novo melhor medido (nao promovido)' if melhor
+                    else 'GATE NAO PASSOU — F198b segue melhor medido; sem renegociar')))
+    except Exception as e:
+        return f'F199: falha no gate: {type(e).__name__}: {e}'
+
+
 def f198b_summary() -> str:
     p = HERE / 'work/hybrid/f198b-seed43.json'
     if not p.exists():
@@ -233,10 +257,12 @@ def f198b_summary() -> str:
     try:
         d = json.loads(p.read_text(encoding='utf-8'))
         ok = d['val_loss'] <= 1.4058 and d['acc'] >= 0.6267
+        novo_melhor = d['val_loss'] <= 1.4258 and d['acc'] >= 0.6267
         return (f"F198b MODELO REAL seed43: val={d['val_loss']} acc={d['acc']} "
                 f"tokens/s={d['tokens_per_second']} VRAM={d['peak_vram_bytes']} "
-                + ('GATE PASSOU (novo melhor)' if ok
-                   else 'GATE NAO PASSOU — F196 segue melhor; sem renegociar'))
+                + ('GATE PASSOU (novo melhor promovido)' if ok else
+                   ('GATE PRIMARIO NAO PASSOU, mas NOVO MELHOR MEDIDO (nao promovido)' if novo_melhor
+                    else 'GATE NAO PASSOU — F196 segue melhor; sem renegociar')))
     except Exception as e:
         return f'F198b: falha no gate: {type(e).__name__}: {e}'
 
@@ -673,7 +699,9 @@ def main() -> None:
                         job['reason'] += ' | output=' + (b or a)[:120]
             if not ok:
                 continue
-            if job['id'] == 'F198b-seed43':
+            if job['id'] == 'F199-melhor-medido':
+                job['reason'] = f199_summary()
+            elif job['id'] == 'F198b-seed43':
                 job['reason'] = f198b_summary()
             elif job['id'] == 'F198-modelo-108k':
                 job['reason'] = f198_summary()
