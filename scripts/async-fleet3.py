@@ -21,6 +21,27 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'F201-modelo-continuo',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/f201-modelo.json'),
+        'task': 'improver-termux-fast: termux/F201-modelo-continuo',
+        'reason': 'F201: aguardando continuacao seed46 do modelo real',
+    },
+    {
+        'id': 'F143-kaggle-fix',
+        'kind': 'kaggle',
+        'slug': 'kuchiriel/f143-fix-path',
+        'task': 'improver-termux-fast: termux/F143-calibracao-temperatura',
+        'reason': 'F143 Kaggle corrigido (glob recursivo): aguardando output para comparar com gate local',
+    },
+    {
+        'id': 'F144-kaggle-fix',
+        'kind': 'kaggle',
+        'slug': 'kuchiriel/f144-fix-path',
+        'task': 'improver-termux-fast: termux/F144-robustez-calibracao',
+        'reason': 'F144 Kaggle corrigido (glob recursivo): aguardando output para comparar com gate local',
+    },
+    {
         'id': 'F200-promocao-incremental',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/f200-incremental.json'),
@@ -238,6 +259,24 @@ def ping(text: str, kind: str = 'msg') -> tuple[str, str]:
     rc, dm = phone(DIRECT, MY_SID, text[:800], '--kind', kind,
                    '--from', 'poller-async')
     return bus[:120], f'rc={rc} {dm[:120]}'
+
+
+def f201_summary() -> str:
+    p = HERE / 'work/hybrid/f201-modelo.json'
+    if not p.exists():
+        return 'F201: JSON ainda nao existe (treino seed46 em curso)'
+    try:
+        d = json.loads(p.read_text(encoding='utf-8'))
+        ok = (d['val_loss'] <= 1.4104 and d['acc'] >= 0.6299
+              and 1.4258 - d['val_loss'] >= 0.015)
+        melhor = d['val_loss'] <= 1.4134 and d['acc'] >= 0.6298
+        return (f"F201 MODELO REAL seed46: val={d['val_loss']} acc={d['acc']} "
+                f"tokens/s={d['tokens_per_second']} VRAM={d['peak_vram_bytes']} "
+                + ('GATE PASSOU — novo baseline promovido' if ok else
+                   ('GATE NAO PASSOU, mas novo melhor medido (nao promovido)' if melhor
+                    else 'GATE NAO PASSOU — sem renegociar')))
+    except Exception as e:
+        return f'F201: falha no gate: {type(e).__name__}: {e}'
 
 
 def f200_summary() -> str:
@@ -723,7 +762,9 @@ def main() -> None:
                         job['reason'] += ' | output=' + (b or a)[:120]
             if not ok:
                 continue
-            if job['id'] == 'F200-promocao-incremental':
+            if job['id'] == 'F201-modelo-continuo':
+                job['reason'] = f201_summary()
+            elif job['id'] == 'F200-promocao-incremental':
                 job['reason'] = f200_summary()
             elif job['id'] == 'F199-melhor-medido':
                 job['reason'] = f199_summary()
