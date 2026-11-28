@@ -128,17 +128,26 @@
     const reveal = {};
     (window.LAB_REVEAL || []).forEach(r => { reveal[r.pair] = r; });
     const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    grid.innerHTML = S.map(s => {
-      return '<div style="background:#0d1117;border:1px solid #30363d;border-radius:9px;padding:10px;min-width:0">' +
-        '<div style="font:11px ui-monospace,monospace;color:#8b949e">' + esc(s.id) + ' · prompt: ' + esc(s.prompt) +
-        (reveal[s.pair] ? ' · <b style="color:#d29922">' + esc(s.side) + '=' + esc(reveal[s.pair][s.side]) + '</b>' : ' · rótulo oculto') + '</div>' +
-        '<div style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:110px;overflow:auto;font:12px ui-monospace,monospace">' + esc(s.text) + '</div>' +
-        '<span data-tag="' + esc(s.id) + '" style="color:#3fb950;font:11px ui-monospace,monospace">' + esc(tags[s.id] || '') + '</span>' +
-        '<div>' + ['boa','ruim','neutra','repetitiva','criativa'].map(l =>
-          '<button data-tag-id="' + esc(s.id) + '" data-tag-label="' + l + '" ' +
-          'style="font-size:10px;padding:2px 5px;margin:2px">' + l + '</button>').join('') + '</div>' +
-        '</div>';
-    }).join('');
+    const M = window.LAB_METRICS || {};
+    const metric = k => M[k] ? `val=${M[k].val_loss} acc=${M[k].acc} ece=${M[k].ece}` : 'métrica não medida';
+    const pairs = {};
+    S.forEach(s => { (pairs[s.pair] = pairs[s.pair] || {})[s.side] = s; });
+    const side = s => s ? '<div style="flex:1;min-width:0">' +
+      '<div style="font:10px ui-monospace,monospace;color:#8b949e">' +
+      (reveal[s.pair] ? esc(s.side) + '=' + esc(reveal[s.pair][s.side]) : 'lado ' + esc(s.side)) + '</div>' +
+      '<div style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:110px;overflow:auto;font:12px ui-monospace,monospace">' + esc(s.text) + '</div>' +
+      '<span data-tag="' + esc(s.id) + '" style="color:#3fb950;font:11px ui-monospace,monospace">' + esc(tags[s.id] || '') + '</span>' +
+      '<div>' + ['boa','ruim','neutra','repetitiva','criativa'].map(l =>
+        '<button data-tag-id="' + esc(s.id) + '" data-tag-label="' + l + '" ' +
+        'style="font-size:10px;padding:2px 5px;margin:2px">' + l + '</button>').join('') + '</div></div>' : '';
+    grid.innerHTML = '<div style="grid-column:1/-1;font:11px ui-monospace,monospace;color:#8b949e">' +
+      'métricas F180 · A/FP32: ' + esc(metric('A_FP32')) + ' · B/ternário: ' + esc(metric('B_ternario')) + '</div>' +
+      Object.keys(pairs).map(k => {
+        const p = pairs[k];
+        return '<div style="background:#0d1117;border:1px solid #30363d;border-radius:9px;padding:10px;min-width:0">' +
+          '<div style="font:11px ui-monospace,monospace;color:#79c0ff">' + esc(k) + '</div>' +
+          '<div style="display:flex;gap:10px">' + side(p.A) + side(p.B) + '</div></div>';
+      }).join('');
     const exp = document.createElement('button');
     exp.textContent = 'copiar tags (exportar para o agente)';
     exp.style.cssText = 'font-size:11px;margin:6px 0';

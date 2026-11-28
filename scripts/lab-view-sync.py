@@ -39,6 +39,11 @@ def main() -> int:
         sd = json.loads(sp.read_text(encoding='utf-8'))
         flat = sd.get('samples') or [s for r in sd.get('runs', []) for s in r.get('samples', [])]
         live_data += 'window.LAB_SAMPLES=' + json.dumps(flat, ensure_ascii=False) + ';\n'
+    mp = H / 'work/hybrid/f180-gallery.json'
+    if mp.exists():
+        md = json.loads(mp.read_text(encoding='utf-8'))
+        live_data += 'window.LAB_METRICS=' + json.dumps(
+            md.get('arms', {}), ensure_ascii=False) + ';\n'
     rp = H / 'work/hybrid/f172-reveal.json'
     if rp.exists():
         rd = json.loads(rp.read_text(encoding='utf-8'))
