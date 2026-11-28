@@ -41,6 +41,14 @@
   }
   renderLive();
 
+  // Steps/loss em tempo real pelo mesmo SSE.
+  const strip = document.createElement('div');
+  strip.id = 'labProgress';
+  strip.style.cssText = 'font:12px ui-monospace,monospace;color:#d29922;' +
+    'background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px 12px;margin:6px 0';
+  strip.textContent = 'steps: aguardando evento de progresso…';
+  document.body.insertBefore(strip, document.body.firstChild);
+
   // Fast-polling: busca o proprio /lab com cache-buster e troca SOMENTE os
   // dados do painel — sem location.reload(), sem perder câmera/scroll/tags.
   async function pollLive() {
@@ -58,6 +66,12 @@
       const es = new EventSource('/lab/stream');
       es.addEventListener('live', e => {
         try { window.LAB_LIVE = JSON.parse(e.data); renderLive(); } catch (err) {}
+      });
+      es.addEventListener('progress', e => {
+        try {
+          const p = JSON.parse(e.data);
+          strip.textContent = `treino ${p.run} · step ${p.step}/${p.steps} · loss ${p.loss} · ${p.ts}s`;
+        } catch (err) {}
       });
       es.onerror = () => { es.close(); usingSSE = false; };
       usingSSE = true;

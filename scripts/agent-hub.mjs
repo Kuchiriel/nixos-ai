@@ -880,7 +880,7 @@ async function handler(req, res) {
     res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive',
       'Access-Control-Allow-Origin': '*' });
-    let last = '';
+    let last = '', lastP = '';
     const tick = () => {
       try {
         const t = readFileSync(HOME + '/work/hybrid/live-status.json', 'utf8');
@@ -889,6 +889,14 @@ async function handler(req, res) {
           res.write('event: live\ndata: ' + JSON.stringify(JSON.parse(t)) + '\n\n');
         }
       } catch { /* arquivo ainda nao escrito */ }
+      try {
+        const pf = HOME + '/work/hybrid/train-progress.json';
+        const prog = readFileSync(pf, 'utf8');
+        if (prog !== lastP) {
+          lastP = prog;
+          res.write('event: progress\ndata: ' + prog + '\n\n');
+        }
+      } catch { /* nenhum treino com progresso ativo */ }
     };
     tick();
     const iv = setInterval(tick, 1000);
