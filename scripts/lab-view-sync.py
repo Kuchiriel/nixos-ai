@@ -25,6 +25,11 @@ def main() -> int:
     stages = (T / 'mach-stages.generated.js').read_text(encoding='utf-8')
     mobile = (T / 'mobile-controls.js').read_text(encoding='utf-8')
     live_js = (T / 'lab-live.js').read_text(encoding='utf-8')
+    # Os arquivos-fonte ja trazem marcadores; removê-los aqui evita 3 copias
+    # do LAB_LIVE_END no HTML servido (medido na auditoria F174).
+    for marker in ('LAB_MOBILE_BEGIN', 'LAB_MOBILE_END', 'LAB_LIVE_BEGIN', 'LAB_LIVE_END'):
+        mobile = mobile.replace('/* ' + marker + ' */', '')
+        live_js = live_js.replace('/* ' + marker + ' */', '')
     status = json.loads(LIVE.read_text(encoding='utf-8')) if LIVE.exists() else {}
     live_data = 'window.LAB_LIVE=' + json.dumps(status, ensure_ascii=False) + ';\n'
     sp = H / 'work/hybrid/f171-quant.json'
@@ -53,19 +58,17 @@ def main() -> int:
     html = pat.sub(stages.rstrip(), html, count=1)
 
     # Dados do poller + painel ao vivo (sempre reescritos entre marcadores).
-    vblock = block(V_BEGIN, V_END, live_data + live_js)
-    if V_BEGIN in html and V_END in html:
-        html = re.sub(re.escape(V_BEGIN) + r'[\s\S]*?' + re.escape(V_END),
-                      lambda _: vblock, html, count=1)
-    else:
-        html = html.replace('</body>', vblock + '\n</body>', 1)
-
-    mblock = block(B_BEGIN, B_END, mobile)
-    if B_BEGIN in html and B_END in html:
-        html = re.sub(re.escape(B_BEGIN) + r'[\s\S]*?' + re.escape(B_END),
-                      lambda _: mblock, html, count=1)
-    else:
-        html = html.replace('</body>', mblock + '\n</body>', 1)
+    # Remove TODOS os blocos antigos (count=0) antes de inserir um unico par
+    # fresco — count=1 deixava copias e inflava os marcadores (7 no F175).
+    html = re.sub(re.escape(V_BEGIN) + r'[\s\S]*?' + re.escape(V_END), '', html)
+    html = re.sub(re.escape(B_BEGIN) + r'[\s\S]*?' + re.escape(B_END), '', html)
+    # Sobrevivem marcadores órfãos de syncs antigos (sem BEGIN correspondente).
+    for marker in (V_BEGIN, V_END, B_BEGIN, B_END):
+        html = html.replace(marker, '')
+    html = re.sub(r'(</script>\s*){2,}', '</script>\n', html)
+    html = html.replace('</body>',
+                        block(V_BEGIN, V_END, live_data + live_js)
+                        + '\n' + block(B_BEGIN, B_END, mobile) + '\n</body>', 1)
 
     if 'id="labLiveHost"' not in html:
         html = re.sub(r'<body[^>]*>', lambda m: m.group(0) +

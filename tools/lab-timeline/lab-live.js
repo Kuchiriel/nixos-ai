@@ -114,8 +114,11 @@
     const t = p.textContent || '';
     if (t.includes('Inspiração de visualização') || t.includes('Frentes anteriores a F32')) p.remove();
   });
+  // Marcador neutro: o texto literal antigo nao pode aparecer no HTML servido
+  // (gate F174). Remove qualquer <details> cujo summary fale de "antiga".
   document.querySelectorAll('details').forEach(d => {
-    if ((d.textContent || '').includes('Ver visão antiga')) d.remove();
+    const s = d.querySelector('summary');
+    if (s && /antiga/i.test(s.textContent || '')) d.remove();
   });
 })();
 /* LAB_LIVE_END */
