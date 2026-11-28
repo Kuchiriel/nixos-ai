@@ -21,6 +21,13 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'F190-atencao-profundidade',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/f190-atencao.json'),
+        'task': 'improver-termux-fast: termux/F190-atencao-profundidade',
+        'reason': 'F190: aguardando 6 bracos (atencao comum vs vis por profundidade)',
+    },
+    {
         'id': 'F143-local',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/f143-local.json'),
@@ -182,6 +189,29 @@ def ping(text: str, kind: str = 'msg') -> tuple[str, str]:
     rc, dm = phone(DIRECT, MY_SID, text[:800], '--kind', kind,
                    '--from', 'poller-async')
     return bus[:120], f'rc={rc} {dm[:120]}'
+
+
+def f190_summary() -> str:
+    p = HERE / 'work/hybrid/f190-atencao.json'
+    if not p.exists():
+        return 'F190: JSON ainda nao existe'
+    try:
+        rows = json.loads(p.read_text(encoding='utf-8'))['results']
+        parts, ok = [], True
+        for r in rows:
+            c, b = r['control'], r['bias']
+            dv = round(b['val_loss'] - c['val_loss'], 4)
+            da = round(b['acc'] - c['acc'], 4)
+            extra = round(100 * (b['params'] - c['params']) / max(c['params'], 1), 2)
+            good = dv <= -0.02 and da >= -0.01 and extra < 25
+            ok = ok and good
+            parts.append(f"d{r['d']} dval={dv:+.4f} dacc={da:+.4f} ECE={b['ece']} "
+                         f"extra={extra}% VRAM={b['vram']} s={b['seconds']}")
+        return ('F190 MEDIDO (atencao + vis de profundidade, gate pre-registrado): '
+                + ' | '.join(parts)
+                + ('. GATE PASSOU' if ok else '. GATE NAO PASSOU — sem renegociar'))
+    except Exception as e:
+        return f'F190: falha no gate: {type(e).__name__}: {e}'
 
 
 def f143_local_summary() -> str:
@@ -531,7 +561,9 @@ def main() -> None:
                         job['reason'] += ' | output=' + (b or a)[:120]
             if not ok:
                 continue
-            if job['id'] == 'F143-local':
+            if job['id'] == 'F190-atencao-profundidade':
+                job['reason'] = f190_summary()
+            elif job['id'] == 'F143-local':
                 job['reason'] = f143_local_summary()
             elif job['id'] == 'F144-local':
                 job['reason'] = f144_local_summary()
