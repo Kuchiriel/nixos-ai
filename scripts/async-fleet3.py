@@ -21,6 +21,13 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'F169-janelas-distribuidas',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/f169-janelas.json'),
+        'task': 'improver-termux-fast: termux/F169-janelas-distribuidas',
+        'reason': 'F169: aguardando local vs distribuido (3 tamanhos, 240 passos)',
+    },
+    {
         'id': 'F168-dedup-variantes',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/f168-dedup.json'),
@@ -169,6 +176,27 @@ def f143_summary(out: Path, fname: str = 'f143-calibracao.json', label: str = 'F
                 + ('. GATE PRE-REGISTRADO PASSOU' if ok else '. GATE PRE-REGISTRADO NAO PASSOU — hipotese nao promovida, sem renegociar'))
     except Exception as e:
         return f'{label}: JSON presente mas falha ao aplicar gate: {type(e).__name__}: {e}'
+
+
+def f169_summary() -> str:
+    p = HERE / 'work/hybrid/f169-janelas.json'
+    if not p.exists():
+        return 'F169: JSON ainda nao existe'
+    try:
+        rows = json.loads(p.read_text(encoding='utf-8'))['results']
+        parts, ok = [], True
+        for r in rows:
+            for s in ('local', 'distribuido'):
+                c, b = r[s]['control'], r[s]['binary']
+                dv = round(b['val_loss'] - c['val_loss'], 4)
+                da = round(b['acc'] - c['acc'], 4)
+                good = dv <= 0.02 and da >= -0.01
+                ok = ok and good
+                parts.append(f"{s[:5]}/d{r['d']} {dv:+.4f}/{da:+.4f}")
+        return ('F169 MEDIDO (240 passos, mesmo corpus 210M): ' + ' | '.join(parts)
+                + ('. GATE DISTRIBUIDO 3/3 PASSOU' if ok else '. GATE NAO PASSOU — sem renegociar'))
+    except Exception as e:
+        return f'F169: falha ao aplicar gate: {type(e).__name__}: {e}'
 
 
 def f168_summary() -> str:
@@ -375,7 +403,9 @@ def main() -> None:
                         job['reason'] += ' | output=' + (b or a)[:120]
             if not ok:
                 continue
-            if job['id'] == 'F168-dedup-variantes':
+            if job['id'] == 'F169-janelas-distribuidas':
+                job['reason'] = f169_summary()
+            elif job['id'] == 'F168-dedup-variantes':
                 job['reason'] = f168_summary()
             elif job['id'] == 'F160-posicao4096':
                 job['reason'] = f160_summary()
