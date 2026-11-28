@@ -21,6 +21,13 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'F170-humano-tags',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/f170-samples.json'),
+        'task': 'improver-termux-fast: termux/F170-humano-tag-avaliacao',
+        'reason': 'F170: aguardando 30 amostras e metricas para o /lab',
+    },
+    {
         'id': 'F169-janelas-distribuidas',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/f169-janelas.json'),
@@ -176,6 +183,22 @@ def f143_summary(out: Path, fname: str = 'f143-calibracao.json', label: str = 'F
                 + ('. GATE PRE-REGISTRADO PASSOU' if ok else '. GATE PRE-REGISTRADO NAO PASSOU — hipotese nao promovida, sem renegociar'))
     except Exception as e:
         return f'{label}: JSON presente mas falha ao aplicar gate: {type(e).__name__}: {e}'
+
+
+def f170_summary() -> str:
+    p = HERE / 'work/hybrid/f170-samples.json'
+    if not p.exists():
+        return 'F170: JSON de amostras ainda nao existe'
+    try:
+        d = json.loads(p.read_text(encoding='utf-8'))
+        runs = d['runs']
+        n = sum(len(r['samples']) for r in runs)
+        metrics = ' | '.join(f"d{r['d']} val={r['val_loss']} acc={r['acc']}" for r in runs)
+        ok = n == 30 and all(r['acc'] > 0 for r in runs)
+        return (f'F170 MEDIDO: {n}/30 amostras exportadas para /lab; {metrics}. '
+                + ('ENTREGAVAL OK' if ok else 'ENTREGAVAL INCOMPLETO'))
+    except Exception as e:
+        return f'F170: falha ao ler amostras: {type(e).__name__}: {e}'
 
 
 def f169_summary() -> str:
@@ -403,7 +426,9 @@ def main() -> None:
                         job['reason'] += ' | output=' + (b or a)[:120]
             if not ok:
                 continue
-            if job['id'] == 'F169-janelas-distribuidas':
+            if job['id'] == 'F170-humano-tags':
+                job['reason'] = f170_summary()
+            elif job['id'] == 'F169-janelas-distribuidas':
                 job['reason'] = f169_summary()
             elif job['id'] == 'F168-dedup-variantes':
                 job['reason'] = f168_summary()

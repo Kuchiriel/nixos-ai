@@ -64,6 +64,39 @@
     paint();
   }
 
+  // Amostras de geração com tag humana (canal futuro de avaliação de qualidade).
+  const S = window.LAB_SAMPLES || [];
+  if (S.length && !document.getElementById('labSamples')) {
+    const box = document.createElement('div');
+    box.id = 'labSamples';
+    box.innerHTML = '<b style="color:#79c0ff;font:600 13px ui-monospace,monospace">' +
+      'Amostras humanas · ' + S.length + ' textos · tags ficam neste navegador</b>' +
+      '<div id="labSampleGrid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:8px"></div>';
+    document.body.insertBefore(box, document.body.firstChild);
+    const grid = document.getElementById('labSampleGrid');
+    const tags = JSON.parse(localStorage.getItem('lab-sample-tags') || '{}');
+    grid.innerHTML = S.map(s => {
+      const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+      return '<div style="background:#0d1117;border:1px solid #30363d;border-radius:9px;padding:10px;min-width:0">' +
+        '<div style="font:11px ui-monospace,monospace;color:#8b949e">' + esc(s.id) + ' · prompt: ' + esc(s.prompt) + '</div>' +
+        '<div style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:110px;overflow:auto;font:12px ui-monospace,monospace">' + esc(s.text) + '</div>' +
+        '<span data-tag="' + esc(s.id) + '" style="color:#3fb950;font:11px ui-monospace,monospace">' + esc(tags[s.id] || '') + '</span>' +
+        '<div>' + ['boa','ruim','neutra','repetitiva','criativa'].map(l =>
+          '<button data-tag-id="' + esc(s.id) + '" data-tag-label="' + l + '" ' +
+          'style="font-size:10px;padding:2px 5px;margin:2px">' + l + '</button>').join('') + '</div>' +
+        '</div>';
+    }).join('');
+    grid.addEventListener('click', e => {
+      const b = e.target.closest('button[data-tag-id]');
+      if (!b) return;
+      const salvo = JSON.parse(localStorage.getItem('lab-sample-tags') || '{}');
+      salvo[b.dataset.tagId] = b.dataset.tagLabel;
+      localStorage.setItem('lab-sample-tags', JSON.stringify(salvo));
+      const lbl = grid.querySelector('span[data-tag="' + b.dataset.tagId + '"]');
+      if (lbl) lbl.textContent = b.dataset.tagLabel;
+    });
+  }
+
   // Remove texto inútil / view legada do rodapé.
   document.querySelectorAll('p').forEach(p => {
     const t = p.textContent || '';

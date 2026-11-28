@@ -27,6 +27,11 @@ def main() -> int:
     live_js = (T / 'lab-live.js').read_text(encoding='utf-8')
     status = json.loads(LIVE.read_text(encoding='utf-8')) if LIVE.exists() else {}
     live_data = 'window.LAB_LIVE=' + json.dumps(status, ensure_ascii=False) + ';\n'
+    sp = H / 'work/hybrid/f170-samples.json'
+    if sp.exists():
+        sd = json.loads(sp.read_text(encoding='utf-8'))
+        flat = [s for r in sd.get('runs', []) for s in r.get('samples', [])]
+        live_data += 'window.LAB_SAMPLES=' + json.dumps(flat, ensure_ascii=False) + ';\n'
 
     p = T / 'index.html'
     html = p.read_text(encoding='utf-8')
