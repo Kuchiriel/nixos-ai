@@ -19,6 +19,7 @@ import base64
 import json, os
 import pathlib
 import subprocess
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -29,7 +30,12 @@ ROSTER = HOME / "projects/.agents/roster.json"
 ENV = HOME / ".config/opencode/server.env"
 LOG = HOME / ".local/state/fleet-model-route.jsonl"
 HEALTH = HOME / "projects/ai-mesh/docs/provider-health-2026-11-19.json"
-OC = os.environ.get("AGENTS_OC_URL","http://127.0.0.1:4599")
+# (28/11, medido) o endereco da API vem do CONFIG (fonte unica); o loopback
+# nao responde neste host (o serve escuta so no IP do tailnet).
+sys.path.insert(0, str(REPO / "scripts"))
+from agent_config import cfg as _cfg  # noqa: E402
+
+OC = _cfg().env("AGENTS_OC_URL")
 
 
 def registry() -> dict:

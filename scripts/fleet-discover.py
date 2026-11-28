@@ -16,6 +16,7 @@ import json
 import re
 import socket
 import subprocess
+import sys
 import time
 import urllib.request
 from datetime import datetime, timezone
@@ -28,6 +29,13 @@ PORTS = {
     8765: "coord-mcp", 8091: "agent-hub", 4599: "opencode",
     6333: "qdrant", 8788: "openai-bridge", 8789: "webhook",
 }
+
+
+def _coord_url() -> str:
+    """A URL do coord-mcp (config centralizado; sem loopback fixo)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from agent_config import cfg as _cfg
+    return _cfg().env("COORD_MCP_URL")
 
 
 def run(cmd: list[str], timeout: int = 6) -> str:
@@ -299,7 +307,9 @@ def hub_agents() -> list[dict]:
 
 
 def mcp_agents() -> list[dict]:
-    url = os.environ.get("COORD_MCP_URL", "http://127.0.0.1:8765/mcp")
+    # (28/11, medido) o endereco vem do CONFIG (fonte unica); o loopback
+    # nao responde neste host (o coord-mcp escuta so no IP do tailnet).
+    url = _coord_url()
     def post(payload: dict, sid: str = "") -> tuple[dict, str]:
         headers = {"Content-Type": "application/json",
                    "Accept": "application/json, text/event-stream"}

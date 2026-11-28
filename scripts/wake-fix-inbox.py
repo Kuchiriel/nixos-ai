@@ -23,7 +23,12 @@ import urllib.request
 from pathlib import Path
 
 HOME = Path.home()
-BASE = os.environ.get("AGENTS_OC_URL", "http://127.0.0.1:4599")
+# (28/11, medido) o endereco vem do CONFIG (fonte unica); o loopback nao
+# responde neste host (o serve escuta so no IP do tailnet).
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from agent_config import cfg as _cfg  # noqa: E402
+
+BASE = _cfg().env("AGENTS_OC_URL")
 ENVFILE = HOME / ".config/opencode/server.env"
 ROSTER = HOME / "projects/.agents/roster.json"
 

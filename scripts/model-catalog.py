@@ -35,7 +35,12 @@ REPO = HOME / "projects/nixos-ai"
 CATALOG = REPO / "modules/ai/free-providers.json"
 COOLDOWN = HOME / ".local/state/jarvis/provider-cooldown.json"
 GATE = "http://127.0.0.1:8095/__gate/health"
-OC_MODELS = os.environ.get("AGENTS_OC_URL","http://127.0.0.1:4599") + "/api/model"
+# (28/11, medido) o endereco da API vem do CONFIG (fonte unica); o loopback
+# nao responde neste host (o serve escuta so no IP do tailnet).
+sys.path.insert(0, str(REPO / "scripts"))
+from agent_config import cfg as _cfg  # noqa: E402
+
+OC_MODELS = _cfg().env("AGENTS_OC_URL") + "/api/model"
 
 
 def _get(url: str, timeout: int = 12, headers: dict | None = None):

@@ -21,6 +21,7 @@ import os
 import re
 import sqlite3
 import subprocess
+import sys
 import time
 import urllib.request
 from pathlib import Path
@@ -35,15 +36,25 @@ LIMITS = {
 DEFAULT_LIMIT = 200_000
 
 
+def _oc_url() -> str:
+    """A URL da API do opencode (config centralizado; sem loopback fixo)."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    from agent_config import cfg as _cfg
+    return _cfg().env("AGENTS_OC_URL")
+
+
 def active_sessions():
     env = (HOME / ".config/opencode/server.env").read_text()
     pw = [l.split("=", 1)[1].strip().strip("\"'")
           for l in env.splitlines() if l.startswith("OPENCODE_SERVER_PASSWORD=")][0]
     import base64
     h = {"Authorization": "Basic " + base64.b64encode(f"opencode:{pw}".encode()).decode()}
+    # (28/11, medido) o endereco vem do CONFIG: o loopback nao responde
+    # neste host (o serve escuta so no IP do tailnet).
+    base = _oc_url().rstrip("/")
     try:
         d = json.load(urllib.request.urlopen(
-            urllib.request.Request(os.environ.get("AGENTS_OC_URL","http://127.0.0.1:4599")+"/api/session", headers=h), timeout=15))
+            urllib.request.Request(base + "/api/session", headers=h), timeout=15))
         return [(s.get("id"), (s.get("model") or {})) for s in (d.get("data") or [])]
     except Exception:
         return []

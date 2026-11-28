@@ -93,15 +93,23 @@ vis_visible() {
 # ── config do servidor opencode (API) ─────────────────────────────────
 # Lê da configuração centralizada (scripts/agent-config.json) com fallback
 # para a variável de ambiente AGENTS_OC_URL.
+#
+# (28/11, medido) O ultimo fallback era o LOOPBACK (127.0.0.1:4599), que
+# NAO responde neste host: o serve escuta SO no IP do tailnet (medido,
+# Connection refused). O fallback agora e lido do proprio config (fonte
+# unica) e, se ele faltar, da env; nenhum endereco fica fixo aqui.
 OC_URL="${AGENTS_OC_URL:-$(python3 -c "
-import json, sys
+import json, os, sys
 try:
     cfg = json.loads(open('/home/nixos/projects/nixos-ai/scripts/agent-config.json').read())
-    print(cfg.get('ambiente', {}).get('AGENTS_OC_URL', os.environ.get('AGENTS_OC_URL','http://127.0.0.1:4599')))
+    url = cfg.get('ambiente', {}).get('AGENTS_OC_URL') or os.environ.get('AGENTS_OC_URL')
+    if not url:
+        raise ValueError('sem AGENTS_OC_URL no config nem na env')
+    print(url)
 except Exception:
-    print(os.environ.get('AGENTS_OC_URL','http://127.0.0.1:4599'), file=sys.stderr)
+    print(os.environ.get('AGENTS_OC_URL',''), file=sys.stderr)
     sys.exit(1)
-" 2>/dev/null || echo "${AGENTS_OC_URL:-http://127.0.0.1:4599}")}"
+" 2>/dev/null || echo "${AGENTS_OC_URL:-}")}"
 OC_ENVFILE="${AGENTS_OC_ENVFILE:-$HOME/.config/opencode/server.env}"
 OC_USER="${OPENCODE_SERVER_USERNAME:-opencode}"
 OC_PASS="${OPENCODE_SERVER_PASSWORD:-}"

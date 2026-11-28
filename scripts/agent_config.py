@@ -93,15 +93,24 @@ class AgentConfig:
         (25/11, medido) As duas URLs que ESCUTAM SO no IP do tailnet tinha
         fallback de loopback, que recusa a conexão neste host:
         AGENTS_OC_URL -> 127.0.0.1:4599 (Connection refused) e
-        COORD_MCP_URL -> 127.0.0.1:8765/mcp (idem). Os defaults agora sao os
-        enderecos que realmente respondem.
+        COORD_MCP_URL -> 127.0.0.1:8765/mcp (idem).
+
+        (28/11, medido) O fallback nao pode ser o LOOPBACK de novo: um
+        commit desta mesma casa reintroduziu 127.0.0.1 nos fallbacks ao
+        remover o IP fixo do tailnet, e a frota voltou a marcar sessao viva
+        como dead. Agora o fallback vem da ENV e, na falta dela, o
+        chamador decide (nenhum endereco de rede fica fixo no codigo).
         """
-        fallback = {
-            "AGENTS_OC_URL": os.environ.get("AGENTS_OC_URL","http://127.0.0.1:4599"),
-            "COORD_MCP_URL": os.environ.get("COORD_MCP_URL","http://127.0.0.1:8765/mcp"),
-        }.get(chave)
-        if fallback is not None:
-            return self.ambiente.get(chave, fallback)
+        env_key = {"AGENTS_OC_URL": "AGENTS_OC_URL",
+                   "COORD_MCP_URL": "COORD_MCP_URL"}.get(chave)
+        if env_key is not None:
+            valor = self.ambiente.get(chave) or os.environ.get(env_key)
+            if valor:
+                return valor
+            raise KeyError(
+                f"{chave} ausente no config e na env {env_key}: a casa "
+                f"precisa de um endereco que RESPONDA (o serve escuta so no "
+                f"IP do tailnet; o loopback recusa a conexao)")
         return self.ambiente[chave]
 
     # compatibilidade com nomes de variáveis antigas (hardcoded)
@@ -110,8 +119,8 @@ class AgentConfig:
         # (25/11, medido) o fallback era 127.0.0.1:4599, mas o serve escuta
         # SO no IP do tailnet -> Connection refused -> o roster marcava sessao
         # VIVA como dead e o agent-msg.sh recusava a entrega ("nenhum alvo").
-        # O default agora e o endereco que realmente responde.
-        return self.ambiente.get("AGENTS_OC_URL", os.environ.get("AGENTS_OC_URL","http://127.0.0.1:4599"))
+        # (28/11) o fallback volta a ser a env, nunca um endereco fixo.
+        return self.env("AGENTS_OC_URL")
 
     @property
     def HUB_URL(self) -> str:
@@ -122,7 +131,8 @@ class AgentConfig:
         # (25/11, medido) o coord-mcp tambem escuta SÓ no IP do tailnet
         # (127.0.0.1:8765 recusa a conexão); o fallback antigo apontava
         # para o loopback e quebrava o poll do bus.
-        return self.ambiente.get("COORD_MCP_URL", os.environ.get("COORD_MCP_URL","http://127.0.0.1:8765/mcp"))
+        # (28/11) o fallback volta a ser a env, nunca um endereco fixo.
+        return self.env("COORD_MCP_URL")
 
     @property
     def ROSTER_PATH(self) -> str:

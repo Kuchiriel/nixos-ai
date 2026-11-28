@@ -37,6 +37,13 @@ STATE_DEFAULT = Path.home() / ".local/state/opencode/redteam.json"
 LOG = Path.home() / ".local/state/opencode/redteam-counter.jsonl"
 
 
+def _oc_url() -> str:
+    """A URL da API do opencode (config centralizado; sem loopback fixo)."""
+    sys.path.insert(0, str(HERE))
+    from agent_config import cfg as _cfg
+    return _cfg().env("AGENTS_OC_URL")
+
+
 def _fold(text: str) -> str:
     t = unicodedata.normalize("NFKD", str(text or ""))
     t = "".join(c for c in t if not unicodedata.combining(c))
@@ -209,7 +216,9 @@ def enviar_prompt(session: str, texto: str, timeout: float = 180.0) -> tuple[int
     """
     import base64
     import urllib.request
-    url = os.environ.get("AGENTS_OC_URL", "http://127.0.0.1:4599").rstrip("/")
+    # (28/11, medido) o endereco vem do CONFIG (fonte unica); o loopback
+    # nao responde neste host (o serve escuta so no IP do tailnet).
+    url = _oc_url().rstrip("/")
     pw = ""
     try:
         for line in (Path.home() / ".config/opencode/server.env").read_text().splitlines():

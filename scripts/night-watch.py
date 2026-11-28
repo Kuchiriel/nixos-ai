@@ -36,6 +36,13 @@ ROSTER = str(REPO / "scripts/agent-roster.py")
 WAKE = str(REPO / "scripts/agent-api.py")
 
 
+def _oc_url() -> str:
+    """A URL da API do opencode (config centralizado; sem loopback fixo)."""
+    sys.path.insert(0, str(REPO / "scripts"))
+    from agent_config import cfg as _cfg
+    return _cfg().env("AGENTS_OC_URL")
+
+
 def log(msg: str) -> None:
     STATE.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now().strftime("%d/%m %H:%M")
@@ -109,7 +116,7 @@ def main() -> int:
                 import base64
                 auth = "Basic " + base64.b64encode(f"opencode:{pw}".encode()).decode()
                 req = urllib.request.Request(
-                    f"{os.environ.get('AGENTS_OC_URL','http://127.0.0.1:4599')}/api/session/{sess}",
+                    f"{_oc_url()}/api/session/{sess}",
                     headers={"Authorization": auth})
                 urllib.request.urlopen(req, timeout=15).read()
             except Exception as exc:  # noqa: BLE001
