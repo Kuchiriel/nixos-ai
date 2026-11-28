@@ -876,6 +876,25 @@ async function pollAll() {
 async function handler(req, res) {
   const url = new URL(req.url, 'http://127.0.0.1');
   const send = (code, body, type='text/html; charset=utf-8') => { res.writeHead(code, { 'Content-Type': type }); res.end(body); };
+  if (req.method === 'GET' && url.pathname === '/lab/stream') {
+    res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive',
+      'Access-Control-Allow-Origin': '*' });
+    let last = '';
+    const tick = () => {
+      try {
+        const t = readFileSync(HOME + '/work/hybrid/live-status.json', 'utf8');
+        if (t !== last) {
+          last = t;
+          res.write('event: live\ndata: ' + JSON.stringify(JSON.parse(t)) + '\n\n');
+        }
+      } catch { /* arquivo ainda nao escrito */ }
+    };
+    tick();
+    const iv = setInterval(tick, 1000);
+    req.on('close', () => clearInterval(iv));
+    return;
+  }
   if (req.method === 'GET' && url.pathname === '/.well-known/agent-card.json') {
     // (15/11) AGENT CARD (padrao A2A): o manifesto publico do hub. O
     // cliente le o card antes de delegar (paper 2609.00006: executor local

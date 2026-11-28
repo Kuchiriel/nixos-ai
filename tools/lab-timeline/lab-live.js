@@ -51,7 +51,19 @@
       if (m) { window.LAB_LIVE = JSON.parse(m[1]); renderLive(); }
     } catch (e) { /* silencioso: proximo tick tenta de novo */ }
   }
-  setInterval(pollLive, 3000);
+  // SSE real quando o hub oferece /lab/stream; senao mantem o fast-poll 3s.
+  let usingSSE = false;
+  try {
+    if (typeof EventSource !== 'undefined') {
+      const es = new EventSource('/lab/stream');
+      es.addEventListener('live', e => {
+        try { window.LAB_LIVE = JSON.parse(e.data); renderLive(); } catch (err) {}
+      });
+      es.onerror = () => { es.close(); usingSSE = false; };
+      usingSSE = true;
+    }
+  } catch (err) { usingSSE = false; }
+  setInterval(() => { if (!usingSSE) pollLive(); }, 3000);
 
   const out = document.getElementById('out');
   if (out) {
