@@ -21,6 +21,13 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'F202-modelo-continuo',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/f202-modelo.json'),
+        'task': 'improver-termux-fast: termux/F202-modelo-continuo',
+        'reason': 'F202: aguardando continuacao seed47 do melhor medido F200',
+    },
+    {
         'id': 'F201-modelo-continuo',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/f201-modelo.json'),
@@ -259,6 +266,24 @@ def ping(text: str, kind: str = 'msg') -> tuple[str, str]:
     rc, dm = phone(DIRECT, MY_SID, text[:800], '--kind', kind,
                    '--from', 'poller-async')
     return bus[:120], f'rc={rc} {dm[:120]}'
+
+
+def f202_summary() -> str:
+    p = HERE / 'work/hybrid/f202-modelo.json'
+    if not p.exists():
+        return 'F202: JSON ainda nao existe (treino seed47 em curso)'
+    try:
+        d = json.loads(p.read_text(encoding='utf-8'))
+        ok = (d['val_loss'] <= 1.4088 and d['acc'] >= 0.6315
+              and 1.4258 - d['val_loss'] >= 0.015)
+        melhor = d['val_loss'] <= 1.4108 and d['acc'] >= 0.6315
+        return (f"F202 MODELO REAL seed47: val={d['val_loss']} acc={d['acc']} "
+                f"tokens/s={d['tokens_per_second']} VRAM={d['peak_vram_bytes']} "
+                + ('GATE PASSOU — novo baseline promovido' if ok else
+                   ('GATE NAO PASSOU, mas novo melhor medido (nao promovido)' if melhor
+                    else 'GATE NAO PASSOU — F200 segue melhor medido; sem renegociar')))
+    except Exception as e:
+        return f'F202: falha no gate: {type(e).__name__}: {e}'
 
 
 def f201_summary() -> str:
@@ -764,7 +789,9 @@ def main() -> None:
                         job['reason'] += ' | output=' + (b or a)[:120]
             if not ok:
                 continue
-            if job['id'] == 'F201-modelo-continuo':
+            if job['id'] == 'F202-modelo-continuo':
+                job['reason'] = f202_summary()
+            elif job['id'] == 'F201-modelo-continuo':
                 job['reason'] = f201_summary()
             elif job['id'] == 'F200-promocao-incremental':
                 job['reason'] = f200_summary()
