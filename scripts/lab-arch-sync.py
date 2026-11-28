@@ -179,6 +179,40 @@ def main() -> int:
                   'n': 'Fonte: f198-continuar.py; framework de circuitos (2021).'},
     }
 
+    # nivel 3 (auditoria lab-niveis-explicacao): formula + codigo por peca.
+    # formulas = matematica padrao; codigo = linhas LIDAS do ScaleLM
+    # ngpt_only (scale-loop-ablation.py / f198-continuar.py).
+    formulas = {
+        'token': ('x = ids∈[0, vocab)', 'self.tok = nn.Embedding(vocab, d)'),
+        'emb': ('h = tok(x)', 'self.tok = nn.Embedding(vocab, d)'),
+        'pos': ('h = tok(x) + pos(t)', 'self.pos = nn.Embedding(512, d)  # F24: 64 ctx + 256 gerados'),
+        'in1': ('x ← x + FFN(LN(x));  x ← x + Attn(LN(x))',
+                'self.blocks = nn.ModuleList([Block(d, heads=8, scale_in=True) × 8])'),
+        'in2': ('x ← x + FFN(LN(x));  x ← x + Attn(LN(x))',
+                'Block.ff = nn.Sequential(nn.Linear(d, 4·d), nn.GELU(), nn.Linear(4·d, d))'),
+        'rec1': ('x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 0]',
+                 'n_in, n_rec, n_out = 2, 4, 2  ·  loop 0→3, pesos COMPARTILHADOS'),
+        'rec2': ('x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 1]',
+                 'mesmos blocos rec em toda passada (n_rec = 4)'),
+        'rec3': ('x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 2]',
+                 'mesmos blocos rec em toda passada (n_rec = 4)'),
+        'rec4': ('x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 3]',
+                 'mesmos blocos rec em toda passada (n_rec = 4)'),
+        'out1': ('x ← x + FFN(LN(x));  x ← x + Attn(LN(x))',
+                 'Block.att = Attn(d, heads=8, scale_in=True)'),
+        'out2': ('x ← x + FFN(LN(x));  x ← x + Attn(LN(x))',
+                 'Attn: q,k,v = Linear(d→d);  softmax(QKᵀ/√152)·V, 8 cabeças'),
+        'head': ('h ← LN(h);  logits = Linear(h)',
+                 'self.ln = nn.LayerNorm(d)  ·  self.head = nn.Linear(d, vocab)'),
+        'logits': ('logits ∈ R^(seq×vocab)',
+                   "F.cross_entropy(lg.reshape(-1, ck['vocab']).float(), y.reshape(-1))"),
+        'saida': ('treino: ℒ = −log p(alvo∣ctx) + backward ←   ·   inferência: argmax/amostra',
+                  'loss.backward()  ·  próximo id realimentado (KV cache)'),
+    }
+    for k in detalhe:
+        f, c = formulas.get(k, ('', ''))
+        detalhe[k]['f'], detalhe[k]['c'] = f, c
+
     serie = []
     for fn, fid, nota in SERIE:
         r = load(B / fn)

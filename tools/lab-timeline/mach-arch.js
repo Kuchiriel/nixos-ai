@@ -137,10 +137,21 @@
   function detalhe(k) {
     var d = D.detalhe[k];
     if (!d) { return ''; }
-    return '<div style="margin-top:10px;background:' + COR.bg + ';border:1px solid '
+    var s = '<div style="margin-top:10px;background:' + COR.bg + ';border:1px solid '
       + COR.linha + ';border-radius:8px;padding:12px;font-size:13px;line-height:1.6">'
       + '<b style="color:' + COR.head + '">' + esc(d.t) + '</b><br/>'
-      + esc(d.x) + '<br/><span style="color:' + COR.sub + '">' + esc(d.n) + '</span></div>';
+      + esc(d.x) + '<br/><span style="color:' + COR.sub + '">' + esc(d.n) + '</span>';
+    if (d.f) {
+      s += '<div style="margin-top:8px;font-size:12px"><span style="color:'
+        + COR.sub + '">nível 3 · fórmula:</span> <code style="color:' + COR.head
+        + '">' + esc(d.f) + '</code></div>';
+    }
+    if (d.c) {
+      s += '<div style="margin-top:4px;font-size:12px"><span style="color:'
+        + COR.sub + '">código (ScaleLM ngpt_only):</span> <code style="color:'
+        + COR.acc + '">' + esc(d.c) + '</code></div>';
+    }
+    return s + '</div>';
   }
 
   // ---- render -----------------------------------------------------------------
