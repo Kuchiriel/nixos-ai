@@ -194,10 +194,7 @@ def main() -> int:
                       'acc': num(base.get('acc')).replace(',', '.'),
                       'nota': 'BASELINE (melhor medido disponível)', 'base': True})
 
-    gate_atual = ''
-    f199 = load(B / 'f199-smoke.json')
-    if f199 and f199.get('gate'):
-        gate_atual = str(f199.get('gate'))[:110]
+    gate_atual = str(base.get('gate') or '')[:110]
 
     dados = {
         'titulo': f'ScaleLM ngpt_only · baseline {base_nome} '

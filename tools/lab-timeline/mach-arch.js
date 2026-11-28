@@ -181,6 +181,26 @@
     });
     return s + '</table>';
   }
+  function gateViva() {
+    var out = '';
+    if (D.gate_atual) {
+      out += '<div style="margin-top:8px;font-size:12px"><span style="color:'
+        + COR.sub + '">gate atual (pré-registrado):</span> <code style="color:'
+        + COR.head + '">' + esc(D.gate_atual) + '</code></div>';
+    }
+    var viva = (D.frente_viva || []).filter(function (f) { return !!f; });
+    if (viva.length) {
+      out += '<div style="margin-top:6px;font-size:12px;color:' + COR.sub
+        + '">em execução: '
+        + viva.map(function (f) {
+            return '<span style="border:1px solid ' + COR.acc + ';color:' + COR.acc
+              + ';border-radius:10px;padding:1px 9px;margin-left:6px;font-size:11px">'
+              + esc(f) + '</span>';
+          }).join('')
+        + '</div>';
+    }
+    return out;
+  }
   function render() {
     host.innerHTML =
       '<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">'
@@ -199,7 +219,7 @@
       + '<div id="archDetalhe"></div>'
       + '<div style="margin-top:12px;font-size:12px;line-height:2">' + numeros() + '</div>'
       + '<div style="margin-top:6px;font-size:12px;color:' + COR.sub + '">Série medida '
-      + '(baseline a bater em verde):</div>' + serie()
+      + '(baseline a bater em verde):</div>' + serie() + gateViva()
       + '<div style="margin-top:8px;font-size:10px;color:' + COR.sub + '">Procedência '
       + '(padrão Token-Print): ' + badge('REAL') + ' JSON/log medido &nbsp; '
       + badge('DERIVADO') + ' calculado de d_model &nbsp; '
