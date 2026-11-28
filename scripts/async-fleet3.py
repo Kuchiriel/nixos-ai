@@ -21,6 +21,13 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'F172-tag-revelacao',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/f172-reveal.json'),
+        'task': 'improver-termux-fast: termux/F172-tag-revelacao',
+        'reason': 'F172: aguardando revelacao dos 15 pares e metricas do modelo curto',
+    },
+    {
         'id': 'F171-quant-tag-cega',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/f171-quant.json'),
@@ -190,6 +197,21 @@ def f143_summary(out: Path, fname: str = 'f143-calibracao.json', label: str = 'F
                 + ('. GATE PRE-REGISTRADO PASSOU' if ok else '. GATE PRE-REGISTRADO NAO PASSOU — hipotese nao promovida, sem renegociar'))
     except Exception as e:
         return f'{label}: JSON presente mas falha ao aplicar gate: {type(e).__name__}: {e}'
+
+
+def f172_summary() -> str:
+    p = HERE / 'work/hybrid/f172-reveal.json'
+    if not p.exists():
+        return 'F172: JSON de revelacao ainda nao existe'
+    try:
+        d = json.loads(p.read_text(encoding='utf-8'))
+        m, n = d['model'], len(d.get('pares', []))
+        return (f'F172 REVELADO: {n}/15 pares A=FP32/B=ternario; modelo curto '
+                f"val={m['val_loss']} acc={m['acc']}; tags disponiveis="
+                f"{d.get('tags_disponiveis', 0)}/30 -> gate de analise "
+                f"{'AVALIADO' if d.get('concordancia') is not None else 'NAO AVALIADO (sem exportacao do navegador)'}")
+    except Exception as e:
+        return f'F172: falha ao ler revelacao: {type(e).__name__}: {e}'
 
 
 def f171_summary() -> str:
@@ -450,7 +472,9 @@ def main() -> None:
                         job['reason'] += ' | output=' + (b or a)[:120]
             if not ok:
                 continue
-            if job['id'] == 'F171-quant-tag-cega':
+            if job['id'] == 'F172-tag-revelacao':
+                job['reason'] = f172_summary()
+            elif job['id'] == 'F171-quant-tag-cega':
                 job['reason'] = f171_summary()
             elif job['id'] == 'F170-humano-tags':
                 job['reason'] = f170_summary()
