@@ -73,13 +73,8 @@ def main() -> int:
     if 'id="labLiveHost"' not in html:
         html = re.sub(r'<body[^>]*>', lambda m: m.group(0) +
                       '<div id="labLiveHost"></div>', html, count=1)
-    if 'LAB_AUTOREFRESH' not in html:
-        html = html.replace('</body>',
-                            '<script>/* LAB_AUTOREFRESH */setTimeout(function(){' +
-                            'sessionStorage.setItem("labScroll",String(window.scrollY));' +
-                            'location.reload();},20000);window.addEventListener("load",' +
-                            'function(){window.scrollTo(0,Number(sessionStorage.getItem("labScroll")||0));});' +
-                            '</script></body>', 1)
+    # Sem location.reload(): o painel usa fast-poll de 3s dentro de lab-live.js.
+    html = re.sub(r'<script>/\* LAB_AUTOREFRESH \*/[\s\S]*?</script>', '', html)
     p.write_text(html, encoding='utf-8')
     print(f'index.html: {len(stages.splitlines())} linhas stages, '
           f'{len(live_js)} bytes painel vivo, {len(mobile)} bytes touch')

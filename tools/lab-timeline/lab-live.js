@@ -1,6 +1,5 @@
-/* LAB_LIVE_BEGIN — painel de execução ao vivo e caixa de geração legível.
-   Fonte: tools/lab-timeline/lab-live.js (injetado por scripts/lab-view-sync.py).
-   Dados: window.LAB_LIVE, escrito pelo poller em live-status.json. */
+/* LAB_LIVE_BEGIN — painel ao vivo, geração legível, tags e fast-polling.
+   Fonte: tools/lab-timeline/lab-live.js (injetado por scripts/lab-view-sync.py). */
 (function () {
   const css = document.createElement('style');
   css.textContent = `
@@ -15,13 +14,13 @@
     #out{white-space:pre-wrap;max-height:240px;overflow:auto;background:#0d1117;padding:12px;border-radius:8px;border:1px solid #30363d}
     #genTags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
     #genTags button{font-size:12px;padding:4px 9px}
-    #genTags .tag{color:#3fb950;border-color:#238636}
   `;
   document.head.appendChild(css);
 
-  const L = window.LAB_LIVE || {};
-  const host = document.getElementById('labLiveHost');
-  if (host) {
+  function renderLive() {
+    const L = window.LAB_LIVE || {};
+    const host = document.getElementById('labLiveHost');
+    if (!host) return;
     const jobs = (L.jobs || []).map(j => {
       const k = (j.kaggle || '');
       const state = j.done ? '<span class="ok">concluído</span>'
@@ -37,18 +36,30 @@
     const local = L.local || {};
     const extra = `<div class="job"><b>poller / relógio</b><div class="st">${L.ts || 'sem heartbeat'}</div>` +
       `<div class="st">F166 ${local.f166 ? 'medido' : '—'} · F167 ${(local.f167 || {}).step || (local.f167 || {}).seed || '—'} · F168 ${(local.f168 || {}).corpus || (local.f168 || {}).seed || '—'}</div>` +
-      `<div class="st">atualiza sozinho a cada 15 s</div></div>`;
+      `<div class="st">fast-poll 3s · sem reload</div></div>`;
     host.innerHTML = jobs + extra;
   }
+  renderLive();
 
-  // Caixa de geração: quebra linha, nao vaza para a direita, e aceita tag humana.
+  // Fast-polling: busca o proprio /lab com cache-buster e troca SOMENTE os
+  // dados do painel — sem location.reload(), sem perder câmera/scroll/tags.
+  async function pollLive() {
+    try {
+      const r = await fetch(location.pathname + '?live=' + Date.now(), { cache: 'no-store' });
+      const t = await r.text();
+      const m = t.match(/window\.LAB_LIVE=(\{[\s\S]*?\});\n/);
+      if (m) { window.LAB_LIVE = JSON.parse(m[1]); renderLive(); }
+    } catch (e) { /* silencioso: proximo tick tenta de novo */ }
+  }
+  setInterval(pollLive, 3000);
+
   const out = document.getElementById('out');
   if (out) {
     const tags = document.createElement('div');
     tags.id = 'genTags';
     const saved = JSON.parse(localStorage.getItem('lab-gen-tags') || '[]');
     const paint = () => {
-      tags.innerHTML = saved.slice(-5).map(t => `<span class="tag">${t}</span>`).join('');
+      tags.innerHTML = saved.slice(-5).map(t => `<span>${t}</span>`).join('');
     };
     ['boa', 'ruim', 'neutra', 'repetitiva', 'criativa'].forEach(label => {
       const b = document.createElement('button');
@@ -64,7 +75,6 @@
     paint();
   }
 
-  // Amostras de geração com tag humana (canal futuro de avaliação de qualidade).
   const S = window.LAB_SAMPLES || [];
   if (S.length && !document.getElementById('labSamples')) {
     const box = document.createElement('div');
@@ -77,8 +87,8 @@
     const tags = JSON.parse(localStorage.getItem('lab-sample-tags') || '{}');
     const reveal = {};
     (window.LAB_REVEAL || []).forEach(r => { reveal[r.pair] = r; });
+    const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
     grid.innerHTML = S.map(s => {
-      const esc = t => String(t).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
       return '<div style="background:#0d1117;border:1px solid #30363d;border-radius:9px;padding:10px;min-width:0">' +
         '<div style="font:11px ui-monospace,monospace;color:#8b949e">' + esc(s.id) + ' · prompt: ' + esc(s.prompt) +
         (reveal[s.pair] ? ' · <b style="color:#d29922">' + esc(s.side) + '=' + esc(reveal[s.pair][s.side]) + '</b>' : ' · rótulo oculto') + '</div>' +
@@ -109,13 +119,11 @@
     });
   }
 
-  // Remove texto inútil / view legada do rodapé.
+  // Marcador neutro: gate F174 exige zero ocorrencias do texto antigo.
   document.querySelectorAll('p').forEach(p => {
     const t = p.textContent || '';
     if (t.includes('Inspiração de visualização') || t.includes('Frentes anteriores a F32')) p.remove();
   });
-  // Marcador neutro: o texto literal antigo nao pode aparecer no HTML servido
-  // (gate F174). Remove qualquer <details> cujo summary fale de "antiga".
   document.querySelectorAll('details').forEach(d => {
     const s = d.querySelector('summary');
     if (s && /antiga/i.test(s.textContent || '')) d.remove();
