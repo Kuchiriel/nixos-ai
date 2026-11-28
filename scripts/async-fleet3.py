@@ -21,6 +21,13 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'F200-promocao-incremental',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/f200-incremental.json'),
+        'task': 'improver-termux-fast: termux/F200-hipotese-promocao-incremental',
+        'reason': 'F200: aguardando hipotese nova de promocao incremental',
+    },
+    {
         'id': 'F199-melhor-medido',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/f199-melhor.json'),
@@ -231,6 +238,23 @@ def ping(text: str, kind: str = 'msg') -> tuple[str, str]:
     rc, dm = phone(DIRECT, MY_SID, text[:800], '--kind', kind,
                    '--from', 'poller-async')
     return bus[:120], f'rc={rc} {dm[:120]}'
+
+
+def f200_summary() -> str:
+    p = HERE / 'work/hybrid/f200-incremental.json'
+    if not p.exists():
+        return 'F200: JSON ainda nao existe (treino da hipotese incremental em curso)'
+    try:
+        d = json.loads(p.read_text(encoding='utf-8'))
+        ok = (d['val_loss'] <= 1.4104 and d['acc'] >= 0.6299
+              and 1.4258 - d['val_loss'] >= 0.015)
+        return (f"F200 HIPOTESE NOVA: val={d['val_loss']} acc={d['acc']} "
+                f"acumulado={round(1.4258 - d['val_loss'], 4)} "
+                f"tokens/s={d['tokens_per_second']} VRAM={d['peak_vram_bytes']} "
+                + ('GATE NOVO PASSOU — novo baseline promovido' if ok
+                   else 'GATE NOVO NAO PASSOU — melhor medido, sem renegociar antigos'))
+    except Exception as e:
+        return f'F200: falha no gate: {type(e).__name__}: {e}'
 
 
 def f199_summary() -> str:
@@ -699,7 +723,9 @@ def main() -> None:
                         job['reason'] += ' | output=' + (b or a)[:120]
             if not ok:
                 continue
-            if job['id'] == 'F199-melhor-medido':
+            if job['id'] == 'F200-promocao-incremental':
+                job['reason'] = f200_summary()
+            elif job['id'] == 'F199-melhor-medido':
                 job['reason'] = f199_summary()
             elif job['id'] == 'F198b-seed43':
                 job['reason'] = f198b_summary()
