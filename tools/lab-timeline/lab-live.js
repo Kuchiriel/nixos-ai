@@ -14,6 +14,17 @@
     #out{white-space:pre-wrap;max-height:240px;overflow:auto;background:#0d1117;padding:12px;border-radius:8px;border:1px solid #30363d}
     #genTags{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
     #genTags button{font-size:12px;padding:4px 9px}
+    /* Mobile: empilha o par A/B, botoes grandes, zero rolagem horizontal. */
+    html,body{max-width:100%;overflow-x:hidden}
+    #labSamples,#labLive,#labSampleGrid{max-width:100%;box-sizing:border-box}
+    #labSampleGrid>div{min-width:0;overflow-wrap:anywhere}
+    #labSampleGrid button{min-height:40px;min-width:44px;font-size:13px}
+    @media (max-width:640px){
+      #labSampleGrid{grid-template-columns:1fr !important}
+      #labSampleGrid>div>div[style*="display:flex"]{flex-direction:column !important}
+      #labLive{grid-template-columns:1fr !important}
+      #labProgress,#labConcordance{overflow-wrap:anywhere;white-space:normal}
+    }
   `;
   document.head.appendChild(css);
 
