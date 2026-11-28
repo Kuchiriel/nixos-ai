@@ -21,6 +21,13 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'F195-modelo-real',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/f195-continuar.json'),
+        'task': 'improver-termux-fast: termux/F195-continuar-modelo-real',
+        'reason': 'F195: aguardando continuacao do checkpoint real',
+    },
+    {
         'id': 'F190-atencao-profundidade',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/f190-atencao.json'),
@@ -189,6 +196,22 @@ def ping(text: str, kind: str = 'msg') -> tuple[str, str]:
     rc, dm = phone(DIRECT, MY_SID, text[:800], '--kind', kind,
                    '--from', 'poller-async')
     return bus[:120], f'rc={rc} {dm[:120]}'
+
+
+def f195_summary() -> str:
+    p = HERE / 'work/hybrid/f195-continuar.json'
+    if not p.exists():
+        return 'F195: JSON ainda nao existe (treino do modelo real em curso)'
+    try:
+        d = json.loads(p.read_text(encoding='utf-8'))
+        ok = d['val_loss'] <= 1.4589 and d['acc'] >= 0.6050
+        return (f"F195 MODELO REAL (F52->88k): val={d['val_loss']} acc={d['acc']} "
+                f"tokens/s={d['tokens_per_second']} VRAM={d['peak_vram_bytes']} "
+                f"checkpoint={d['checkpoint']}. "
+                + ('GATE PASSOU (bateu F79 1,4789)' if ok
+                   else 'GATE NAO PASSOU — sem renegociar; F79/F52 seguem'))
+    except Exception as e:
+        return f'F195: falha no gate: {type(e).__name__}: {e}'
 
 
 def f190_summary() -> str:
@@ -561,7 +584,9 @@ def main() -> None:
                         job['reason'] += ' | output=' + (b or a)[:120]
             if not ok:
                 continue
-            if job['id'] == 'F190-atencao-profundidade':
+            if job['id'] == 'F195-modelo-real':
+                job['reason'] = f195_summary()
+            elif job['id'] == 'F190-atencao-profundidade':
                 job['reason'] = f190_summary()
             elif job['id'] == 'F143-local':
                 job['reason'] = f143_local_summary()
