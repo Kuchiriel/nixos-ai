@@ -61,11 +61,13 @@
       + 'font-size="9" fill="' + COR.sub + '">' + esc(D.arch[s.k] || '') + '</text>'
       + '</g>';
   }
-  function seta(x1, y1, x2, y2, cor, dash) {
-    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2
+  function seta(x1, y1, x2, y2, cor, dash, cls) {
+    return '<line class="' + (cls || '') + '" x1="' + x1 + '" y1="' + y1
+      + '" x2="' + x2 + '" y2="' + y2
       + '" stroke="' + cor + '" stroke-width="1.3"'
       + (dash ? ' stroke-dasharray="4 3"' : '') + '/>'
-      + '<circle cx="' + x2 + '" cy="' + y2 + '" r="2.4" fill="' + cor + '"/>';
+      + '<circle class="' + (cls || '') + '" cx="' + x2 + '" cy="' + y2
+      + '" r="2.4" fill="' + cor + '"/>';
   }
   function fluxo() {
     var s = '';
@@ -84,13 +86,13 @@
     var blocos = ['in1', 'in2', 'rec1', 'rec2', 'rec3', 'rec4', 'out1', 'out2'];
     blocos.forEach(function (k) {
       var bx = slotX[k] + BW / 2;
-      s += seta(bx - 7, y + 40, bx - 7, y + BH / 2 + 6, COR.res, true)
-        + seta(bx + 7, y + BH / 2 + 6, bx + 7, y + 40, COR.res, true);
+      s += seta(bx - 7, y + 40, bx - 7, y + BH / 2 + 6, COR.res, true, 'archFlow')
+        + seta(bx + 7, y + BH / 2 + 6, bx + 7, y + 40, COR.res, true, 'archFlow');
     });
     return s;
   }
   function loopGroup() {
-    return '<rect x="' + LOOP_X0 + '" y="' + (Y - 30) + '" width="' + LOOP_W
+    return '<rect class="archLoop" x="' + LOOP_X0 + '" y="' + (Y - 30) + '" width="' + LOOP_W
       + '" height="' + (BH + 60) + '" rx="12" fill="none" stroke="' + COR.loop
       + '" stroke-width="1.4" stroke-dasharray="7 5"/>'
       + '<text x="' + (LOOP_X0 + LOOP_W / 2) + '" y="' + (Y - 38)
@@ -157,8 +159,18 @@
   // ---- render -----------------------------------------------------------------
   var modo = 'treino';
   function svgAll() {
+    // CSS da animacao DENTRO do meu SVG: escopo zero vazamento, nao toca no
+    // CSS do index.html alheio. Desliga com prefers-reduced-motion.
+    var estilo = '<style>'
+      + '.archFlow{animation:archPulsa 2.6s ease-in-out infinite}'
+      + '.archLoop{animation:archLoopDash 6s linear infinite}'
+      + '@keyframes archPulsa{0%,100%{opacity:.4}50%{opacity:1}}'
+      + '@keyframes archLoopDash{to{stroke-dashoffset:-24}}'
+      + '@media (prefers-reduced-motion: reduce){'
+      + '.archFlow,.archLoop{animation:none}}'
+      + '</style>';
     var s = '<svg viewBox="0 0 ' + W + ' 470" width="100%" style="display:block" '
-      + 'font-family="system-ui">';
+      + 'font-family="system-ui">' + estilo;
     slots.forEach(function (sl) { s += caixa(sl); });
     s += fluxo() + residual() + loopGroup() + saida() + gradientes();
     return s + '</svg>';
