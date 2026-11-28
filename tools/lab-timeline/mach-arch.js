@@ -214,6 +214,12 @@
             + ';font-size:12px;cursor:pointer">' + (m === 'treino' ? 'Treino' : 'Inferência')
             + '</button>';
         }).join('')
+      + (document.getElementById('lab3dCanvas')
+         ? '<button id="archVer3d" style="background:' + COR.card + ';color:'
+           + COR.res + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
+           + 'padding:4px 12px;font-size:12px;cursor:pointer" '
+           + 'title="rolar ate a maquina 3D existente do /lab">ver em 3D ↓</button>'
+         : '')
       + '</div>'
       + svgAll()
       + '<div id="archDetalhe"></div>'
@@ -243,6 +249,15 @@
           detalhe(g.getAttribute('data-part'));
       });
     });
+    var b3 = document.getElementById('archVer3d');
+    if (b3) {
+      b3.addEventListener('click', function () {
+        var alvo = document.getElementById('lab3dCanvas');
+        if (alvo && alvo.scrollIntoView) {
+          alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    }
   }
   render();
   } catch (e) {
