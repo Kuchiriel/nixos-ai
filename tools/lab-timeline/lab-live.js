@@ -67,6 +67,20 @@
   concStrip.textContent = 'concordância humana: aguardando tags exportadas…';
   document.body.insertBefore(concStrip, document.body.firstChild);
 
+  const G = window.LAB_GATES || {};
+  if (Object.keys(G).length) {
+    const gs = document.createElement('div');
+    gs.id = 'labGateStatus';
+    gs.style.cssText = 'font:11px ui-monospace,monospace;color:#8b949e;' +
+      'background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px 12px;margin:6px 0';
+    const cnt = (G.gates || []).reduce((a, g) => { a[g.status] = (a[g.status] || 0) + 1; return a; }, {});
+    gs.textContent = 'gates (lab-facts): ' + JSON.stringify(cnt)
+      + ' · F190: ' + ((G.f190 || {}).status || 'sem dado')
+      + ' · arquivadas: ' + (G.arquivadas || []).length
+      + ' · fonte: JSONs medidos';
+    document.body.insertBefore(gs, document.body.firstChild);
+  }
+
   // Fast-polling: busca o proprio /lab com cache-buster e troca SOMENTE os
   // dados do painel — sem location.reload(), sem perder câmera/scroll/tags.
   async function pollLive() {

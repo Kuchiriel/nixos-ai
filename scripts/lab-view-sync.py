@@ -47,6 +47,9 @@ def main() -> int:
     tp = H / 'work/hybrid/lab-human-tags.json'
     if tp.exists():
         live_data += 'window.LAB_HUMAN_TAGS=' + tp.read_text(encoding='utf-8') + ';\n'
+    gp = H / 'work/hybrid/gate-status.json'
+    if gp.exists():
+        live_data += 'window.LAB_GATES=' + gp.read_text(encoding='utf-8') + ';\n'
     rp = H / 'work/hybrid/f172-reveal.json'
     if rp.exists():
         rd = json.loads(rp.read_text(encoding='utf-8'))

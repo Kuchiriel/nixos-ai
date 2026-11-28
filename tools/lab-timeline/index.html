@@ -702,11 +702,232 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 
 
+
+
+
+
+
+
+
+
 /* LAB_LIVE_BEGIN */
 <script>
-window.LAB_LIVE={"ts": "2026-11-28T16:59:35Z", "epoch": 1795885175, "jobs": [{"id": "F172-tag-revelacao", "done": true, "kaggle": "", "file": true}, {"id": "F171-quant-tag-cega", "done": true, "kaggle": "", "file": true}, {"id": "F170-humano-tags", "done": true, "kaggle": "", "file": true}, {"id": "F169-janelas-distribuidas", "done": true, "kaggle": "", "file": true}, {"id": "F168-dedup-variantes", "done": true, "kaggle": "", "file": true}, {"id": "F167-escala-parametros", "done": true, "kaggle": "", "file": true}, {"id": "F166-corpus-mais-passos", "done": true, "kaggle": "", "file": true}, {"id": "F160-posicao4096", "done": true, "kaggle": "", "file": null}, {"id": "F144-robustez", "done": false, "kaggle": "kuchiriel/f144-robustez has status \"KernelWorkerStatus.QUEUED\"", "file": null}, {"id": "F143-calibracao-v2", "done": false, "kaggle": "kuchiriel/f143-calibracao-v2 has status \"KernelWorkerStatus.QUEUED\"", "file": null}, {"id": "F156-elastic", "done": true, "kaggle": "", "file": true}, {"id": "F154-H1", "done": true, "kaggle": "", "file": true}, {"id": "KAGGLE-BETA-ANCHOR", "done": true, "kaggle": "", "file": null}], "local": {"f166": true, "f167": {"step": null, "loss": null, "seed": 43, "d": 1216}, "f168": {"step": null, "loss": null, "seed": null, "d": null}, "f160": {"tail": "F160 ALL_DONE 2026-11-28T14:32:15Z"}}, "queue": "/home/nixos/work/hybrid/async-events.jsonl"};
+window.LAB_LIVE={"ts": "2026-11-28T17:43:46Z", "epoch": 1795887826, "jobs": [{"id": "F190-atencao-profundidade", "done": true, "kaggle": "", "file": true}, {"id": "F143-local", "done": true, "kaggle": "", "file": true}, {"id": "F144-local", "done": true, "kaggle": "", "file": true}, {"id": "F172-tag-revelacao", "done": true, "kaggle": "", "file": true}, {"id": "F171-quant-tag-cega", "done": true, "kaggle": "", "file": true}, {"id": "F170-humano-tags", "done": true, "kaggle": "", "file": true}, {"id": "F169-janelas-distribuidas", "done": true, "kaggle": "", "file": true}, {"id": "F168-dedup-variantes", "done": true, "kaggle": "", "file": true}, {"id": "F167-escala-parametros", "done": true, "kaggle": "", "file": true}, {"id": "F166-corpus-mais-passos", "done": true, "kaggle": "", "file": true}, {"id": "F160-posicao4096", "done": true, "kaggle": "", "file": null}, {"id": "F144-robustez", "done": false, "kaggle": "kuchiriel/f144-robustez has status \"KernelWorkerStatus.QUEUED\"", "file": null}, {"id": "F143-calibracao-v2", "done": false, "kaggle": "kuchiriel/f143-calibracao-v2 has status \"KernelWorkerStatus.QUEUED\"", "file": null}, {"id": "F156-elastic", "done": true, "kaggle": "", "file": true}, {"id": "F154-H1", "done": true, "kaggle": "", "file": true}, {"id": "KAGGLE-BETA-ANCHOR", "done": true, "kaggle": "", "file": null}], "local": {"f166": true, "f167": {"step": null, "loss": null, "seed": 43, "d": 1216}, "f168": {"step": null, "loss": null, "seed": null, "d": null}, "f160": {"tail": "F160 ALL_DONE 2026-11-28T14:32:15Z"}}, "queue": "/home/nixos/work/hybrid/async-events.jsonl"};
 window.LAB_SAMPLES=[{"id": "d192-A-0", "pair": "d192-0", "side": "A", "variant": "fp32", "prompt": "Once upon a time", "text": "Once upon a time the the t the t the the"}, {"id": "d192-A-1", "pair": "d192-1", "side": "A", "variant": "fp32", "prompt": "The little girl", "text": "The little girl the t t t the t t t t t"}, {"id": "d192-A-2", "pair": "d192-2", "side": "A", "variant": "fp32", "prompt": "One day, a dog", "text": "One day, a dog the t the t the t the t"}, {"id": "d192-A-3", "pair": "d192-3", "side": "A", "variant": "fp32", "prompt": "In the garden", "text": "In the gardend the t the t the t the "}, {"id": "d192-A-4", "pair": "d192-4", "side": "A", "variant": "fp32", "prompt": "A small red car", "text": "A small red car the t t t the t t t t t"}, {"id": "d192-B-0", "pair": "d192-0", "side": "B", "variant": "ternario", "prompt": "Once upon a time", "text": "Once upon a time t t t t t t t t t t t t"}, {"id": "d192-B-1", "pair": "d192-1", "side": "B", "variant": "ternario", "prompt": "The little girl", "text": "The little girl t t t t t t t t t t t t"}, {"id": "d192-B-2", "pair": "d192-2", "side": "B", "variant": "ternario", "prompt": "One day, a dog", "text": "One day, a dog t t t t t t t t t t t t"}, {"id": "d192-B-3", "pair": "d192-3", "side": "B", "variant": "ternario", "prompt": "In the garden", "text": "In the garden t t t t t t t t t t t t"}, {"id": "d192-B-4", "pair": "d192-4", "side": "B", "variant": "ternario", "prompt": "A small red car", "text": "A small red car t t t t t t t t t t t t"}, {"id": "d384-A-0", "pair": "d384-0", "side": "A", "variant": "fp32", "prompt": "Once upon a time", "text": "Once upon a time the the the the the the"}, {"id": "d384-A-1", "pair": "d384-1", "side": "A", "variant": "fp32", "prompt": "The little girl", "text": "The little girle the the the the the th"}, {"id": "d384-A-2", "pair": "d384-2", "side": "A", "variant": "fp32", "prompt": "One day, a dog", "text": "One day, a dog the the the the the the"}, {"id": "d384-A-3", "pair": "d384-3", "side": "A", "variant": "fp32", "prompt": "In the garden", "text": "In the gardend the the the the the th"}, {"id": "d384-A-4", "pair": "d384-4", "side": "A", "variant": "fp32", "prompt": "A small red car", "text": "A small red care the the the the the th"}, {"id": "d384-B-0", "pair": "d384-0", "side": "B", "variant": "ternario", "prompt": "Once upon a time", "text": "Once upon a time the t the the the the t"}, {"id": "d384-B-1", "pair": "d384-1", "side": "B", "variant": "ternario", "prompt": "The little girl", "text": "The little girl t the t t t t t the the"}, {"id": "d384-B-2", "pair": "d384-2", "side": "B", "variant": "ternario", "prompt": "One day, a dog", "text": "One day, a dog t the t the the the the"}, {"id": "d384-B-3", "pair": "d384-3", "side": "B", "variant": "ternario", "prompt": "In the garden", "text": "In the garden t t the t t t t t the t"}, {"id": "d384-B-4", "pair": "d384-4", "side": "B", "variant": "ternario", "prompt": "A small red car", "text": "A small red car t the t t t t t the the"}, {"id": "d768-A-0", "pair": "d768-0", "side": "A", "variant": "fp32", "prompt": "Once upon a time", "text": "Once upon a time the the the the the the"}, {"id": "d768-A-1", "pair": "d768-1", "side": "A", "variant": "fp32", "prompt": "The little girl", "text": "The little girle the the the the the th"}, {"id": "d768-A-2", "pair": "d768-2", "side": "A", "variant": "fp32", "prompt": "One day, a dog", "text": "One day, a dog the the the the the the"}, {"id": "d768-A-3", "pair": "d768-3", "side": "A", "variant": "fp32", "prompt": "In the garden", "text": "In the gardend the the the the the th"}, {"id": "d768-A-4", "pair": "d768-4", "side": "A", "variant": "fp32", "prompt": "A small red car", "text": "A small red care the the the the the th"}, {"id": "d768-B-0", "pair": "d768-0", "side": "B", "variant": "ternario", "prompt": "Once upon a time", "text": "Once upon a time the the the the the the"}, {"id": "d768-B-1", "pair": "d768-1", "side": "B", "variant": "ternario", "prompt": "The little girl", "text": "The little girle the the the the the th"}, {"id": "d768-B-2", "pair": "d768-2", "side": "B", "variant": "ternario", "prompt": "One day, a dog", "text": "One day, a dog the the the the the the"}, {"id": "d768-B-3", "pair": "d768-3", "side": "B", "variant": "ternario", "prompt": "In the garden", "text": "In the gardend the the the the the th"}, {"id": "d768-B-4", "pair": "d768-4", "side": "B", "variant": "ternario", "prompt": "A small red car", "text": "A small red care the the the the the th"}];
 window.LAB_METRICS={"A_FP32": {"val_loss": 2.9822, "acc": 0.2461, "ece": 0.0542, "seconds": 1.0}, "B_ternario": {"val_loss": 3.1011, "acc": 0.1865, "ece": 0.0475, "seconds": 0.9}};
+window.LAB_GATES={
+  "ts": "2026-11-28T17:44:18Z",
+  "gates": [
+    {
+      "id": "F52-gate-1.5",
+      "status": "passado",
+      "value": 1.4859,
+      "source": "f52-150m-68k-s42.json"
+    },
+    {
+      "id": "F76-curadoria-vs-volume",
+      "status": "passado",
+      "value": null,
+      "source": "f53/f43 json"
+    },
+    {
+      "id": "F86-H3-20k",
+      "status": "passado",
+      "value": 1.4789,
+      "source": "f79-watch-result.json"
+    },
+    {
+      "id": "F69-compressao-dedup8",
+      "status": "rejeitado",
+      "value": 2.7304,
+      "source": "f72-gate-dedup8 doc"
+    },
+    {
+      "id": "F96-KV-nao-binding",
+      "status": "rejeitado",
+      "value": 4.95,
+      "source": "f96-kv-baseline-2026-11-27.md"
+    },
+    {
+      "id": "F91-ablacao-beta",
+      "status": "inconclusivo",
+      "value": {
+        "deltas_beta005_beta0": [
+          0.7402,
+          0.739,
+          0.5572
+        ],
+        "deltas_beta005_normoff": [
+          0.0039,
+          0.0103,
+          0.0046
+        ]
+      },
+      "source": "ai-mesh:docs/f91-gate-resultado-2026-11-28.md"
+    },
+    {
+      "id": "F102-byte-EOT",
+      "status": "passado",
+      "value": 0.651,
+      "source": "ai-mesh:docs/f128-byte-eot-resultado-2026-11-28.md"
+    },
+    {
+      "id": "F106-weight-entropy",
+      "status": "rejeitado",
+      "value": 21.9839,
+      "source": "f107-ans-decode-cost-resultado-2026-11-27.md"
+    },
+    {
+      "id": "F109-ANS-viabilidade",
+      "status": "encerrado",
+      "value": 2.88,
+      "source": "f109-ans-viabilidade-2026-11-27.md"
+    },
+    {
+      "id": "F118-corpus-escada",
+      "status": "reprovado",
+      "value": 4.3656,
+      "source": "ai-mesh:docs/f138-corpus-reprovado-2026-11-28.md"
+    },
+    {
+      "id": "F129-blocos-mortos",
+      "status": "reprovado",
+      "value": {
+        "control_val": 1.6982,
+        "fix_val": 1.7691,
+        "control_acc": 0.566,
+        "fix_acc": 0.5544
+      },
+      "source": "ai-mesh:docs/f129-gate-resultado-2026-11-28.md"
+    },
+    {
+      "id": "F123-halting",
+      "status": "reprovado",
+      "value": {
+        "sweep_val": 6.0289,
+        "base_val": 2.0269,
+        "sweep_acc": 0.1625,
+        "base_acc": 0.5625
+      },
+      "source": "ai-mesh:docs/f133-gate-resultado-2026-11-28.md"
+    },
+    {
+      "id": "F139-remap-fineweb",
+      "status": "reprovado",
+      "value": {
+        "val_same_trainer_simple": 1.6962,
+        "val_same_trainer_fineweb": 4.3656
+      },
+      "source": "ai-mesh:docs/f139-controle-pipeline-resultado-2026-11-28.md"
+    },
+    {
+      "id": "F91-ablacao-beta-seed43",
+      "status": "pendente",
+      "value": null,
+      "source": "ai-mesh:docs/f91-gate-resultado-2026-11-28.md"
+    },
+    {
+      "id": "F134-posicao",
+      "status": "reclassificado",
+      "value": null,
+      "source": "ai-mesh:docs/f146-auditoria-cronologica-2026-11-28.md"
+    },
+    {
+      "id": "F143-beta-anchor-Kaggle",
+      "status": "reprovado",
+      "value": {
+        "d1_delta": [
+          0.0729,
+          0.0714,
+          0.0726
+        ],
+        "d4_delta": [
+          0.1642,
+          0.1641,
+          0.1628
+        ],
+        "ece_base": [
+          0.0062,
+          0.0057,
+          0.0058
+        ],
+        "ece_anchor": [
+          0.0042,
+          0.0041,
+          0.0041
+        ]
+      },
+      "source": "kaggle-beta-anchor-out/beta-anchor-kaggle.json"
+    },
+    {
+      "id": "F154-H1-capacidade",
+      "status": "reprovado",
+      "value": {
+        "val_loss": 1.7044,
+        "acc": 0.5647,
+        "perplexity": 5.498,
+        "vram_gb": 4.555,
+        "seconds": 7276.1,
+        "d": 1408,
+        "tokens_vistos": 19660800
+      },
+      "source": "f154-capacity-s42.json"
+    },
+    {
+      "id": "F155-H2-weightdecay-wd001",
+      "status": "medido",
+      "value": {
+        "val_loss": 1.8276,
+        "acc": 0.5478,
+        "perplexity": 6.219,
+        "peak_vram_bytes": 2504464384,
+        "seconds": 1788.4,
+        "d": 704,
+        "steps": 9600,
+        "tokens_seen": 19660800,
+        "wd": 0.01
+      },
+      "source": "~/work/hybrid/f155-wd0_01.json (host nitro-v15)"
+    },
+    {
+      "id": "F155-H2-weightdecay-wd1.0",
+      "status": "medido",
+      "value": {
+        "val_loss": 2.2473,
+        "perplexity": 9.462,
+        "acc": 0.4847,
+        "peak_vram_bytes": 2504464384,
+        "seconds": 1898.9,
+        "d": 704,
+        "steps": 9600,
+        "tokens_seen": 19660800,
+        "wd": 1.0,
+        "curve_end": {
+          "1600": 3.1616,
+          "3200": 2.7145,
+          "4800": 2.5115,
+          "6400": 2.3877,
+          "8000": 2.306,
+          "9600": 2.2473
+        }
+      },
+      "source": "~/work/hybrid/f155-wd1_0.json (host nitro-v15)"
+    }
+  ],
+  "f190": {
+    "status": "reprovado",
+    "source": "f190-atencao.json",
+    "detalhe": "d192 +0.0002 | d384 +0.0011 | d768 -0.0005"
+  },
+  "arquivadas": [
+    "β-Anchor melhora calibração (âncora em stopgrad)",
+    "Hipercubo binário fixo em bytes",
+    "ITQ aprendido com rotação livre",
+    "ITQ com reprojeção ortogonal",
+    "ITQ em tokenizer BPE",
+    "Embedding ternário com QAT"
+  ]
+};
 window.LAB_REVEAL=[{"pair": "d192-0", "A": "fp32", "B": "ternario"}, {"pair": "d192-1", "A": "fp32", "B": "ternario"}, {"pair": "d192-2", "A": "fp32", "B": "ternario"}, {"pair": "d192-3", "A": "fp32", "B": "ternario"}, {"pair": "d192-4", "A": "fp32", "B": "ternario"}, {"pair": "d384-0", "A": "fp32", "B": "ternario"}, {"pair": "d384-1", "A": "fp32", "B": "ternario"}, {"pair": "d384-2", "A": "fp32", "B": "ternario"}, {"pair": "d384-3", "A": "fp32", "B": "ternario"}, {"pair": "d384-4", "A": "fp32", "B": "ternario"}, {"pair": "d768-0", "A": "fp32", "B": "ternario"}, {"pair": "d768-1", "A": "fp32", "B": "ternario"}, {"pair": "d768-2", "A": "fp32", "B": "ternario"}, {"pair": "d768-3", "A": "fp32", "B": "ternario"}, {"pair": "d768-4", "A": "fp32", "B": "ternario"}];
 /* LAB_LIVE_BEGIN — painel ao vivo, geração legível, tags e fast-polling.
    Fonte: tools/lab-timeline/lab-live.js (injetado por scripts/lab-view-sync.py). */
@@ -776,6 +997,20 @@ window.LAB_REVEAL=[{"pair": "d192-0", "A": "fp32", "B": "ternario"}, {"pair": "d
     'background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px 12px;margin:6px 0';
   concStrip.textContent = 'concordância humana: aguardando tags exportadas…';
   document.body.insertBefore(concStrip, document.body.firstChild);
+
+  const G = window.LAB_GATES || {};
+  if (Object.keys(G).length) {
+    const gs = document.createElement('div');
+    gs.id = 'labGateStatus';
+    gs.style.cssText = 'font:11px ui-monospace,monospace;color:#8b949e;' +
+      'background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px 12px;margin:6px 0';
+    const cnt = (G.gates || []).reduce((a, g) => { a[g.status] = (a[g.status] || 0) + 1; return a; }, {});
+    gs.textContent = 'gates (lab-facts): ' + JSON.stringify(cnt)
+      + ' · F190: ' + ((G.f190 || {}).status || 'sem dado')
+      + ' · arquivadas: ' + (G.arquivadas || []).length
+      + ' · fonte: JSONs medidos';
+    document.body.insertBefore(gs, document.body.firstChild);
+  }
 
   // Fast-polling: busca o proprio /lab com cache-buster e troca SOMENTE os
   // dados do painel — sem location.reload(), sem perder câmera/scroll/tags.
