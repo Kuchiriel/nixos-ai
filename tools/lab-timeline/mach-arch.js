@@ -1,0 +1,223 @@
+/* Lab Arch — arquitetura REAL do modelo em 2D, medida e explicável.
+   Consome window.MACH_ARCH (mach-arch.generated.js). Nenhum número é
+   digitado aqui: tudo vem dos JSONs medidos em ~/work/hybrid.
+
+   Inspiração (papers lidos 28/11):
+   - Transformer Explainer (CHI 2026): níveis progressivos, overview →
+     detalhe matemático sob demanda, números reais dos checkpoints.
+   - AnimatedLLM (arXiv 2601.04213, Kasner & Dusek): views de treino e
+     inferência; simples vs detalhado; play/pause/step.
+   - A Mathematical Framework for Transformer Circuits (2021): residual
+     stream como eixo central de comunicação; blocos leem e escrevem.
+*/
+(function () {
+  'use strict';
+  try {
+  var D = window.MACH_ARCH;
+  var host = document.getElementById('machArch');
+  if (!D || !host) { return; }
+
+  var COR = { bg: '#0d1117', card: '#161b22', linha: '#30363d', txt: '#e6edf3',
+              sub: '#8b949e', inp: '#1f6feb', loop: '#8957e5', out: '#238636',
+              head: '#d29922', res: '#f0883e', grad: '#f85149', acc: '#3fb950' };
+  var W = 1060, SLOT = 92, BW = 80, BH = 62, Y = 170, MARGEM = 26;
+
+  function esc(s) {
+    var amp = String.fromCharCode(38) + 'amp;';
+    var lt = String.fromCharCode(38) + 'lt;';
+    return String(s).split(String.fromCharCode(38)).join(amp).split('<').join(lt);
+  }
+  function x(i) { return MARGEM + i * SLOT; }
+
+  // ---- slots do fluxo (fileira 1) ----------------------------------------
+  var slots = [
+    { k: 'token', t: 'tokens', c: COR.inp },
+    { k: 'emb', t: 'tok-emb', c: COR.inp },
+    { k: 'pos', t: '+ pos', c: COR.inp },
+    { k: 'in1', t: 'bloco 1', c: COR.inp },
+    { k: 'in2', t: 'bloco 2', c: COR.inp },
+    { k: 'rec1', t: 'rec 1', c: COR.loop, loop: true },
+    { k: 'rec2', t: 'rec 2', c: COR.loop, loop: true },
+    { k: 'rec3', t: 'rec 3', c: COR.loop, loop: true },
+    { k: 'rec4', t: 'rec 4', c: COR.loop, loop: true },
+    { k: 'out1', t: 'bloco 7', c: COR.out },
+    { k: 'out2', t: 'bloco 8', c: COR.out },
+    { k: 'head', t: 'LN + head', c: COR.head }
+  ];
+  var slotX = {};
+  slots.forEach(function (s, i) { slotX[s.k] = x(i); });
+  var LOOP_X0 = x(5) - 8;
+  var LOOP_W = 4 * SLOT - (SLOT - BW) + 12;
+
+  // ---- peças do SVG --------------------------------------------------------
+  function caixa(s) {
+    var xx = slotX[s.k];
+    return '<g data-part="' + s.k + '" style="cursor:pointer">'
+      + '<rect x="' + xx + '" y="' + Y + '" width="' + BW + '" height="' + BH
+      + '" rx="7" fill="' + COR.card + '" stroke="' + s.c + '" stroke-width="1.4"/>'
+      + '<text x="' + (xx + BW / 2) + '" y="' + (Y + 24) + '" text-anchor="middle" '
+      + 'font-size="11" fill="' + COR.txt + '">' + esc(s.t) + '</text>'
+      + '<text x="' + (xx + BW / 2) + '" y="' + (Y + 40) + '" text-anchor="middle" '
+      + 'font-size="9" fill="' + COR.sub + '">' + esc(D.arch[s.k] || '') + '</text>'
+      + '</g>';
+  }
+  function seta(x1, y1, x2, y2, cor, dash) {
+    return '<line x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2
+      + '" stroke="' + cor + '" stroke-width="1.3"'
+      + (dash ? ' stroke-dasharray="4 3"' : '') + '/>'
+      + '<circle cx="' + x2 + '" cy="' + y2 + '" r="2.4" fill="' + cor + '"/>';
+  }
+  function fluxo() {
+    var s = '';
+    for (var i = 0; i < slots.length - 1; i++) {
+      s += seta(x(i) + BW, Y + BH / 2, x(i + 1), Y + BH / 2, COR.sub, false);
+    }
+    return s;
+  }
+  function residual() {
+    var y = Y + BH / 2, x1 = MARGEM, x2 = x(slots.length - 1) + BW;
+    var s = '<line x1="' + x1 + '" y1="' + (y + 40) + '" x2="' + x2 + '" y2="' + (y + 40)
+      + '" stroke="' + COR.res + '" stroke-width="3" opacity="0.85"/>'
+      + '<text x="' + x2 + '" y="' + (y + 62) + '" text-anchor="end" font-size="10" fill="'
+      + COR.res + '">residual stream — eixo central de comunicação '
+      + '(Transformer Circuits 2021)</text>';
+    var blocos = ['in1', 'in2', 'rec1', 'rec2', 'rec3', 'rec4', 'out1', 'out2'];
+    blocos.forEach(function (k) {
+      var bx = slotX[k] + BW / 2;
+      s += seta(bx - 7, y + 40, bx - 7, y + BH / 2 + 6, COR.res, true)
+        + seta(bx + 7, y + BH / 2 + 6, bx + 7, y + 40, COR.res, true);
+    });
+    return s;
+  }
+  function loopGroup() {
+    return '<rect x="' + LOOP_X0 + '" y="' + (Y - 30) + '" width="' + LOOP_W
+      + '" height="' + (BH + 60) + '" rx="12" fill="none" stroke="' + COR.loop
+      + '" stroke-width="1.4" stroke-dasharray="7 5"/>'
+      + '<text x="' + (LOOP_X0 + LOOP_W / 2) + '" y="' + (Y - 38)
+      + '" text-anchor="middle" font-size="11" fill="' + COR.loop + '">'
+      + 'loop ι 0→3 · 4 blocos, pesos compartilhados</text>';
+  }
+  function saida() {
+    var y2 = Y + 118, bx = slotX.head + BW / 2;
+    var s = seta(bx, Y + BH, bx, y2, COR.sub, false)
+      + '<g data-part="logits" style="cursor:pointer">'
+      + '<rect x="' + slotX.out2 + '" y="' + y2 + '" width="' + BW
+      + '" height="' + BH + '" rx="7" fill="' + COR.card + '" stroke="'
+      + COR.head + '" stroke-width="1.4"/>'
+      + '<text x="' + (slotX.out2 + BW / 2) + '" y="' + (y2 + 24)
+      + '" text-anchor="middle" font-size="11" fill="' + COR.txt + '">logits</text>'
+      + '<text x="' + (slotX.out2 + BW / 2) + '" y="' + (y2 + 40)
+      + '" text-anchor="middle" font-size="9" fill="' + COR.sub + '">'
+      + esc(D.arch.logits || '') + '</text></g>'
+      + seta(slotX.out2 + BW, y2 + BH / 2, x(slots.length - 1) + 30, y2 + BH / 2, COR.sub, false)
+      + '<g data-part="saida" style="cursor:pointer">'
+      + '<rect x="' + x(slots.length - 1) + '" y="' + y2 + '" width="' + (BW + 40)
+      + '" height="' + BH + '" rx="7" fill="' + COR.card + '" stroke="'
+      + (modo === 'treino' ? COR.grad : COR.acc) + '" stroke-width="1.4"/>'
+      + '<text x="' + (x(slots.length - 1) + (BW + 40) / 2) + '" y="' + (y2 + 24)
+      + '" text-anchor="middle" font-size="11" fill="' + COR.txt + '" id="archSaidaLabel">'
+      + (modo === 'treino' ? 'loss (cross-entropy)' : 'próximo token') + '</text>'
+      + '<text x="' + (x(slots.length - 1) + (BW + 40) / 2) + '" y="' + (y2 + 40)
+      + '" text-anchor="middle" font-size="9" fill="' + COR.sub + '" id="archSaidaSub">'
+      + (modo === 'treino' ? esc(D.arch.loss || '') : esc(D.arch.decode || ''))
+      + '</text></g>';
+    return s;
+  }
+  function gradientes() {
+    if (modo !== 'treino') { return ''; }
+    var y = Y + BH / 2 + 40, s = '';
+    for (var i = slots.length - 1; i > 0; i--) {
+      s += seta(x(i), y - 4, x(i - 1) + BW, y - 4, COR.grad, true);
+    }
+    return '<text x="' + MARGEM + '" y="' + (y - 12) + '" font-size="10" fill="'
+      + COR.grad + '">gradiente (treino) <-</text>' + s;
+  }
+
+  // ---- drilldown ------------------------------------------------------------
+  function detalhe(k) {
+    var d = D.detalhe[k];
+    if (!d) { return ''; }
+    return '<div style="margin-top:10px;background:' + COR.bg + ';border:1px solid '
+      + COR.linha + ';border-radius:8px;padding:12px;font-size:13px;line-height:1.6">'
+      + '<b style="color:' + COR.head + '">' + esc(d.t) + '</b><br/>'
+      + esc(d.x) + '<br/><span style="color:' + COR.sub + '">' + esc(d.n) + '</span></div>';
+  }
+
+  // ---- render -----------------------------------------------------------------
+  var modo = 'treino';
+  function svgAll() {
+    var s = '<svg viewBox="0 0 ' + W + ' 470" width="100%" style="display:block" '
+      + 'font-family="system-ui">';
+    slots.forEach(function (sl) { s += caixa(sl); });
+    s += fluxo() + residual() + loopGroup() + saida() + gradientes();
+    return s + '</svg>';
+  }
+  function numeros() {
+    var m = D.medidos, out = '';
+    Object.keys(m).forEach(function (k) {
+      out += '<span style="margin-right:16px;white-space:nowrap"><span style="color:'
+        + COR.sub + '">' + esc(k) + '</span> <b>' + esc(m[k]) + '</b></span>';
+    });
+    return out;
+  }
+  function serie() {
+    var s = '<table style="border-collapse:collapse;font-size:12px;margin-top:8px">'
+      + '<tr style="color:' + COR.sub + '"><td>frente</td><td>val_loss</td>'
+      + '<td>acc</td><td>leitura</td></tr>';
+    D.serie.forEach(function (r) {
+      s += '<tr><td style="padding:2px 10px 2px 0">' + esc(r.id) + '</td>'
+        + '<td style="padding:2px 10px 2px 0'
+        + (r.base ? ';color:' + COR.acc + ';font-weight:bold' : '')
+        + '">' + esc(r.val) + '</td>'
+        + '<td style="padding:2px 10px 2px 0">' + esc(r.acc) + '</td>'
+        + '<td style="color:' + COR.sub + '">' + esc(r.nota) + '</td></tr>';
+    });
+    return s + '</table>';
+  }
+  function render() {
+    host.innerHTML =
+      '<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">'
+      + '<b style="font-size:14px">Arquitetura real — ' + esc(D.titulo) + '</b>'
+      + '<span style="margin-left:auto"></span>'
+      + ['treino', 'inferencia'].map(function (m) {
+          var on = m === modo;
+          return '<button data-modo="' + m + '" style="background:'
+            + (on ? COR.head : COR.card) + ';color:' + (on ? COR.bg : COR.txt)
+            + ';border:1px solid ' + COR.linha + ';border-radius:6px;padding:4px 12px'
+            + ';font-size:12px;cursor:pointer">' + (m === 'treino' ? 'Treino' : 'Inferência')
+            + '</button>';
+        }).join('')
+      + '</div>'
+      + svgAll()
+      + '<div id="archDetalhe"></div>'
+      + '<div style="margin-top:12px;font-size:12px;line-height:2">' + numeros() + '</div>'
+      + '<div style="margin-top:6px;font-size:12px;color:' + COR.sub + '">Série medida '
+      + '(baseline a bater em verde):</div>' + serie()
+      + '<p style="color:' + COR.sub + '; font-size:11px;margin:10px 0 0">'
+      + 'Níveis progressivos segundo <b>Transformer Explainer</b> (CHI 2026); views de '
+      + 'treino/inferência segundo <b>AnimatedLLM</b> (arXiv 2601.04213); residual stream '
+      + 'como eixo central segundo <b>A Mathematical Framework for Transformer Circuits</b> '
+      + '(2021). Clique num componente para o detalhe. '
+      + 'Fonte: mach-arch.generated.js (JSONs medidos) — gerado às ' + esc(D.ts) + '.</p>';
+    host.querySelectorAll('button[data-modo]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        modo = b.getAttribute('data-modo');
+        render();
+      });
+    });
+    host.querySelectorAll('g[data-part]').forEach(function (g) {
+      g.addEventListener('click', function () {
+        document.getElementById('archDetalhe').innerHTML =
+          detalhe(g.getAttribute('data-part'));
+      });
+    });
+  }
+  render();
+  } catch (e) {
+    // falha do painel NUNCA derruba o resto do /lab
+    if (host) {
+      host.innerHTML = '<p style="color:#f85149;font-size:12px">painel arquitetura '
+        + 'indisponível: ' + String(e && e.message || e) + '</p>';
+    }
+  }
+})();

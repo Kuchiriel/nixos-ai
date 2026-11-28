@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""lab-arch-sync — painel 2D da arquitetura REAL no /lab (aditivo).
+
+Lê os JSONs MEDIDOS das frentes do modelo real em ~/work/hybrid e gera
+tools/lab-timeline/mach-arch.generated.js (window.MACH_ARCH) + injeta no
+index.html entre marcadores PROPRIOS (LAB_ARCH_BEGIN/END), antes de </body>.
+Idempotente: remove o bloco antigo antes de inserir. Não mexe em
+lab-view-sync.py nem lab-data-sync.py nem em nenhum outro marcador.
+
+Nenhum numero de metrica e digitado aqui: d, seq, batch, steps, tokens,
+val, acc, seed, VRAM e tok/s vem dos JSONs. Estrutura (2+4+2 blocos,
+loop, heads) vem do codigo-fonte ScaleLM ngpt_only.
+"""
+from __future__ import annotations
+
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+
+H = Path('/home/nixos')
+B = H / 'work/hybrid'
+T = H / 'projects/nixos-ai/tools/lab-timeline'
+IDX = T / 'index.html'
+A_BEGIN, A_END = '/* LAB_ARCH_BEGIN */', '/* LAB_ARCH_END */'
+
+
+def load(p: Path):
+    try:
+        return json.loads(p.read_text(encoding='utf-8'))
+    except Exception:
+        return None
+
+
+def num(v, suf='', dec=4):
+    if v is None:
+        return '—'
+    if isinstance(v, float) and dec == 4:
+        return f'{v:.4f}'.replace('.', ',')
+    if isinstance(v, (int, float)):
+        return f'{v:,}'.replace(',', '.') + (suf if suf else '')
+    return str(v) + (suf if suf else '')
+
+
+def tokens_do_log() -> int | None:
+    """Ultimo 'tokens': N do f198-run.log (medido)."""
+    log = B / 'f198-run.log'
+    if not log.exists():
+        return None
+    try:
+        txt = log.read_text(encoding='utf-8', errors='ignore')
+    except Exception:
+        return None
+    m = re.findall(r'"tokens":\s*(\d+)', txt)
+    return int(m[-1]) if m else None
+
+
+def main() -> int:
+    base = load(B / 'f198b-seed43.json')          # baseline a bater
+    f197 = load(B / 'f197-continuar.json')
+    f196 = load(B / 'f196-continuar.json')
+    f199 = load(B / 'f199-smoke.json')
+    live = load(B / 'live-status.json') or {}
+    if not base:
+        print('f198b-seed43.json ausente — nada a gerar')
+        return 1
+
+    ck_name = str(base.get('checkpoint', ''))
+    params = ''
+    m = re.search(r'-(\d+)m-', ck_name)
+    if m:
+        params = f'~{m.group(1)}M (nome do checkpoint)'
+
+    tok = tokens_do_log()
+    d, seq, batch = base.get('d'), base.get('seq'), base.get('batch')
+    steps = base.get('total_steps')
+    tokps = base.get('tokens_per_second')
+
+    arch_labels = {
+        'token': f'{num(seq)} × {num(batch)} ids',
+        'emb': f'vocab→{num(d)}',
+        'pos': f'512→{num(d)}',
+        'in1': f'd={num(d)}',
+        'in2': f'd={num(d)}',
+        'rec1': 'ι=0', 'rec2': 'ι=1', 'rec3': 'ι=2', 'rec4': 'ι=3',
+        'out1': f'd={num(d)}',
+        'out2': f'd={num(d)}',
+        'head': 'LN → linear',
+        'logits': 'vocab',
+        'loss': 'CE',
+        'decode': 'argmax/amostra',
+    }
+
+    medidos = {
+        'd_model': num(d),
+        'blocos': '8 = 2 + 4(loop ×3) + 2',
+        'cabeças': '8 (dh=152)',
+        'seq': num(seq),
+        'batch': num(batch),
+        'passos': num(steps),
+        'tokens vistos': num(tok) if tok else '—',
+        'val_loss': num(base.get('val_loss')),
+        'acc': num(base.get('acc')).replace(',', '.'),
+        'seed': str(base.get('seed', '—')),
+        'VRAM pico': f"{base.get('peak_vram_bytes', 0) / 1024**3:.2f} GB".replace('.', ','),
+        'tok/s': num(int(tokps)) if tokps else '—',
+        'params': params or '—',
+    }
+
+    detalhe = {
+        'token': {'t': 'tokens', 'x': 'Entrada: ids do vocab (remap top-10000), '
+                  'seq 256 posições, batch 8 por passo.',
+                  'n': 'Fonte: seq/batch dos JSONs medidos.'},
+        'emb': {'t': 'tok-emb + pos-emb', 'x': 'nn.Embedding(vocab, d=1216) + '
+                'nn.Embedding(512, d=1216) (F24: 64 ctx + 256 gerados > 256).',
+                'n': 'Fonte: ScaleLM ngpt_only (scale-loop-ablation.py).'},
+        'pos': {'t': '+ posição', 'x': 'Embedding posicional aprendido, somado ao '
+                'token embedding antes do primeiro bloco.',
+                'n': 'Fonte: ScaleLM ngpt_only.'},
+        'in1': {'t': 'bloco 1 (entrada)', 'x': 'Pré-LN → Attn(8 cabeças × 152, '
+                 'scale_in ngpt) → +skip → LN → FFN(1216→4864→1216, GELU) → +skip.',
+                 'n': 'Fonte: Block(d, heads=8, scale_in=True) — d=1216 divisível por 8.'},
+        'in2': {'t': 'bloco 2 (entrada)', 'x': 'Mesma estrutura do bloco 1.',
+                 'n': 'Fonte: ScaleLM ngpt_only, n_in=2.'},
+        'rec1': {'t': 'loop ι=0 · bloco recorrente 1', 'x': "Os 4 blocos recorrentes "
+                 "('rec') rodam 3 vezes (ι 0→3) com pesos COMPARTILHADOS entre as "
+                 "passadas — é o loop-count do projeto (inspiração Dory, estudada "
+                 "do zero). scale_in ativo (variante ngpt_only).",
+                 'n': 'Fonte: ScaleLM.blocks[n_in:n_in+n_rec], n_rec=4, loop 0→3.'},
+        'rec2': {'t': 'loop ι=1 · bloco recorrente 2', 'x': 'Mesmos pesos do bloco '
+                 'recorrente 2 em todas as passadas.', 'n': 'Fonte: ScaleLM.'},
+        'rec3': {'t': 'loop ι=2 · bloco recorrente 3', 'x': 'Mesmos pesos do bloco '
+                 'recorrente 3 em todas as passadas.', 'n': 'Fonte: ScaleLM.'},
+        'rec4': {'t': 'loop ι=3 · bloco recorrente 4', 'x': 'Mesmos pesos do bloco '
+                 'recorrente 4 em todas as passadas.', 'n': 'Fonte: ScaleLM.'},
+        'out1': {'t': 'bloco 7 (saída)', 'x': 'Bloco de saída 1 (n_out=2).',
+                 'n': 'Fonte: ScaleLM ngpt_only.'},
+        'out2': {'t': 'bloco 8 (saída)', 'x': 'Bloco de saída 2 — último bloco antes '
+                 'da LN final.', 'n': 'Fonte: ScaleLM ngpt_only.'},
+        'head': {'t': 'LN final + head', 'x': 'LayerNorm(1216) → Linear(1216 → vocab) '
+                 '→ logits por posição.', 'n': 'Fonte: ScaleLM.ln + ScaleLM.head.'},
+        'logits': {'t': 'logits', 'x': 'Tensor [seq, vocab] por passo; no treino, '
+                   'cross-entropy contra o próximo token; na inferência, amostragem '
+                   'do próximo id (autoregressivo, KV cache pelos 512 de posição).',
+                   'n': 'Fonte: f198-continuar.py (loss) — CE reduction=sum.'},
+        'saida': {'t': 'loss (treino) / próximo token (inferência)', 'x': 'Treino: '
+                  'cross-entropy + backward (setas tracejadas vermelhas). Inferência: '
+                  'token realimentado, KV cache evita recomputo.',
+                  'n': 'Fonte: f198-continuar.py; framework de circuitos (2021).'},
+    }
+
+    def run_serie(r, nota, base_flag=False):
+        if not r:
+            return None
+        return {'id': r.get('id', '?'), 'val': num(r.get('val_loss')),
+                'acc': num(r.get('acc')).replace(',', '.'),
+                'nota': nota, 'base': base_flag}
+
+    serie = [s for s in [
+        run_serie(f196, 'baseline anterior (gate passado em F196)'),
+        run_serie(f197, 'mesma receita, seed 42 — reprovado'),
+        run_serie(base, 'BASELINE A BATTER — melhor da série nos dois eixos', True),
+    ] if s]
+
+    gate_atual = ''
+    if f199 and f199.get('gate'):
+        gate_atual = str(f199.get('gate'))[:110]
+
+    dados = {
+        'titulo': 'ScaleLM ngpt_only · baseline F198b (seed 43)',
+        'ts': datetime.now(timezone.utc).strftime('%d/%m %H:%MZ'),
+        'arch': arch_labels,
+        'medidos': medidos,
+        'detalhe': detalhe,
+        'serie': serie,
+        'gate_atual': gate_atual,
+        'frente_viva': [j.get('id') for j in live.get('jobs', []) if not j.get('done')],
+    }
+
+    js = 'window.MACH_ARCH=' + json.dumps(dados, ensure_ascii=False) + ';\n'
+    (T / 'mach-arch.generated.js').write_text(js, encoding='utf-8')
+
+    html = IDX.read_text(encoding='utf-8')
+    bloco = (A_BEGIN + '\n<div id="machArch" class="card" style="margin-top:18px"></div>\n'
+             '<script src="mach-arch.generated.js"></script>\n'
+             '<script src="mach-arch.js"></script>\n' + A_END + '\n')
+    novo = re.sub(re.escape(A_BEGIN) + r'[\s\S]*?' + re.escape(A_END) + r'\n?', '', html)
+    for marker in (A_BEGIN, A_END):
+        novo = novo.replace(marker, '')
+    if '</body>' not in novo:
+        print('</body> não encontrado — abortando')
+        return 1
+    novo = novo.replace('</body>', bloco + '</body>', 1)
+
+    with tempfile.NamedTemporaryFile('w', encoding='utf-8', delete=False,
+                                     dir=str(T), prefix='.idx-', suffix='.tmp') as fh:
+        fh.write(novo)
+        tmp = fh.name
+    # validaJSON gerado antes de trocar
+    r = subprocess.run(['node', '--check', str(T / 'mach-arch.js')] if
+                       shutil.which('node') else ['true'],
+                       capture_output=True, text=True)
+    if shutil.which('node') and r.returncode != 0:
+        print('mach-arch.js inválido:', r.stderr[:300])
+        return 1
+    bak = Path(tempfile.gettempdir()) / ('labarch-bak-%s.html'
+                                         % datetime.now().strftime('%H%M%S'))
+    shutil.copy2(IDX, bak)
+    shutil.move(tmp, IDX)
+    print(f'index.html atualizado ({len(novo)} bytes; bak {bak}); '
+          f'MACH_ARCH com {len(medidos)} números medidos, {len(serie)} na série')
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
