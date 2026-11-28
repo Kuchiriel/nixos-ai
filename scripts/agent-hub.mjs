@@ -880,7 +880,7 @@ async function handler(req, res) {
     res.writeHead(200, { 'Content-Type': 'text/event-stream; charset=utf-8',
       'Cache-Control': 'no-cache, no-transform', Connection: 'keep-alive',
       'Access-Control-Allow-Origin': '*' });
-    let last = '', lastP = '';
+    let last = '', lastP = '', lastC = '';
     const tick = () => {
       try {
         const t = readFileSync(HOME + '/work/hybrid/live-status.json', 'utf8');
@@ -897,6 +897,14 @@ async function handler(req, res) {
           res.write('event: progress\ndata: ' + prog + '\n\n');
         }
       } catch { /* nenhum treino com progresso ativo */ }
+      try {
+        const cf = HOME + '/work/hybrid/tag-concordance.json';
+        const conc = readFileSync(cf, 'utf8');
+        if (conc !== lastC) {
+          lastC = conc;
+          res.write('event: concordance\ndata: ' + JSON.stringify(JSON.parse(conc)) + '\n\n');
+        }
+      } catch { /* nenhuma concordancia calculada ainda */ }
     };
     tick();
     const iv = setInterval(tick, 1000);

@@ -49,6 +49,13 @@
   strip.textContent = 'steps: aguardando evento de progresso…';
   document.body.insertBefore(strip, document.body.firstChild);
 
+  const concStrip = document.createElement('div');
+  concStrip.id = 'labConcordance';
+  concStrip.style.cssText = 'font:12px ui-monospace,monospace;color:#79c0ff;' +
+    'background:#0d1117;border:1px solid #30363d;border-radius:8px;padding:8px 12px;margin:6px 0';
+  concStrip.textContent = 'concordância humana: aguardando tags exportadas…';
+  document.body.insertBefore(concStrip, document.body.firstChild);
+
   // Fast-polling: busca o proprio /lab com cache-buster e troca SOMENTE os
   // dados do painel — sem location.reload(), sem perder câmera/scroll/tags.
   async function pollLive() {
@@ -71,6 +78,13 @@
         try {
           const p = JSON.parse(e.data);
           strip.textContent = `treino ${p.run} · step ${p.step}/${p.steps} · loss ${p.loss} · ${p.ts}s`;
+        } catch (err) {}
+      });
+      es.addEventListener('concordance', e => {
+        try {
+          const c = JSON.parse(e.data);
+          concStrip.textContent = `concordância humana: ${c.n_tags}/30 tags · `
+            + `${(c.concordancia === null ? 'não medida' : c.concordancia)} · gate ${c.gate}`;
         } catch (err) {}
       });
       es.onerror = () => { es.close(); usingSSE = false; };

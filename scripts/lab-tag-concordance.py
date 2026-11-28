@@ -44,9 +44,12 @@ def main() -> int:
     gate = 'NAO AVALIADO'
     if n_tags >= 12 and conc is not None:
         gate = 'PASSOU' if conc > 0.60 else 'NAO PASSOU'
-    print(json.dumps({'n_tags': n_tags, 'pares_com_preferencia': total,
-                      'preferem_A_FP32': pref_a, 'preferem_B_ternario': pref_b,
-                      'concordancia': conc, 'gate': gate}, ensure_ascii=False))
+    result = {'n_tags': n_tags, 'pares_com_preferencia': total,
+              'preferem_A_FP32': pref_a, 'preferem_B_ternario': pref_b,
+              'concordancia': conc, 'gate': gate}
+    (H / 'work/hybrid/tag-concordance.json').write_text(
+        json.dumps(result, ensure_ascii=False, indent=2), encoding='utf-8')
+    print(json.dumps(result, ensure_ascii=False))
     return 0
 
 
