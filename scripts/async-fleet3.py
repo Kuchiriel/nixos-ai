@@ -21,6 +21,13 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'batch8-correcao-20k',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/batch8-correcao-modelo.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-batch8-20k-execucao',
+        'reason': 'batch8 real 20k tokens pareados F79, gate 1,4058/0,6267',
+    },
+    {
         'id': 'h2-cronograma-20k',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/h2-cronograma-20k-modelo.json'),
