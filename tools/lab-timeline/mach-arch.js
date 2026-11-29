@@ -72,7 +72,7 @@
   function fluxo() {
     var s = '';
     for (var i = 0; i < slots.length - 1; i++) {
-      s += seta(x(i) + BW, Y + BH / 2, x(i + 1), Y + BH / 2, COR.sub, false);
+      s += seta(x(i) + BW, Y + BH / 2, x(i + 1), Y + BH / 2, COR.sub, false, 'archSeta');
     }
     return s;
   }
@@ -211,8 +211,25 @@ function dashProgresso() {
       + 'background-size:200% 100%;animation:archFlui 3s linear infinite"></div></div>'
       + '<div style="display:flex;justify-content:space-between;margin-top:3px;'
       + 'font-size:10px;color:' + COR.sub + '"><span>' + pct + '% da rodada</span>'
+      + tokensBar()
       + '<span>fonte: ' + esc(m.log || '') + ' (' + esc(m.log_mtime || '') + ')</span></div>'
       + '</div>';
+  }
+
+function tokensBar() {
+    var tv = D.medidos && D.medidos['tokens vistos'];
+    var v = tv ? (tv.v !== undefined ? tv.v : tv) : '';
+    if (!v) { return ''; }
+    var n = parseFloat(String(v).replace(/\./g, '').replace(/,/g, '.'));
+    if (isNaN(n)) { return ''; }
+    var pct = Math.min(100, n / 1000000000 * 100);
+    return '<div style="margin-top:6px"><div style="display:flex;justify-content:space-between;'
+      + 'font-size:10px;color:' + COR.sub + '"><span>tokens vistos (1B = cheio)</span>'
+      + '<span>' + esc(v) + ' / 1B</span></div>'
+      + '<div style="height:10px;background:' + COR.card + ';border-radius:5px;'
+      + 'border:1px solid ' + COR.linha + ';overflow:hidden;margin-top:2px">'
+      + '<div style="height:100%;width:' + pct.toFixed(1) + '%;background:'
+      + COR.loop + ';border-radius:4px;transition:width 1.5s ease"></div></div></div>';
   }
 
 function micro() {
@@ -251,6 +268,8 @@ function micro() {
       + '.archLoop{animation:archLoopDash 6s linear infinite}'
       + '@keyframes archPulsa{0%,100%{opacity:.4}50%{opacity:1}}'
       + '@keyframes archLoopDash{to{stroke-dashoffset:-24}}'
+      + '.archSeta{stroke-dasharray:6 4;animation:archSetaFlow 1s linear infinite}'
+      + '@keyframes archSetaFlow{to{stroke-dashoffset:-20}}'
       + '@media (prefers-reduced-motion: reduce){'
       + '.archFlow,.archLoop{animation:none}}'
       + '</style>';
@@ -388,9 +407,10 @@ function micro() {
   }
   function render() {
     host.innerHTML = dashProgresso() +
-      '<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">'
-      + '<b style="font-size:14px">Arquitetura real — ' + esc(D.titulo) + '</b>'
-      + '<span style="margin-left:auto"></span>'
+      + '<details style="margin-top:10px"><summary style="cursor:pointer;'
+      + 'color:#8b949e;font-size:12px;padding:4px 0">Arquitetura real — '
+      + esc(D.titulo) + ' · diagrama 2D, série e gate (clique para abrir)</summary>'
+      + '<div style="display:flex;gap:8px;margin:10px 0;align-items:center;flex-wrap:wrap">'
       + ['treino', 'inferencia'].map(function (m) {
           var on = m === modo;
           return '<button data-modo="' + m + '" style="background:'
@@ -416,6 +436,7 @@ function micro() {
       + '<div style="margin-top:6px;font-size:12px;color:' + COR.sub + '">Série medida '
       + '(baseline a bater em verde):</div>' + serie() + serieDestaque()
       + '<div style="margin-top:12px">' + curva() + '</div>' + gateViva()
+      + '</details>'
       + '<div style="margin-top:8px;font-size:10px;color:' + COR.sub + '">Procedência '
       + '(padrão Token-Print): ' + badge('REAL') + ' JSON/log medido &nbsp; '
       + badge('DERIVADO') + ' calculado de d_model &nbsp; '
