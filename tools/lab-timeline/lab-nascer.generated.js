@@ -7,7 +7,16 @@ window.LAB_NASCER={"serie": [{"date": "24/11", "label": "F10 · 10M", "d": 320, 
    Zero numero inventado: dims/tokens/metricas vem dos JSONs medidos. */
 (function () {
   'use strict';
-  var host = document.getElementById('machArch');
+  // container PROPRIO (conflito 29/11 14:55Z: o mach-arch tambem usava o
+  // #machArch — um sobrescrevia o outro e o painel 2D aparecia vazio)
+  var host = document.getElementById('labNascerBox');
+  if (!host) {
+    host = document.createElement('div');
+    host.id = 'labNascerBox';
+    var ref = document.getElementById('machArch');
+    if (ref && ref.parentNode) { ref.parentNode.insertBefore(host, ref); }
+    else { document.body.insertBefore(host, document.body.firstChild); }
+  }
   var D = window.LAB_NASCER || null;
   if (!host || !D) { return; }
 
@@ -779,7 +788,7 @@ window.LAB_NASCER={"serie": [{"date": "24/11", "label": "F10 · 10M", "d": 320, 
     caixa = document.createElement('div');
     caixa.id = 'labNascer';
     caixa.innerHTML = cenaNascer() + cenaRodada() + cenaVivo();
-    host.insertBefore(caixa, host.firstChild);
+    host.appendChild(caixa);
   }
   bindNascer();
   bindVivo();

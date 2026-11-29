@@ -634,15 +634,16 @@ function micro() {
       // fusao da duplicata: meu diagrama 2D vira <details> DEFINITIVO — o
       // caminho principal fica so o que mostra progresso (nascer -> vivo) e as
       // maquinas 2D/3D DELES (que sao as boas, preservadas).
+      // (29/11 15:00Z, evidencia do vision: machArchTextLen=0 porque o
+      // reordenador escondia o diagrama em <details> fechado — o dono quer VER
+      // a·quitetura, então o diagrama 2D fica NO CAMINHO PRINCIPAL, aberto.)
       var ma = document.getElementById('machArch');
-      if (ma && ma.tagName !== 'DETAILS' && !(ma.closest && ma.closest('details'))) {
-        var dj = document.createElement('details');
-        var smj = document.createElement('summary');
-        smj.textContent = 'Diagrama 2D detalhado (tokens >> memoria >> pensar >> resposta) — clique para abrir';
-        smj.style.cssText = 'cursor:pointer;color:#8b949e;font-size:12px;padding:6px';
-        ma.parentNode.insertBefore(dj, ma);
-        dj.appendChild(smj);
-        dj.appendChild(ma);
+      if (ma) {
+        var dj = ma.closest ? ma.closest('details') : null;
+        if (dj && dj.parentNode) {
+          dj.parentNode.insertBefore(ma, dj);
+          dj.parentNode.removeChild(dj);
+        }
       }
       // simplifica titulos longos
       var simplicos = { 'maquina': 'A MÁQUINA (como o modelo pensa)',
