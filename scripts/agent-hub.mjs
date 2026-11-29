@@ -1019,7 +1019,7 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
     } catch { return send(404, 'lab lite ausente'); }
   }
 
-  if (req.method === 'GET' && (url.pathname === '/lab' || url.pathname === '/lab/')) {
+  if (req.method === 'GET' && (url.pathname === '/lab' || url.pathname === '/lab/' || url.pathname === '/lab/index.html')) {
     try {
       const lab = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/index.html', 'utf8');
       // sem cache: aba velja na TV nunca mais mostrar versao velha (28/11? nao — 29/11 02:50Z, cobrado pelo dono)
