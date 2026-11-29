@@ -99,14 +99,14 @@
         + '<div style="display:flex;gap:14px;margin-top:8px">'
         + lado(p, 'A', ds) + lado(p, 'B', ds) + '</div>'
         + botoes(pair, voto, ds);
-      if (D.proxy && voto && p.juiz_ia_proxy) {
+      if (D.proxy && p.juiz_ia_proxy) {
         var jx = p.juiz_ia_proxy;
         var igual = (jx.voto === voto) || (voto === 'tie' && jx.voto === 'empate')
           || (voto === 'tie' && jx.voto === 'tie');
         s += '<div style="margin-top:8px;font-size:11px;color:' + COR.sub
           + '">veredicto JUIZ-IA (proxy, NÃO humano): <b style="color:'
           + (igual ? COR.acc : COR.head) + '">' + esc(jx.voto) + '</b> — '
-          + esc(jx.just || '') + (igual ? ' · concorda com você' : ' · discorda de você')
+          + esc(jx.just || '') + (voto ? (igual ? ' · concorda com seu voto' : ' · discorda do seu voto') : ' · juiz: smith-termux-reasoning')
           + '</div>';
       }
       return s + '</div>';
