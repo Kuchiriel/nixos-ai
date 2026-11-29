@@ -212,6 +212,8 @@ try {
             continue;
           }
           const snap = await evaluate(c, withControl(item.baseKey, item.occurrence, `
+            const details = found.closest?.('details');
+            if (details) details.open = true;
             const visible = typeof found.checkVisibility === 'function'
               ? found.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
               : true;
@@ -254,6 +256,8 @@ try {
       }
       try {
         const pos = await evaluate(c, withControl(item.baseKey, item.occurrence, `
+          const details = found.closest?.('details');
+          if (details) details.open = true;
           ${clickMethod === "input" ? "found.scrollIntoView({ block: 'center', inline: 'center' });" : ""}
           const r = found.getBoundingClientRect();
           return { missing: false, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height };
