@@ -21,6 +21,13 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'h2-cronograma-20k',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/h2-cronograma-20k-modelo.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-H2-cronograma-20k',
+        'reason': 'H2: cronograma 20k vs 88k, gate 1.49/1.51',
+    },
+    {
         'id': 'corpus150-controle-remap',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/corpus150-controle-modelo.json'),
