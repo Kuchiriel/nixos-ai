@@ -63,6 +63,16 @@ async function connect(wsUrl) {
       return;
     }
     events.push(msg);
+    if (msg.method === "Page.javascriptDialogOpening") {
+      const n = ++id;
+      const timer = setTimeout(() => pending.delete(n), 10000);
+      pending.set(n, { resolve: () => {}, reject: () => {}, method: "Page.handleJavaScriptDialog", timer });
+      ws.send(JSON.stringify({
+        id: n,
+        method: "Page.handleJavaScriptDialog",
+        params: { accept: true },
+      }));
+    }
   });
   const send = (method, params = {}) => new Promise((resolve, reject) => {
     const n = ++id;
@@ -350,6 +360,7 @@ try {
       errored: errored.length,
       consoleErrorsBefore: errorsBefore.length,
       consoleErrorsAfter: errorsAfter.length,
+      javascriptDialogsHandled: c.events.filter((e) => e.method === "Page.javascriptDialogOpening").length,
       linksVisible: visible.filter((x) => x.tag === "A").length,
       inputsVisible: visible.filter((x) => x.tag === "INPUT").length,
       buttonsVisible: visible.filter((x) => x.tag === "BUTTON").length,
