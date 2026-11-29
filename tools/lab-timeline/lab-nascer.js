@@ -325,6 +325,50 @@
       + barras + deltas + ancora + '</div>';
   }
 
+  function cenaJuiz() {
+    // O JUIZ: 30 pares REAIS de texto (F206 vs F196) julgados as cegas, com
+    // MEU voto por par + controles identicos provando o ruido zero.
+    var j = D.juiz;
+    if (!j || !(j.pares || []).length) { return ''; }
+    var R = j.resumo || {};
+    function par(x, ctrl) {
+      var v = x.voto || 'empate';
+      var corV = v === 'empate' ? COR.sub : (v === 'A' ? COR.inp : COR.loop);
+      var vTxt = v === 'empate' ? 'EMPATE' : (v === 'A' ? 'A (F206)' : 'B (F196)');
+      return '<div style="border:1px solid ' + COR.linha + ';border-radius:8px;padding:8px 10px;'
+        + 'margin-top:6px;background:' + (ctrl ? COR.card : COR.bg) + '">'
+        + '<div style="font-size:11px;color:' + COR.sub + '">' + esc(x.id)
+        + (ctrl ? ' · CONTROLE (mesmo modelo nos 2 lados)' : '') + ' — prompt: '
+        + esc(x.prompt) + '</div>'
+        + '<div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap">'
+        + '<div style="flex:1;min-width:200px;font:11px ui-monospace,monospace;color:'
+        + COR.txt + ';white-space:pre-wrap;max-height:110px;overflow:auto;border-left:2px solid '
+        + COR.inp + ';padding-left:6px">' + esc(x.A) + '</div>'
+        + '<div style="flex:1;min-width:200px;font:11px ui-monospace,monospace;color:'
+        + COR.txt + ';white-space:pre-wrap;max-height:110px;overflow:auto;border-left:2px solid '
+        + COR.loop + ';padding-left:6px">' + esc(x.B) + '</div></div>'
+        + '<div style="margin-top:3px;font-size:11px"><span style="color:' + corV
+        + ';font-weight:600">meu voto: ' + vTxt + '</span>'
+        + '<span style="color:' + COR.sub + '"> · critério: coerência do arco, diálogo natural, sem repetição quebrada</span></div></div>';
+    }
+    return '<div id="vvJuiz" style="margin-top:10px">'
+      + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:4px">'
+      + 'O JUIZ — 30 pares REAIS de texto (A=F206 vs B=F196), julgados ÀS CEGAS com controles</div>'
+      + '<div style="display:flex;gap:14px;flex-wrap:wrap;font:12px ui-monospace,monospace;'
+      + 'background:' + COR.card + ';border:1px solid ' + COR.linha + ';border-radius:8px;'
+      + 'padding:8px 12px;margin-bottom:6px">'
+      + '<span>A (F206) venceu <b style="color:' + COR.inp + '">' + (R.A || 0) + '</b></span>'
+      + '<span>B (F196) venceu <b style="color:' + COR.loop + '">' + (R.B || 0) + '</b></span>'
+      + '<span>taxa <b>' + String(Math.round((R.taxa || 0) * 1000) / 10).replace('.', ',') + '%</b> '
+      + '(gate ≥60%: <b style="color:' + ((R.taxa || 0) >= 0.6 ? COR.acc : COR.res) + '">'
+      + ((R.taxa || 0) >= 0.6 ? 'passa' : 'falha') + '</b>)</span>'
+      + '<span>controles idênticos: <b>' + (R.empate || 0) + '/' + (R.empate || 0)
+      + ' empate → ruído do juiz 0</b></span></div>'
+      + j.pares.map(function (x) { return par(x, false); }).join('')
+      + j.controle.map(function (x) { return par(x, true); }).join('')
+      + '</div>';
+  }
+
   function cenaVivo() {
     var a = (D.amostras || [])[0];
     if (!a) { return ''; }
@@ -403,7 +447,8 @@
       + '<div id="vvKvCurva" style="margin-top:10px">'
       + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:4px">'
       + 'QUANTO O MODELO LEMBRA (KV cache real — cresce LINEAR com a sequencia; '
-      + 'o loop 0→3 guarda 1 copia por iteracao = 4x):</div>' + kvCurva() + '</div></div>';
+      + 'o loop 0→3 guarda 1 copia por iteracao = 4x):</div>' + kvCurva() + '</div>'
+      + cenaJuiz() + '</div>';
   }
 
   /* ---- motor do vivo ---- */

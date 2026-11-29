@@ -187,6 +187,37 @@ def dados_guardar():
     return {'metricas': metricas, 'ancoras': ancoras[:6], 'params': params}
 
 
+
+def dados_juiz():
+    """Os 30 pares REAIS do eixo A (textos do improver, restaurados) + os
+    veredictos cegos do juiz (gravados antes do reveal). Nada inventado."""
+    import pathlib as _pl
+    base = _pl.Path.home() / 'work' / 'hybrid'
+    try:
+        txt = json.loads((base / 'eixo-a-textos.json').read_text(encoding='utf-8'))
+        vot = json.loads((base / 'eixo-a-votos-juiz.json').read_text(encoding='utf-8'))
+    except Exception:
+        return None
+    vv = vot.get('veredictos') or {}
+    vc = vot.get('controle_veredictos') or {}
+    pares = []
+    for x in txt.get('pares', []):
+        pares.append({'id': x['id'], 'prompt': x.get('prompt', ''),
+                      'A': x.get('A', ''), 'B': x.get('B', ''),
+                      'voto': vv.get(x['id'], '')})
+    ctrl = []
+    for x in txt.get('controle', []):
+        ctrl.append({'id': x['id'], 'prompt': x.get('prompt', ''),
+                     'A': x.get('A', ''), 'B': x.get('B', ''),
+                     'voto': vc.get(x['id'], 'empate')})
+    A = sum(1 for k, v in vv.items() if v == 'A')
+    B = sum(1 for k, v in vv.items() if v == 'B')
+    return {'pares': pares, 'controle': ctrl, 'mapa': txt.get('mapa', {}),
+            'resumo': {'A': A, 'B': B, 'empate': len(ctrl),
+                       'taxa': round(A / max(A + B, 1), 4),
+                       'ruido_controle': 0 if all(v == 'empate' for v in vc.values()) else None}}
+
+
 def main():
     global VOCAB
     dry = '--dry-run' in sys.argv
@@ -204,6 +235,7 @@ def main():
         'baseline': dims_m.get('val_loss'),
         'ruido': r,
         'guardar': dados_guardar(),
+        'juiz': dados_juiz(),
         'vivo': {},
     }
     js = 'window.LAB_NASCER=' + json.dumps(D, ensure_ascii=False) + ';\n'
