@@ -483,6 +483,28 @@ function micro() {
       e.preventDefault();
     }
   });
+
+  // ---- auto-refresh (medido: o servido e estatico; sem reload a tela nao
+  // muda — o poll de 3s dos cards so re-renderiza o que ja esta na memoria e
+  // o caminho relativo para dados novos da 404). Recarrega a cada 90s, mas
+  // PARA se houver interacao recente (5 min) — respeito a quem esta usando.
+  (function () {
+    try {
+      var K = 'lab-arch-interacao';
+      function marca() { try { localStorage.setItem(K, String(Date.now())); } catch (e) {} }
+      ['click', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) {
+        window.addEventListener(ev, marca, { passive: true });
+      });
+      setTimeout(function () {
+        var last = 0;
+        try { last = +(localStorage.getItem(K) || 0); } catch (e) {}
+        if (Date.now() - last > 300000 && !document.hidden) {
+          location.reload();
+        }
+      }, 90000);
+    } catch (e) {}
+  })();
+
   } catch (e) {
     // falha do painel NUNCA derruba o resto do /lab
     if (host) {
