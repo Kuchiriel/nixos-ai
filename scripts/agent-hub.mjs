@@ -968,6 +968,16 @@ async function handler(req, res) {
     }
   }
   // F30: dashboard do laboratorio do LLM do zero (servido pelo proprio hub)
+  // three.js externalizado (ero 662KB inline = 63% da pagina); servido daqui.
+  if (req.method === 'GET' && url.pathname === '/lab-three.js') {
+    try {
+      const three = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/three-inline.js', 'utf8');
+      res.writeHead(200, { 'Content-Type': 'text/javascript; charset=utf-8',
+        'Cache-Control': 'public, max-age=86400' });
+      return res.end(three);
+    } catch { return send(404, 'three-inline.js ausente'); }
+  }
+
   if (req.method === 'GET' && url.pathname === '/lab/lite') {
     try {
       const lite = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/lab-lite.html', 'utf8');
