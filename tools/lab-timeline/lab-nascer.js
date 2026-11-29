@@ -789,6 +789,13 @@
     caixa.innerHTML = cenaNascer() + cenaRodada() + cenaVivo();
     host.appendChild(caixa);
   }
+  // 29/11 17:20Z: ids nas 3 cenas do SSR para a nav compacta linkar
+  var _cn = ['cenaNascer', 'cenaRodada', 'cenaVivo'];
+  for (var _ci = 0; _ci < 3 && caixa && _ci < caixa.children.length; _ci++) {
+    if (caixa.children[_ci] && !caixa.children[_ci].id) {
+      caixa.children[_ci].id = _cn[_ci];
+    }
+  }
   bindNascer();
   bindVivo();
 

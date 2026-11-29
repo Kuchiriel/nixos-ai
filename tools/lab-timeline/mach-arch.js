@@ -631,6 +631,50 @@ function micro() {
         var el = nos[k] || document.getElementById(k);
         if (el) { body.appendChild(el); }
       });
+      // 29/11 17:20Z (IDLE-UTIL-lab-enxuto-viewport): a pagina tinha 12.490px
+      // e so 35 dos 226 controles no viewport — o dono nao via nada na TV.
+      // NAV COMPACTA aditiva no topo: as 3 cenas + a maquina a um clique.
+      if (!document.getElementById('labNav')) {
+        var nav = document.createElement('div');
+        nav.id = 'labNav';
+        nav.setAttribute('data-labnav', '1');
+        nav.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;'
+          + 'padding:10px 12px;margin:0 0 10px;background:#0d1117;'
+          + 'border:1px solid #30363d;border-radius:10px;'
+          + 'font:13px system-ui,sans-serif;position:relative;z-index:5';
+        var itens = [
+          ['#cenaNascer', '1 · como o modelo nasceu'],
+          ['#cenaVivo', '2 · acordar o modelo'],
+          ['#machAB', '3 · juizo A/B (votos)'],
+          ['#machArch', '4 · arquitetura real'],
+          ['#maquina', '5 · como ele pensa (2D)'],
+          ['#galeria', '6 · amostras e tags']
+        ];
+        itens.forEach(function (it) {
+          var a = document.createElement('a');
+          a.href = it[0];
+          a.textContent = it[1];
+          a.style.cssText = 'color:#58a6ff;text-decoration:none;padding:6px 10px;'
+            + 'border:1px solid #30363d;border-radius:8px;background:#161b22';
+          nav.appendChild(a);
+        });
+        body.insertBefore(nav, body.firstChild);
+      }
+      // secundario recolhido em <details> — NADA removido (DOM e texto intactos)
+      ['galeria', 'machAB'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && el.tagName !== 'DETAILS' && !(el.closest && el.closest('details'))) {
+          var d2 = document.createElement('details');
+          var s2 = document.createElement('summary');
+          var h2 = el.querySelector ? el.querySelector('h2') : null;
+          s2.textContent = (h2 && h2.textContent ? h2.textContent : id)
+            + ' — clique para ver';
+          s2.style.cssText = 'cursor:pointer;color:#8b949e;font-size:12px;padding:6px';
+          el.parentNode.insertBefore(d2, el);
+          d2.appendChild(s2);
+          d2.appendChild(el);
+        }
+      });
       // fusao da duplicata: meu diagrama 2D vira <details> DEFINITIVO — o
       // caminho principal fica so o que mostra progresso (nascer -> vivo) e as
       // maquinas 2D/3D DELES (que sao as boas, preservadas).
