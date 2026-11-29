@@ -545,6 +545,30 @@
       + ' · escala mini (9600 passos), não comparável ao F206.</div></div>';
   }
 
+  function cenaCorrecao() {
+    var c = D.correcao;
+    if (!c || !(c.lados || []).length) { return ''; }
+    var lados = c.lados.map(function (l) {
+      var bom = l.tokens_reais > 30000000;
+      return '<div style="flex:1;min-width:220px;border:1px solid ' + (bom ? COR.acc : COR.res)
+        + ';border-radius:8px;padding:8px 10px">'
+        + '<b style="color:' + (bom ? COR.acc : COR.res) + '">' + esc(l.nome) + '</b>'
+        + '<div style="font-size:12px;margin-top:3px">tokens REAIS vistos: <b>'
+        + (l.tokens_reais / 1e6).toFixed(1).replace('.', ',') + 'M</b></div>'
+        + '<div style="font-size:12px">val: <b>' + String(l.val).replace('.', ',') + '</b>'
+        + ' <span style="color:' + COR.sub + '">em ' + (l.passos / 1000) + 'k passos</span></div></div>';
+    }).join('');
+    return '<div id="vvCorrecao" style="margin-top:10px">'
+      + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:4px">'
+      + 'CASO DE ESTUDO DO LABORATÓRIO — como um bug falsifica um resultado:</div>'
+      + '<div style="display:flex;gap:8px;flex-wrap:wrap">' + lados + '</div>'
+      + '<div style="font-size:12px;margin-top:6px;line-height:1.6">'
+      + '<b style="color:' + COR.res + '">O bug:</b> ' + esc(c.bug) + ' — '
+      + esc(c.consequencia) + '.<br>'
+      + '<b style="color:' + COR.acc + '">A lição:</b> ' + esc(c.licao) + '.</div>'
+      + '<div style="font-size:10px;color:' + COR.sub + ';margin-top:3px">fonte: ' + esc(c.fonte) + '</div></div>';
+  }
+
   function cenaVivo() {
     var a = (D.amostras || [])[0];
     if (!a) { return ''; }
@@ -627,7 +651,8 @@
       + cenaJuiz()
       + '<div id="vvLacoWrap">' + cenaLaco() + '</div>'
       + '<div id="vvEscadaWrap">' + cenaEscada() + '</div>'
-      + '<div id="vvEscadaCorpusWrap">' + cenaEscadaCorpusDin() + '</div></div>';
+      + '<div id="vvEscadaCorpusWrap">' + cenaEscadaCorpusDin() + '</div>'
+      + '<div id="vvCorrecaoWrap">' + cenaCorrecao() + '</div></div>';
   }
 
   /* ---- motor do vivo ---- */

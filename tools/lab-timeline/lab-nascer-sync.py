@@ -291,6 +291,15 @@ def dados_escada_corpus():
     return out or None
 
 
+
+def dados_correcao():
+    """Caso de estudo do laboratorio: o bug de batch que falsificou um resultado."""
+    try:
+        return json.loads((Path.home() / 'work' / 'hybrid' / 'correcao-batch.json').read_text(encoding='utf-8'))
+    except Exception:
+        return None
+
+
 def main():
     global VOCAB
     dry = '--dry-run' in sys.argv
@@ -312,6 +321,7 @@ def main():
         'laco': dados_laco(),
         'escada': dados_escada(),
         'escada_corpus': dados_escada_corpus(),
+        'correcao': dados_correcao(),
         'vivo': {},
     }
     js = 'window.LAB_NASCER=' + json.dumps(D, ensure_ascii=False) + ';\n'
