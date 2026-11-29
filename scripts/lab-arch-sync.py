@@ -33,6 +33,9 @@ A_BEGIN, A_END = '/* LAB_ARCH_BEGIN */', '/* LAB_ARCH_END */'
 
 # candidatos a baseline, do mais novo ao mais antigo (medido por val_loss)
 CANDIDATOS = [
+    ('f206-modelo.json', 'F206'),
+    ('f205-modelo.json', 'F205'),
+    ('f204-modelo.json', 'F204'),
     ('f203-modelo.json', 'F203'),
     ('f202-modelo.json', 'F202'),
     ('f201-modelo.json', 'F201'),

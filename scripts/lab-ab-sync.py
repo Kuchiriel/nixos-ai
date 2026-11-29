@@ -45,7 +45,9 @@ def main() -> int:
                 continue
             break
     html = IDX.read_text(encoding='utf-8')
-    bloco = (A_BEGIN + '\n<div id="machAB" class="card" style="margin-top:18px"></div>\n'
+    bloco = (A_BEGIN + '\n<details style="margin-top:18px"><summary style="cursor:pointer;color:#8b949e;font-size:12px">'
+             + 'A/B de textos — julgamento do smith-termux-reasoning (o dono nao vota; veredictos publicados no bus)</summary>'
+             + '<div id="machAB" class="card" style="margin-top:8px"></div></details>\n'
              + ('<script>\n' + dados_f172 + '</script>\n' if dados_f172 else '')
              + '<script>\n' + viewer + '\n</script>\n' + A_END + '\n')
     novo = re.sub(re.escape(A_BEGIN) + r'[\s\S]*?' + re.escape(A_END) + r'\n?', '', html)

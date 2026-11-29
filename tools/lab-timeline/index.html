@@ -740,223 +740,6 @@ function(t,e){"object"==typeof exports&&"undefined"!=typeof module?e(exports):"f
 
 
 
-/* LAB_AB_BEGIN */
-<div id="machAB" class="card" style="margin-top:18px"></div>
-<script>
-window.LAB_AB_F172=[{"pair": "d192-0", "A": {"variant": "fp32", "prompt": "Once upon a time", "text": "Once upon a time the the t the t the the", "sample_id": "d192-A-0"}, "B": {"variant": "ternario", "prompt": "Once upon a time", "text": "Once upon a time t t t t t t t t t t t t", "sample_id": "d192-B-0"}, "prompt": "Once upon a time", "juiz_ia_proxy": {"voto": "A", "just": "fp32 mantem 2 tokens (the/t); ternario colapsa em loop de 1", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d192-1", "A": {"variant": "fp32", "prompt": "The little girl", "text": "The little girl the t t t the t t t t t", "sample_id": "d192-A-1"}, "B": {"variant": "ternario", "prompt": "The little girl", "text": "The little girl t t t t t t t t t t t t", "sample_id": "d192-B-1"}, "prompt": "The little girl", "juiz_ia_proxy": {"voto": "A", "just": "idem d192-0 — mais variado", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d192-2", "A": {"variant": "fp32", "prompt": "One day, a dog", "text": "One day, a dog the t the t the t the t", "sample_id": "d192-A-2"}, "B": {"variant": "ternario", "prompt": "One day, a dog", "text": "One day, a dog t t t t t t t t t t t t", "sample_id": "d192-B-2"}, "prompt": "One day, a dog", "juiz_ia_proxy": {"voto": "A", "just": "idem", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d192-3", "A": {"variant": "fp32", "prompt": "In the garden", "text": "In the gardend the t the t the t the ", "sample_id": "d192-A-3"}, "B": {"variant": "ternario", "prompt": "In the garden", "text": "In the garden t t t t t t t t t t t t", "sample_id": "d192-B-3"}, "prompt": "In the garden", "juiz_ia_proxy": {"voto": "B", "just": "ternario tokenizou 'garden' certo; fp32 produziu 'gardend'", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d192-4", "A": {"variant": "fp32", "prompt": "A small red car", "text": "A small red car the t t t the t t t t t", "sample_id": "d192-A-4"}, "B": {"variant": "ternario", "prompt": "A small red car", "text": "A small red car t t t t t t t t t t t t", "sample_id": "d192-B-4"}, "prompt": "A small red car", "juiz_ia_proxy": {"voto": "A", "just": "idem d192-0", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d384-0", "A": {"variant": "fp32", "prompt": "Once upon a time", "text": "Once upon a time the the the the the the", "sample_id": "d384-A-0"}, "B": {"variant": "ternario", "prompt": "Once upon a time", "text": "Once upon a time the t the the the the t", "sample_id": "d384-B-0"}, "prompt": "Once upon a time", "juiz_ia_proxy": {"voto": "B", "just": "ternario mais variado ('the t the the')", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d384-1", "A": {"variant": "fp32", "prompt": "The little girl", "text": "The little girle the the the the the th", "sample_id": "d384-A-1"}, "B": {"variant": "ternario", "prompt": "The little girl", "text": "The little girl t the t t t t t the the", "sample_id": "d384-B-1"}, "prompt": "The little girl", "juiz_ia_proxy": {"voto": "B", "just": "ternario acertou 'girl' (fp32: 'girle')", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d384-2", "A": {"variant": "fp32", "prompt": "One day, a dog", "text": "One day, a dog the the the the the the", "sample_id": "d384-A-2"}, "B": {"variant": "ternario", "prompt": "One day, a dog", "text": "One day, a dog t the t the the the the", "sample_id": "d384-B-2"}, "prompt": "One day, a dog", "juiz_ia_proxy": {"voto": "empate", "just": "ambos degeneram em loop de 'the'", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d384-3", "A": {"variant": "fp32", "prompt": "In the garden", "text": "In the gardend the the the the the th", "sample_id": "d384-A-3"}, "B": {"variant": "ternario", "prompt": "In the garden", "text": "In the garden t t the t t t t t the t", "sample_id": "d384-B-3"}, "prompt": "In the garden", "juiz_ia_proxy": {"voto": "B", "just": "ternario acertou 'garden' (fp32: 'gardend')", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d384-4", "A": {"variant": "fp32", "prompt": "A small red car", "text": "A small red care the the the the the th", "sample_id": "d384-A-4"}, "B": {"variant": "ternario", "prompt": "A small red car", "text": "A small red car t the t t t t t the the", "sample_id": "d384-B-4"}, "prompt": "A small red car", "juiz_ia_proxy": {"voto": "B", "just": "ternario acertou 'car' (fp32: 'care')", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d768-0", "A": {"variant": "fp32", "prompt": "Once upon a time", "text": "Once upon a time the the the the the the", "sample_id": "d768-A-0"}, "B": {"variant": "ternario", "prompt": "Once upon a time", "text": "Once upon a time the the the the the the", "sample_id": "d768-B-0"}, "prompt": "Once upon a time", "juiz_ia_proxy": {"voto": "empate", "just": "textos IDENTICOS fp32 vs ternario", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d768-1", "A": {"variant": "fp32", "prompt": "The little girl", "text": "The little girle the the the the the th", "sample_id": "d768-A-1"}, "B": {"variant": "ternario", "prompt": "The little girl", "text": "The little girle the the the the the th", "sample_id": "d768-B-1"}, "prompt": "The little girl", "juiz_ia_proxy": {"voto": "empate", "just": "idem (inclusive o mesmo erro 'girle')", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d768-2", "A": {"variant": "fp32", "prompt": "One day, a dog", "text": "One day, a dog the the the the the the", "sample_id": "d768-A-2"}, "B": {"variant": "ternario", "prompt": "One day, a dog", "text": "One day, a dog the the the the the the", "sample_id": "d768-B-2"}, "prompt": "One day, a dog", "juiz_ia_proxy": {"voto": "empate", "just": "idem", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d768-3", "A": {"variant": "fp32", "prompt": "In the garden", "text": "In the gardend the the the the the th", "sample_id": "d768-A-3"}, "B": {"variant": "ternario", "prompt": "In the garden", "text": "In the gardend the the the the the th", "sample_id": "d768-B-3"}, "prompt": "In the garden", "juiz_ia_proxy": {"voto": "empate", "just": "idem ('gardend' nos dois)", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d768-4", "A": {"variant": "fp32", "prompt": "A small red car", "text": "A small red care the the the the the th", "sample_id": "d768-A-4"}, "B": {"variant": "ternario", "prompt": "A small red car", "text": "A small red care the the the the the th", "sample_id": "d768-B-4"}, "prompt": "A small red car", "juiz_ia_proxy": {"voto": "empate", "just": "idem ('care' nos dois)", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}];
-</script>
-<script>
-/* Lab A/B — avaliação por VENCEDOR, com botões (pedido do dono 28/11).
-   Dois datasets, mesma mecânica: GALERIA (window.LAB_SAMPLES — amostragens
-   do mesmo modelo f52) e f172 (window.LAB_AB_F172 — variantes REAIS
-   fp32 vs ternário, json canônico do improver commitado no ai-mesh).
-   Voto persiste no navegador (localStorage); no f172, o veredicto
-   'juiz_ia_proxy' só aparece DEPOIS do voto (não vicia). Nada é inventado:
-   textos e labels vêm dos JSONs medidos. */
-(function () {
-  'use strict';
-  try {
-    var COR = { bg: '#0d1117', card: '#161b22', linha: '#30363d', txt: '#e6edf3',
-                sub: '#8b949e', acc: '#3fb950', a: '#1f6feb', b: '#8957e5',
-                head: '#d29922' };
-    var host = document.getElementById('machAB');
-    if (!host) { return; }
-
-    function esc(s) {
-      var amp = String.fromCharCode(38) + 'amp;', lt = String.fromCharCode(38) + 'lt;';
-      return String(s).split(String.fromCharCode(38)).join(amp).split('<').join(lt);
-    }
-
-    // ---- datasets ------------------------------------------------------------
-    var gal = {};
-    (window.LAB_SAMPLES || []).forEach(function (s) {
-      (gal[s.pair] = gal[s.pair] || {})[s.side] = s;
-    });
-    var f172 = {};
-    (window.LAB_AB_F172 || []).forEach(function (p) { f172[p.pair] = p; });
-    var DS = {};
-    if (Object.keys(gal).length) {
-      DS.galeria = {
-        nome: 'Galeria f52 (amostragens do MESMO modelo)',
-        pares: gal, key: 'lab-ab-votes-v1',
-        nota: 'A e B são duas amostragens independentes do f52-150m-68k '
-          + '(temp 0,8 · 60 tokens) — "A melhor" é preferência de amostragem.',
-        proxy: false,
-      };
-    }
-    if (Object.keys(f172).length) {
-      DS.f172 = {
-        nome: 'f172 (fp32 vs ternário — variantes REAIS)',
-        pares: f172, key: 'lab-ab-votes-f172-v1',
-        nota: 'A = fp32, B = ternário (d192/d384/d768). Vencedor aqui fala de '
-          + 'custo da quantização. Seu voto vem primeiro; o veredicto '
-          + 'JUIZ-IA (proxy, não humano) aparece depois.',
-        proxy: true,
-      };
-    }
-    var nomes = Object.keys(DS);
-    if (!nomes.length) { return; }
-    var dsAtual = nomes[0];
-
-    function loadVotes(ds) {
-      try { return JSON.parse(localStorage.getItem(ds.key) || '{}'); } catch (e) { return {}; }
-    }
-    function saveVotes(ds, v) { localStorage.setItem(ds.key, JSON.stringify(v)); }
-
-    function lado(p, side, ds) {
-      var s = p[side];
-      if (!s) { return '<div style="flex:1"></div>'; }
-      var cor = side === 'A' ? COR.a : COR.b;
-      return '<div style="flex:1;min-width:0;border-left:2px solid ' + cor
-        + ';padding-left:8px">'
-        + '<div style="font:10px ui-monospace,monospace;color:' + COR.sub + '">lado '
-        + esc(side) + ' · ' + esc(s.variant || s.id || '') + '</div>'
-        + '<div style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;'
-        + 'overflow:auto;font:12px ui-monospace,monospace;margin-top:4px">'
-        + esc(s.text) + '</div></div>';
-    }
-    function botoes(pair, voto, ds) {
-      var mk = function (val, label, cor) {
-        var on = voto === val;
-        return '<button data-voto="' + val + '" data-pair="' + esc(pair)
-          + '" data-ds="' + esc(ds) + '" style="background:'
-          + (on ? cor : COR.card) + ';color:' + (on ? COR.bg : COR.txt)
-          + ';border:1px solid ' + (on ? cor : COR.linha)
-          + ';border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer">'
-          + label + '</button>';
-      };
-      return '<div style="display:flex;gap:8px;margin-top:8px;align-items:center">'
-        + mk('A', '← A melhor', COR.a)
-        + mk('tie', 'empate', COR.sub)
-        + mk('B', 'B melhor →', COR.b)
-        + '<span style="color:' + COR.sub + ';font-size:11px">voto fica neste '
-        + 'navegador · exportar manda para o bus</span></div>';
-    }
-    function card(pair, ds) {
-      var D = DS[ds], p = D.pares[pair], v = loadVotes(D), voto = v[pair];
-      var st = voto ? 'border:1px solid ' + COR.acc : 'border:1px solid ' + COR.linha;
-      var prompt = D.proxy ? (p.prompt || (p.A || p.B || {}).prompt || '')
-                           : ((p.A || p.B || {}).prompt || '');
-      var s = '<div style="background:' + COR.card + ';' + st
-        + ';border-radius:9px;padding:12px;margin-bottom:10px">'
-        + '<div style="display:flex;align-items:baseline;gap:10px">'
-        + '<b style="font:12px ui-monospace,monospace;color:' + COR.head + '">'
-        + esc(pair) + (voto ? ' · votado: ' + esc(voto) : ' · sem voto') + '</b>'
-        + '<span style="color:' + COR.sub + ';font-size:11px">prompt: '
-        + esc(prompt) + '</span></div>'
-        + '<div style="display:flex;gap:14px;margin-top:8px">'
-        + lado(p, 'A', ds) + lado(p, 'B', ds) + '</div>'
-        + botoes(pair, voto, ds);
-      if (D.proxy && p.juiz_ia_proxy) {
-        var jx = p.juiz_ia_proxy;
-        var igual = (jx.voto === voto) || (voto === 'tie' && jx.voto === 'empate')
-          || (voto === 'tie' && jx.voto === 'tie');
-        s += '<div style="margin-top:8px;font-size:11px;color:' + COR.sub
-          + '">veredicto JUIZ-IA (proxy, NÃO humano): <b style="color:'
-          + (igual ? COR.acc : COR.head) + '">' + esc(jx.voto) + '</b> — '
-          + esc(jx.just || '') + (voto ? (igual ? ' · concorda com seu voto' : ' · discorda do seu voto') : ' · juiz: smith-termux-reasoning')
-          + '</div>';
-      }
-      return s + '</div>';
-    }
-    function render() {
-      var D = DS[dsAtual], ids = Object.keys(D.pares), v = loadVotes(D);
-      var nv = ids.filter(function (i) { return !v[i]; }).length;
-      var abas = nomes.map(function (n) {
-        var on = n === dsAtual;
-        return '<button data-ds-tab="' + esc(n) + '" style="background:'
-          + (on ? COR.head : COR.card) + ';color:' + (on ? COR.bg : COR.txt)
-          + ';border:1px solid ' + COR.linha + ';border-radius:6px;padding:4px 12px;'
-          + 'font-size:12px;cursor:pointer">' + esc(DS[n].nome.split(' (')[0])
-          + '</button>';
-      }).join('');
-      host.innerHTML =
-        '<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap">'
-        + abas + '<span style="margin-left:auto"></span>'
-        + '<button id="abExport" style="background:' + COR.card + ';color:' + COR.txt
-        + ';border:1px solid ' + COR.linha + ';border-radius:6px;padding:4px 12px;'
-        + 'font-size:12px;cursor:pointer">exportar votos (markdown)</button>'
-        + '<button id="abClear" style="background:' + COR.card + ';color:' + COR.sub
-        + ';border:1px solid ' + COR.linha + ';border-radius:6px;padding:4px 12px;'
-        + 'font-size:12px;cursor:pointer">limpar votos</button></div>'
-        + '<div style="font-size:12px;margin-bottom:6px">'
-        + (ids.length - nv) + '/' + ids.length + ' votados · ' + esc(D.nome) + '</div>'
-        + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:10px">'
-        + esc(D.nota) + '</div>'
-        + ids.map(function (i) { return card(i, dsAtual); }).join('');
-      host.querySelectorAll('button[data-voto]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          var ds = b.getAttribute('data-ds');
-          var vv = loadVotes(DS[ds]);
-          vv[b.getAttribute('data-pair')] = b.getAttribute('data-voto');
-          saveVotes(DS[ds], vv);
-          render();
-        });
-      });
-      host.querySelectorAll('button[data-ds-tab]').forEach(function (b) {
-        b.addEventListener('click', function () {
-          dsAtual = b.getAttribute('data-ds-tab');
-          render();
-        });
-      });
-      document.getElementById('abClear').addEventListener('click', function () {
-        if (confirm('apagar todos os votos deste dataset neste navegador?')) {
-          localStorage.removeItem(D.key);
-          render();
-        }
-      });
-      document.getElementById('abExport').addEventListener('click', function () {
-        var L = [], total = 0, vot = 0;
-        nomes.forEach(function (n) {
-          var Di = DS[n], ii = Object.keys(Di.pares), vv = loadVotes(Di);
-          total += ii.length;
-          vot += ii.filter(function (i) { return vv[i]; }).length;
-          L.push('### ' + Di.nome + ' (' + ii.length + ' pares)');
-          L.push('');
-          ii.forEach(function (i) {
-            var p = Di.pares[i];
-            L.push('**' + i + '** · prompt: ' + ((p.A || p.B || {}).prompt || p.prompt || ''));
-            L.push('- voto: ' + (vv[i] ? '**' + (vv[i] === 'tie' ? 'empate' : vv[i] + ' melhor') + '**' : '(sem voto)'));
-            if (Di.proxy && p.juiz_ia_proxy) {
-              L.push('- JUIZ-IA (proxy): ' + p.juiz_ia_proxy.voto + ' — ' + (p.juiz_ia_proxy.just || ''));
-            }
-          });
-          L.push('');
-        });
-        L.push('Resumo: ' + vot + '/' + total + ' votados (ambos os datasets)');
-        var md = L.join('\n');
-        function fallback() {
-          if (!document.getElementById('abExportBox')) {
-            var d = document.createElement('div');
-            d.id = 'abExportBox';
-            d.style.marginTop = '8px';
-            host.appendChild(d);
-          }
-          var box = document.getElementById('abExportBox');
-          box.innerHTML = '<textarea readonly style="width:100%;height:160px;background:'
-            + COR.bg + ';color:' + COR.txt + ';border:1px solid ' + COR.linha
-            + ';border-radius:8px;padding:8px;font-size:12px"></textarea>';
-          var ta = box.querySelector('textarea');
-          ta.value = md; ta.focus(); ta.select();
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(md).then(function () {
-            document.getElementById('abExport').textContent = 'copiado!';
-          }, fallback);
-        } else { fallback(); }
-      });
-    }
-    render();
-  } catch (e) {
-    if (document.getElementById('machAB')) {
-      document.getElementById('machAB').innerHTML =
-        '<p style="color:#f85149;font-size:12px">painel A/B indisponível: '
-        + String((e && e.message) || e) + '</p>';
-    }
-  }
-})();
-</script>
-/* LAB_AB_END */
 /* LAB_LIVE_BEGIN */
 <script>
 window.LAB_LIVE={"ts": "2026-11-29T00:35:16Z", "epoch": 1795912516, "jobs": [{"id": "F204-modelo-continuo", "done": true, "kaggle": "", "file": true}, {"id": "F203-modelo-continuo", "done": true, "kaggle": "", "file": true}, {"id": "F202-modelo-continuo", "done": true, "kaggle": "", "file": true}, {"id": "F201-modelo-continuo", "done": true, "kaggle": "", "file": true}, {"id": "F143-kaggle-fix", "done": true, "kaggle": "", "file": null}, {"id": "F144-kaggle-fix", "done": true, "kaggle": "", "file": null}, {"id": "F200-promocao-incremental", "done": true, "kaggle": "", "file": true}, {"id": "F199-melhor-medido", "done": true, "kaggle": "", "file": true}, {"id": "F198b-seed43", "done": true, "kaggle": "", "file": true}, {"id": "F198-modelo-108k", "done": false, "kaggle": "", "file": false}, {"id": "F197-modelo-104k", "done": true, "kaggle": "", "file": true}, {"id": "F196-modelo-real-lr1e5", "done": true, "kaggle": "", "file": true}, {"id": "F195-modelo-real", "done": true, "kaggle": "", "file": true}, {"id": "F190-atencao-profundidade", "done": true, "kaggle": "", "file": true}, {"id": "F143-local", "done": true, "kaggle": "", "file": true}, {"id": "F144-local", "done": true, "kaggle": "", "file": true}, {"id": "F172-tag-revelacao", "done": true, "kaggle": "", "file": true}, {"id": "F171-quant-tag-cega", "done": true, "kaggle": "", "file": true}, {"id": "F170-humano-tags", "done": true, "kaggle": "", "file": true}, {"id": "F169-janelas-distribuidas", "done": true, "kaggle": "", "file": true}, {"id": "F168-dedup-variantes", "done": true, "kaggle": "", "file": true}, {"id": "F167-escala-parametros", "done": true, "kaggle": "", "file": true}, {"id": "F166-corpus-mais-passos", "done": true, "kaggle": "", "file": true}, {"id": "F160-posicao4096", "done": true, "kaggle": "", "file": null}, {"id": "F144-robustez", "done": true, "kaggle": "", "file": null}, {"id": "F143-calibracao-v2", "done": true, "kaggle": "", "file": null}, {"id": "F156-elastic", "done": true, "kaggle": "", "file": true}, {"id": "F154-H1", "done": true, "kaggle": "", "file": true}, {"id": "KAGGLE-BETA-ANCHOR", "done": true, "kaggle": "", "file": null}], "local": {"f166": true, "f167": {"step": null, "loss": null, "seed": 43, "d": 1216}, "f168": {"step": null, "loss": null, "seed": null, "d": null}, "f160": {"tail": "F160 ALL_DONE 2026-11-28T14:32:15Z"}}, "queue": "/home/nixos/work/hybrid/async-events.jsonl"};
@@ -1672,10 +1455,227 @@ window.LAB_REVEAL=[{"pair": "d192-0", "A": "fp32", "B": "ternario"}, {"pair": "d
 
 </script>
 /* LAB_MOBILE_END */
+/* LAB_AB_BEGIN */
+<details style="margin-top:18px"><summary style="cursor:pointer;color:#8b949e;font-size:12px">A/B de textos — julgamento do smith-termux-reasoning (o dono nao vota; veredictos publicados no bus)</summary><div id="machAB" class="card" style="margin-top:8px"></div></details>
+<script>
+window.LAB_AB_F172=[{"pair": "d192-0", "A": {"variant": "fp32", "prompt": "Once upon a time", "text": "Once upon a time the the t the t the the", "sample_id": "d192-A-0"}, "B": {"variant": "ternario", "prompt": "Once upon a time", "text": "Once upon a time t t t t t t t t t t t t", "sample_id": "d192-B-0"}, "prompt": "Once upon a time", "juiz_ia_proxy": {"voto": "A", "just": "fp32 mantem 2 tokens (the/t); ternario colapsa em loop de 1", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d192-1", "A": {"variant": "fp32", "prompt": "The little girl", "text": "The little girl the t t t the t t t t t", "sample_id": "d192-A-1"}, "B": {"variant": "ternario", "prompt": "The little girl", "text": "The little girl t t t t t t t t t t t t", "sample_id": "d192-B-1"}, "prompt": "The little girl", "juiz_ia_proxy": {"voto": "A", "just": "idem d192-0 — mais variado", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d192-2", "A": {"variant": "fp32", "prompt": "One day, a dog", "text": "One day, a dog the t the t the t the t", "sample_id": "d192-A-2"}, "B": {"variant": "ternario", "prompt": "One day, a dog", "text": "One day, a dog t t t t t t t t t t t t", "sample_id": "d192-B-2"}, "prompt": "One day, a dog", "juiz_ia_proxy": {"voto": "A", "just": "idem", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d192-3", "A": {"variant": "fp32", "prompt": "In the garden", "text": "In the gardend the t the t the t the ", "sample_id": "d192-A-3"}, "B": {"variant": "ternario", "prompt": "In the garden", "text": "In the garden t t t t t t t t t t t t", "sample_id": "d192-B-3"}, "prompt": "In the garden", "juiz_ia_proxy": {"voto": "B", "just": "ternario tokenizou 'garden' certo; fp32 produziu 'gardend'", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d192-4", "A": {"variant": "fp32", "prompt": "A small red car", "text": "A small red car the t t t the t t t t t", "sample_id": "d192-A-4"}, "B": {"variant": "ternario", "prompt": "A small red car", "text": "A small red car t t t t t t t t t t t t", "sample_id": "d192-B-4"}, "prompt": "A small red car", "juiz_ia_proxy": {"voto": "A", "just": "idem d192-0", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d384-0", "A": {"variant": "fp32", "prompt": "Once upon a time", "text": "Once upon a time the the the the the the", "sample_id": "d384-A-0"}, "B": {"variant": "ternario", "prompt": "Once upon a time", "text": "Once upon a time the t the the the the t", "sample_id": "d384-B-0"}, "prompt": "Once upon a time", "juiz_ia_proxy": {"voto": "B", "just": "ternario mais variado ('the t the the')", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d384-1", "A": {"variant": "fp32", "prompt": "The little girl", "text": "The little girle the the the the the th", "sample_id": "d384-A-1"}, "B": {"variant": "ternario", "prompt": "The little girl", "text": "The little girl t the t t t t t the the", "sample_id": "d384-B-1"}, "prompt": "The little girl", "juiz_ia_proxy": {"voto": "B", "just": "ternario acertou 'girl' (fp32: 'girle')", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d384-2", "A": {"variant": "fp32", "prompt": "One day, a dog", "text": "One day, a dog the the the the the the", "sample_id": "d384-A-2"}, "B": {"variant": "ternario", "prompt": "One day, a dog", "text": "One day, a dog t the t the the the the", "sample_id": "d384-B-2"}, "prompt": "One day, a dog", "juiz_ia_proxy": {"voto": "empate", "just": "ambos degeneram em loop de 'the'", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d384-3", "A": {"variant": "fp32", "prompt": "In the garden", "text": "In the gardend the the the the the th", "sample_id": "d384-A-3"}, "B": {"variant": "ternario", "prompt": "In the garden", "text": "In the garden t t the t t t t t the t", "sample_id": "d384-B-3"}, "prompt": "In the garden", "juiz_ia_proxy": {"voto": "B", "just": "ternario acertou 'garden' (fp32: 'gardend')", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d384-4", "A": {"variant": "fp32", "prompt": "A small red car", "text": "A small red care the the the the the th", "sample_id": "d384-A-4"}, "B": {"variant": "ternario", "prompt": "A small red car", "text": "A small red car t the t t t t t the the", "sample_id": "d384-B-4"}, "prompt": "A small red car", "juiz_ia_proxy": {"voto": "B", "just": "ternario acertou 'car' (fp32: 'care')", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d768-0", "A": {"variant": "fp32", "prompt": "Once upon a time", "text": "Once upon a time the the the the the the", "sample_id": "d768-A-0"}, "B": {"variant": "ternario", "prompt": "Once upon a time", "text": "Once upon a time the the the the the the", "sample_id": "d768-B-0"}, "prompt": "Once upon a time", "juiz_ia_proxy": {"voto": "empate", "just": "textos IDENTICOS fp32 vs ternario", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d768-1", "A": {"variant": "fp32", "prompt": "The little girl", "text": "The little girle the the the the the th", "sample_id": "d768-A-1"}, "B": {"variant": "ternario", "prompt": "The little girl", "text": "The little girle the the the the the th", "sample_id": "d768-B-1"}, "prompt": "The little girl", "juiz_ia_proxy": {"voto": "empate", "just": "idem (inclusive o mesmo erro 'girle')", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d768-2", "A": {"variant": "fp32", "prompt": "One day, a dog", "text": "One day, a dog the the the the the the", "sample_id": "d768-A-2"}, "B": {"variant": "ternario", "prompt": "One day, a dog", "text": "One day, a dog the the the the the the", "sample_id": "d768-B-2"}, "prompt": "One day, a dog", "juiz_ia_proxy": {"voto": "empate", "just": "idem", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d768-3", "A": {"variant": "fp32", "prompt": "In the garden", "text": "In the gardend the the the the the th", "sample_id": "d768-A-3"}, "B": {"variant": "ternario", "prompt": "In the garden", "text": "In the gardend the the the the the th", "sample_id": "d768-B-3"}, "prompt": "In the garden", "juiz_ia_proxy": {"voto": "empate", "just": "idem ('gardend' nos dois)", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}, {"pair": "d768-4", "A": {"variant": "fp32", "prompt": "A small red car", "text": "A small red care the the the the the th", "sample_id": "d768-A-4"}, "B": {"variant": "ternario", "prompt": "A small red car", "text": "A small red care the the the the the th", "sample_id": "d768-B-4"}, "prompt": "A small red car", "juiz_ia_proxy": {"voto": "empate", "just": "idem ('care' nos dois)", "fonte": "lab-ab-juiz-ia-verdicts-f172.json"}}];
+</script>
+<script>
+/* Lab A/B — avaliação por VENCEDOR, com botões (pedido do dono 28/11).
+   Dois datasets, mesma mecânica: GALERIA (window.LAB_SAMPLES — amostragens
+   do mesmo modelo f52) e f172 (window.LAB_AB_F172 — variantes REAIS
+   fp32 vs ternário, json canônico do improver commitado no ai-mesh).
+   Voto persiste no navegador (localStorage); no f172, o veredicto
+   'juiz_ia_proxy' só aparece DEPOIS do voto (não vicia). Nada é inventado:
+   textos e labels vêm dos JSONs medidos. */
+(function () {
+  'use strict';
+  try {
+    var COR = { bg: '#0d1117', card: '#161b22', linha: '#30363d', txt: '#e6edf3',
+                sub: '#8b949e', acc: '#3fb950', a: '#1f6feb', b: '#8957e5',
+                head: '#d29922' };
+    var host = document.getElementById('machAB');
+    if (!host) { return; }
+
+    function esc(s) {
+      var amp = String.fromCharCode(38) + 'amp;', lt = String.fromCharCode(38) + 'lt;';
+      return String(s).split(String.fromCharCode(38)).join(amp).split('<').join(lt);
+    }
+
+    // ---- datasets ------------------------------------------------------------
+    var gal = {};
+    (window.LAB_SAMPLES || []).forEach(function (s) {
+      (gal[s.pair] = gal[s.pair] || {})[s.side] = s;
+    });
+    var f172 = {};
+    (window.LAB_AB_F172 || []).forEach(function (p) { f172[p.pair] = p; });
+    var DS = {};
+    if (Object.keys(gal).length) {
+      DS.galeria = {
+        nome: 'Galeria f52 (amostragens do MESMO modelo)',
+        pares: gal, key: 'lab-ab-votes-v1',
+        nota: 'A e B são duas amostragens independentes do f52-150m-68k '
+          + '(temp 0,8 · 60 tokens) — "A melhor" é preferência de amostragem.',
+        proxy: false,
+      };
+    }
+    if (Object.keys(f172).length) {
+      DS.f172 = {
+        nome: 'f172 (fp32 vs ternário — variantes REAIS)',
+        pares: f172, key: 'lab-ab-votes-f172-v1',
+        nota: 'A = fp32, B = ternário (d192/d384/d768). Vencedor aqui fala de '
+          + 'custo da quantização. Seu voto vem primeiro; o veredicto '
+          + 'JUIZ-IA (proxy, não humano) aparece depois.',
+        proxy: true,
+      };
+    }
+    var nomes = Object.keys(DS);
+    if (!nomes.length) { return; }
+    var dsAtual = nomes[0];
+
+    function loadVotes(ds) {
+      try { return JSON.parse(localStorage.getItem(ds.key) || '{}'); } catch (e) { return {}; }
+    }
+    function saveVotes(ds, v) { localStorage.setItem(ds.key, JSON.stringify(v)); }
+
+    function lado(p, side, ds) {
+      var s = p[side];
+      if (!s) { return '<div style="flex:1"></div>'; }
+      var cor = side === 'A' ? COR.a : COR.b;
+      return '<div style="flex:1;min-width:0;border-left:2px solid ' + cor
+        + ';padding-left:8px">'
+        + '<div style="font:10px ui-monospace,monospace;color:' + COR.sub + '">lado '
+        + esc(side) + ' · ' + esc(s.variant || s.id || '') + '</div>'
+        + '<div style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;'
+        + 'overflow:auto;font:12px ui-monospace,monospace;margin-top:4px">'
+        + esc(s.text) + '</div></div>';
+    }
+    function botoes(pair, voto, ds) {
+      var mk = function (val, label, cor) {
+        var on = voto === val;
+        return '<button data-voto="' + val + '" data-pair="' + esc(pair)
+          + '" data-ds="' + esc(ds) + '" style="background:'
+          + (on ? cor : COR.card) + ';color:' + (on ? COR.bg : COR.txt)
+          + ';border:1px solid ' + (on ? cor : COR.linha)
+          + ';border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer">'
+          + label + '</button>';
+      };
+      return '<div style="display:flex;gap:8px;margin-top:8px;align-items:center">'
+        + mk('A', '← A melhor', COR.a)
+        + mk('tie', 'empate', COR.sub)
+        + mk('B', 'B melhor →', COR.b)
+        + '<span style="color:' + COR.sub + ';font-size:11px">voto fica neste '
+        + 'navegador · exportar manda para o bus</span></div>';
+    }
+    function card(pair, ds) {
+      var D = DS[ds], p = D.pares[pair], v = loadVotes(D), voto = v[pair];
+      var st = voto ? 'border:1px solid ' + COR.acc : 'border:1px solid ' + COR.linha;
+      var prompt = D.proxy ? (p.prompt || (p.A || p.B || {}).prompt || '')
+                           : ((p.A || p.B || {}).prompt || '');
+      var s = '<div style="background:' + COR.card + ';' + st
+        + ';border-radius:9px;padding:12px;margin-bottom:10px">'
+        + '<div style="display:flex;align-items:baseline;gap:10px">'
+        + '<b style="font:12px ui-monospace,monospace;color:' + COR.head + '">'
+        + esc(pair) + (voto ? ' · votado: ' + esc(voto) : ' · sem voto') + '</b>'
+        + '<span style="color:' + COR.sub + ';font-size:11px">prompt: '
+        + esc(prompt) + '</span></div>'
+        + '<div style="display:flex;gap:14px;margin-top:8px">'
+        + lado(p, 'A', ds) + lado(p, 'B', ds) + '</div>'
+        + botoes(pair, voto, ds);
+      if (D.proxy && p.juiz_ia_proxy) {
+        var jx = p.juiz_ia_proxy;
+        var igual = (jx.voto === voto) || (voto === 'tie' && jx.voto === 'empate')
+          || (voto === 'tie' && jx.voto === 'tie');
+        s += '<div style="margin-top:8px;font-size:11px;color:' + COR.sub
+          + '">veredicto JUIZ-IA (proxy, NÃO humano): <b style="color:'
+          + (igual ? COR.acc : COR.head) + '">' + esc(jx.voto) + '</b> — '
+          + esc(jx.just || '') + (voto ? (igual ? ' · concorda com seu voto' : ' · discorda do seu voto') : ' · juiz: smith-termux-reasoning')
+          + '</div>';
+      }
+      return s + '</div>';
+    }
+    function render() {
+      var D = DS[dsAtual], ids = Object.keys(D.pares), v = loadVotes(D);
+      var nv = ids.filter(function (i) { return !v[i]; }).length;
+      var abas = nomes.map(function (n) {
+        var on = n === dsAtual;
+        return '<button data-ds-tab="' + esc(n) + '" style="background:'
+          + (on ? COR.head : COR.card) + ';color:' + (on ? COR.bg : COR.txt)
+          + ';border:1px solid ' + COR.linha + ';border-radius:6px;padding:4px 12px;'
+          + 'font-size:12px;cursor:pointer">' + esc(DS[n].nome.split(' (')[0])
+          + '</button>';
+      }).join('');
+      host.innerHTML =
+        '<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;flex-wrap:wrap">'
+        + abas + '<span style="margin-left:auto"></span>'
+        + '<button id="abExport" style="background:' + COR.card + ';color:' + COR.txt
+        + ';border:1px solid ' + COR.linha + ';border-radius:6px;padding:4px 12px;'
+        + 'font-size:12px;cursor:pointer">exportar votos (markdown)</button>'
+        + '<button id="abClear" style="background:' + COR.card + ';color:' + COR.sub
+        + ';border:1px solid ' + COR.linha + ';border-radius:6px;padding:4px 12px;'
+        + 'font-size:12px;cursor:pointer">limpar votos</button></div>'
+        + '<div style="font-size:12px;margin-bottom:6px">'
+        + (ids.length - nv) + '/' + ids.length + ' votados · ' + esc(D.nome) + '</div>'
+        + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:10px">'
+        + esc(D.nota) + '</div>'
+        + ids.map(function (i) { return card(i, dsAtual); }).join('');
+      host.querySelectorAll('button[data-voto]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var ds = b.getAttribute('data-ds');
+          var vv = loadVotes(DS[ds]);
+          vv[b.getAttribute('data-pair')] = b.getAttribute('data-voto');
+          saveVotes(DS[ds], vv);
+          render();
+        });
+      });
+      host.querySelectorAll('button[data-ds-tab]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          dsAtual = b.getAttribute('data-ds-tab');
+          render();
+        });
+      });
+      document.getElementById('abClear').addEventListener('click', function () {
+        if (confirm('apagar todos os votos deste dataset neste navegador?')) {
+          localStorage.removeItem(D.key);
+          render();
+        }
+      });
+      document.getElementById('abExport').addEventListener('click', function () {
+        var L = [], total = 0, vot = 0;
+        nomes.forEach(function (n) {
+          var Di = DS[n], ii = Object.keys(Di.pares), vv = loadVotes(Di);
+          total += ii.length;
+          vot += ii.filter(function (i) { return vv[i]; }).length;
+          L.push('### ' + Di.nome + ' (' + ii.length + ' pares)');
+          L.push('');
+          ii.forEach(function (i) {
+            var p = Di.pares[i];
+            L.push('**' + i + '** · prompt: ' + ((p.A || p.B || {}).prompt || p.prompt || ''));
+            L.push('- voto: ' + (vv[i] ? '**' + (vv[i] === 'tie' ? 'empate' : vv[i] + ' melhor') + '**' : '(sem voto)'));
+            if (Di.proxy && p.juiz_ia_proxy) {
+              L.push('- JUIZ-IA (proxy): ' + p.juiz_ia_proxy.voto + ' — ' + (p.juiz_ia_proxy.just || ''));
+            }
+          });
+          L.push('');
+        });
+        L.push('Resumo: ' + vot + '/' + total + ' votados (ambos os datasets)');
+        var md = L.join('\n');
+        function fallback() {
+          if (!document.getElementById('abExportBox')) {
+            var d = document.createElement('div');
+            d.id = 'abExportBox';
+            d.style.marginTop = '8px';
+            host.appendChild(d);
+          }
+          var box = document.getElementById('abExportBox');
+          box.innerHTML = '<textarea readonly style="width:100%;height:160px;background:'
+            + COR.bg + ';color:' + COR.txt + ';border:1px solid ' + COR.linha
+            + ';border-radius:8px;padding:8px;font-size:12px"></textarea>';
+          var ta = box.querySelector('textarea');
+          ta.value = md; ta.focus(); ta.select();
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md).then(function () {
+            document.getElementById('abExport').textContent = 'copiado!';
+          }, fallback);
+        } else { fallback(); }
+      });
+    }
+    render();
+  } catch (e) {
+    if (document.getElementById('machAB')) {
+      document.getElementById('machAB').innerHTML =
+        '<p style="color:#f85149;font-size:12px">painel A/B indisponível: '
+        + String((e && e.message) || e) + '</p>';
+    }
+  }
+})();
+</script>
+/* LAB_AB_END */
 /* LAB_ARCH_BEGIN */
 <div id="machArch" class="card" style="margin-top:18px"></div>
 <script>
-window.MACH_ARCH={"titulo": "ScaleLM ngpt_only · baseline F203 (seed 48)", "ts": "29/11 01:39Z", "arch": {"token": "256 × 8 ids", "emb": "vocab→1.216", "pos": "512→1.216", "in1": "d=1.216", "in2": "d=1.216", "rec1": "ι=0", "rec2": "ι=1", "rec3": "ι=2", "rec4": "ι=3", "out1": "d=1.216", "out2": "d=1.216", "head": "LN → linear", "logits": "vocab", "loss": "CE", "decode": "argmax/amostra"}, "medidos": [{"k": "d_model", "v": "1.216", "t": "REAL", "src": "F203.json (d)"}, {"k": "blocos", "v": "8 = 2 + 4(loop ×3) + 2", "t": "CONCEITUAL", "src": "ScaleLM ngpt_only: n_in=2, n_rec=4, n_out=2"}, {"k": "cabeças", "v": "8 (dh=152)", "t": "DERIVADO", "src": "código fixa heads=8 (divisor de d); dh=152 = 1216/8"}, {"k": "seq", "v": "256", "t": "REAL", "src": "F203.json (seq)"}, {"k": "batch", "v": "8", "t": "REAL", "src": "F203.json (batch)"}, {"k": "passos", "v": "188.000", "t": "REAL", "src": "F203.json (total_steps)"}, {"k": "tokens vistos", "v": "469.429.994", "t": "REAL", "src": "f19*/f20*-run.log (\"tokens\")"}, {"k": "val_loss", "v": "1,4073", "t": "REAL", "src": "F203.json"}, {"k": "acc", "v": "0.6331", "t": "REAL", "src": "F203.json"}, {"k": "seed", "v": "48", "t": "REAL", "src": "F203.json (seed)"}, {"k": "VRAM pico", "v": "3,69 GB", "t": "REAL", "src": "F203.json (peak_vram_bytes)"}, {"k": "tok/s", "v": "29.950", "t": "REAL", "src": "F203.json (tokens_per_second)"}, {"k": "params", "v": "~150M (nome do checkpoint)", "t": "REAL", "src": "nome do checkpoint f19*-150m-..."}], "detalhe": {"token": {"t": "tokens", "x": "Entrada: ids do vocab (remap top-10000), seq 256 posições, batch 8 por passo.", "n": "Fonte: seq/batch dos JSONs medidos.", "f": "x = ids∈[0, vocab)", "c": "self.tok = nn.Embedding(vocab, d)"}, "emb": {"t": "tok-emb + pos-emb", "x": "nn.Embedding(vocab, d=1216) + nn.Embedding(512, d=1216) (F24: 64 ctx + 256 gerados > 256).", "n": "Fonte: ScaleLM ngpt_only (scale-loop-ablation.py).", "f": "h = tok(x)", "c": "self.tok = nn.Embedding(vocab, d)"}, "pos": {"t": "+ posição", "x": "Embedding posicional aprendido, somado ao token embedding antes do primeiro bloco.", "n": "Fonte: ScaleLM ngpt_only.", "f": "h = tok(x) + pos(t)", "c": "self.pos = nn.Embedding(512, d)  # F24: 64 ctx + 256 gerados"}, "in1": {"t": "bloco 1 (entrada)", "x": "Pré-LN → Attn(8 cabeças × 152, scale_in ngpt) → +skip → LN → FFN(1216→4864→1216, GELU) → +skip.", "n": "Fonte: Block(d, heads=8, scale_in=True) — d=1216 divisível por 8.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "self.blocks = nn.ModuleList([Block(d, heads=8, scale_in=True) × 8])"}, "in2": {"t": "bloco 2 (entrada)", "x": "Mesma estrutura do bloco 1.", "n": "Fonte: ScaleLM ngpt_only, n_in=2.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.ff = nn.Sequential(nn.Linear(d, 4·d), nn.GELU(), nn.Linear(4·d, d))"}, "rec1": {"t": "loop ι=0 · bloco recorrente 1", "x": "Os 4 blocos recorrentes ('rec') rodam 3 vezes (ι 0→3) com pesos COMPARTILHADOS entre as passadas — é o loop-count do projeto (inspiração Dory, estudada do zero). scale_in ativo (variante ngpt_only).", "n": "Fonte: ScaleLM.blocks[n_in:n_in+n_rec], n_rec=4, loop 0→3.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 0]", "c": "n_in, n_rec, n_out = 2, 4, 2  ·  loop 0→3, pesos COMPARTILHADOS"}, "rec2": {"t": "loop ι=1 · bloco recorrente 2", "x": "Mesmos pesos do bloco recorrente 2 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 1]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec3": {"t": "loop ι=2 · bloco recorrente 3", "x": "Mesmos pesos do bloco recorrente 3 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 2]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec4": {"t": "loop ι=3 · bloco recorrente 4", "x": "Mesmos pesos do bloco recorrente 4 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 3]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "out1": {"t": "bloco 7 (saída)", "x": "Bloco de saída 1 (n_out=2).", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.att = Attn(d, heads=8, scale_in=True)"}, "out2": {"t": "bloco 8 (saída)", "x": "Bloco de saída 2 — último bloco antes da LN final.", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Attn: q,k,v = Linear(d→d);  softmax(QKᵀ/√152)·V, 8 cabeças"}, "head": {"t": "LN final + head", "x": "LayerNorm(1216) → Linear(1216 → vocab) → logits por posição.", "n": "Fonte: ScaleLM.ln + ScaleLM.head.", "f": "h ← LN(h);  logits = Linear(h)", "c": "self.ln = nn.LayerNorm(d)  ·  self.head = nn.Linear(d, vocab)"}, "logits": {"t": "logits", "x": "Tensor [seq, vocab] por passo; no treino, cross-entropy contra o próximo token; na inferência, amostragem do próximo id (autoregressivo, KV cache pelos 512 de posição).", "n": "Fonte: f198-continuar.py (loss) — CE reduction=sum.", "f": "logits ∈ R^(seq×vocab)", "c": "F.cross_entropy(lg.reshape(-1, ck['vocab']).float(), y.reshape(-1))"}, "saida": {"t": "loss (treino) / próximo token (inferência)", "x": "Treino: cross-entropy + backward (setas tracejadas vermelhas). Inferência: token realimentado, KV cache evita recomputo.", "n": "Fonte: f198-continuar.py; framework de circuitos (2021).", "f": "treino: ℒ = −log p(alvo∣ctx) + backward ←   ·   inferência: argmax/amostra", "c": "loss.backward()  ·  próximo id realimentado (KV cache)"}}, "serie": [{"id": "F196", "val": "1,4258", "acc": "0.6267", "nota": "baseline historico (gate passado em F196)", "base": false}, {"id": "F197", "val": "1,4386", "acc": "0.6249", "nota": "mesma receita, seed 42 — reprovado", "base": false}, {"id": "F198b", "val": "1,4177", "acc": "0.6292", "nota": "seed 43", "base": false}, {"id": "F199", "val": "1,4134", "acc": "0.6299", "nota": "seed 44", "base": false}, {"id": "F200", "val": "1,4108", "acc": "0.6315", "nota": "seed 45", "base": false}, {"id": "F203", "val": "1,4073", "acc": "0.6331", "nota": "BASELINE (melhor medido disponível)", "base": true}], "micro": {"log": "f206-run.log", "log_mtime": "22:30:11", "step": 8000, "loss": 1.7548, "val": 1.4074, "acc": 0.6342, "gpu_mib": 4719, "treino_ativo": true}, "serie_full": [{"id": "F196", "val": "1,4258", "acc": "0,6267", "steps": "88.000", "gate": 1.4589, "status": "passado", "fonte": "host:~/work/hybrid/f196-continuar.json"}, {"id": "F197", "val": "1,4386", "acc": "0,6249", "steps": "108.000", "gate": 1.4058, "status": "reprovado", "fonte": "host:~/work/hybrid/f197-continuar.json"}, {"id": "F198b", "val": "1,4177", "acc": "0,6292", "steps": "108.000", "gate": 1.4058, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f198b-seed43.json"}, {"id": "F199", "val": "1,4134", "acc": "0,6299", "steps": "128.000", "gate": 1.3977, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f199-melhor.json"}, {"id": "F200", "val": "1,4108", "acc": "0,6315", "steps": "148.000", "gate": 1.4104, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f200-incremental.json"}, {"id": "F201", "val": "1,4120", "acc": "0,6316", "steps": "148.000", "gate": 1.4104, "status": "reprovado", "fonte": "host:~/work/hybrid/f201-modelo.json"}, {"id": "F202", "val": "1,4088", "acc": "0,6327", "steps": "168.000", "gate": 1.4088, "status": "passado", "fonte": "host:~/work/hybrid/f202-modelo.json"}, {"id": "F203", "val": "1,4073", "acc": "0,6331", "steps": "188.000", "gate": 1.4058, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f203-modelo.json"}, {"id": "F204", "val": "1,4069", "acc": "0,6335", "steps": "208.000", "gate": 1.4043, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f204-modelo.json"}, {"id": "F205", "val": "1,4051", "acc": "0,6337", "steps": "228.000", "gate": 1.4039, "status": "pre-registrado", "fonte": "host:~/work/hybrid/f205-modelo.json"}], "ruido": 0.0012, "regra_ruido": "banda = val_loss +/- piso; ganho dentro do ruido se |delta| <= piso; marcadores de gate lidos dos JSONs e do lab-facts", "gate_atual": "val<=1,4058 e acc>=0,6327 e acumulado F196-val>=0,015", "frente_viva": ["F206-modelo-continuo", "F198-modelo-108k"]};
+window.MACH_ARCH={"titulo": "ScaleLM ngpt_only · baseline F206 (seed 51)", "ts": "29/11 01:54Z", "arch": {"token": "256 × 8 ids", "emb": "vocab→1.216", "pos": "512→1.216", "in1": "d=1.216", "in2": "d=1.216", "rec1": "ι=0", "rec2": "ι=1", "rec3": "ι=2", "rec4": "ι=3", "out1": "d=1.216", "out2": "d=1.216", "head": "LN → linear", "logits": "vocab", "loss": "CE", "decode": "argmax/amostra"}, "medidos": [{"k": "d_model", "v": "1.216", "t": "REAL", "src": "F206.json (d)"}, {"k": "blocos", "v": "8 = 2 + 4(loop ×3) + 2", "t": "CONCEITUAL", "src": "ScaleLM ngpt_only: n_in=2, n_rec=4, n_out=2"}, {"k": "cabeças", "v": "8 (dh=152)", "t": "DERIVADO", "src": "código fixa heads=8 (divisor de d); dh=152 = 1216/8"}, {"k": "seq", "v": "256", "t": "REAL", "src": "F206.json (seq)"}, {"k": "batch", "v": "8", "t": "REAL", "src": "F206.json (batch)"}, {"k": "passos", "v": "248.000", "t": "REAL", "src": "F206.json (total_steps)"}, {"k": "tokens vistos", "v": "469.429.994", "t": "REAL", "src": "f19*/f20*-run.log (\"tokens\")"}, {"k": "val_loss", "v": "1,4020", "t": "REAL", "src": "F206.json"}, {"k": "acc", "v": "0.6350", "t": "REAL", "src": "F206.json"}, {"k": "seed", "v": "51", "t": "REAL", "src": "F206.json (seed)"}, {"k": "VRAM pico", "v": "3,69 GB", "t": "REAL", "src": "F206.json (peak_vram_bytes)"}, {"k": "tok/s", "v": "29.869", "t": "REAL", "src": "F206.json (tokens_per_second)"}, {"k": "params", "v": "~150M (nome do checkpoint)", "t": "REAL", "src": "nome do checkpoint f19*-150m-..."}], "detalhe": {"token": {"t": "tokens", "x": "Entrada: ids do vocab (remap top-10000), seq 256 posições, batch 8 por passo.", "n": "Fonte: seq/batch dos JSONs medidos.", "f": "x = ids∈[0, vocab)", "c": "self.tok = nn.Embedding(vocab, d)"}, "emb": {"t": "tok-emb + pos-emb", "x": "nn.Embedding(vocab, d=1216) + nn.Embedding(512, d=1216) (F24: 64 ctx + 256 gerados > 256).", "n": "Fonte: ScaleLM ngpt_only (scale-loop-ablation.py).", "f": "h = tok(x)", "c": "self.tok = nn.Embedding(vocab, d)"}, "pos": {"t": "+ posição", "x": "Embedding posicional aprendido, somado ao token embedding antes do primeiro bloco.", "n": "Fonte: ScaleLM ngpt_only.", "f": "h = tok(x) + pos(t)", "c": "self.pos = nn.Embedding(512, d)  # F24: 64 ctx + 256 gerados"}, "in1": {"t": "bloco 1 (entrada)", "x": "Pré-LN → Attn(8 cabeças × 152, scale_in ngpt) → +skip → LN → FFN(1216→4864→1216, GELU) → +skip.", "n": "Fonte: Block(d, heads=8, scale_in=True) — d=1216 divisível por 8.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "self.blocks = nn.ModuleList([Block(d, heads=8, scale_in=True) × 8])"}, "in2": {"t": "bloco 2 (entrada)", "x": "Mesma estrutura do bloco 1.", "n": "Fonte: ScaleLM ngpt_only, n_in=2.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.ff = nn.Sequential(nn.Linear(d, 4·d), nn.GELU(), nn.Linear(4·d, d))"}, "rec1": {"t": "loop ι=0 · bloco recorrente 1", "x": "Os 4 blocos recorrentes ('rec') rodam 3 vezes (ι 0→3) com pesos COMPARTILHADOS entre as passadas — é o loop-count do projeto (inspiração Dory, estudada do zero). scale_in ativo (variante ngpt_only).", "n": "Fonte: ScaleLM.blocks[n_in:n_in+n_rec], n_rec=4, loop 0→3.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 0]", "c": "n_in, n_rec, n_out = 2, 4, 2  ·  loop 0→3, pesos COMPARTILHADOS"}, "rec2": {"t": "loop ι=1 · bloco recorrente 2", "x": "Mesmos pesos do bloco recorrente 2 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 1]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec3": {"t": "loop ι=2 · bloco recorrente 3", "x": "Mesmos pesos do bloco recorrente 3 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 2]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec4": {"t": "loop ι=3 · bloco recorrente 4", "x": "Mesmos pesos do bloco recorrente 4 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 3]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "out1": {"t": "bloco 7 (saída)", "x": "Bloco de saída 1 (n_out=2).", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.att = Attn(d, heads=8, scale_in=True)"}, "out2": {"t": "bloco 8 (saída)", "x": "Bloco de saída 2 — último bloco antes da LN final.", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Attn: q,k,v = Linear(d→d);  softmax(QKᵀ/√152)·V, 8 cabeças"}, "head": {"t": "LN final + head", "x": "LayerNorm(1216) → Linear(1216 → vocab) → logits por posição.", "n": "Fonte: ScaleLM.ln + ScaleLM.head.", "f": "h ← LN(h);  logits = Linear(h)", "c": "self.ln = nn.LayerNorm(d)  ·  self.head = nn.Linear(d, vocab)"}, "logits": {"t": "logits", "x": "Tensor [seq, vocab] por passo; no treino, cross-entropy contra o próximo token; na inferência, amostragem do próximo id (autoregressivo, KV cache pelos 512 de posição).", "n": "Fonte: f198-continuar.py (loss) — CE reduction=sum.", "f": "logits ∈ R^(seq×vocab)", "c": "F.cross_entropy(lg.reshape(-1, ck['vocab']).float(), y.reshape(-1))"}, "saida": {"t": "loss (treino) / próximo token (inferência)", "x": "Treino: cross-entropy + backward (setas tracejadas vermelhas). Inferência: token realimentado, KV cache evita recomputo.", "n": "Fonte: f198-continuar.py; framework de circuitos (2021).", "f": "treino: ℒ = −log p(alvo∣ctx) + backward ←   ·   inferência: argmax/amostra", "c": "loss.backward()  ·  próximo id realimentado (KV cache)"}}, "serie": [{"id": "F196", "val": "1,4258", "acc": "0.6267", "nota": "baseline historico (gate passado em F196)", "base": false}, {"id": "F197", "val": "1,4386", "acc": "0.6249", "nota": "mesma receita, seed 42 — reprovado", "base": false}, {"id": "F198b", "val": "1,4177", "acc": "0.6292", "nota": "seed 43", "base": false}, {"id": "F199", "val": "1,4134", "acc": "0.6299", "nota": "seed 44", "base": false}, {"id": "F200", "val": "1,4108", "acc": "0.6315", "nota": "seed 45", "base": false}, {"id": "F206", "val": "1,4020", "acc": "0.6350", "nota": "BASELINE (melhor medido disponível)", "base": true}], "micro": {"log": "f206c-run.log", "log_mtime": "22:46:43", "gpu_mib": 4483, "treino_ativo": true}, "serie_full": [{"id": "F196", "val": "1,4258", "acc": "0,6267", "steps": "88.000", "gate": 1.4589, "status": "passado", "fonte": "host:~/work/hybrid/f196-continuar.json"}, {"id": "F197", "val": "1,4386", "acc": "0,6249", "steps": "108.000", "gate": 1.4058, "status": "reprovado", "fonte": "host:~/work/hybrid/f197-continuar.json"}, {"id": "F198b", "val": "1,4177", "acc": "0,6292", "steps": "108.000", "gate": 1.4058, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f198b-seed43.json"}, {"id": "F199", "val": "1,4134", "acc": "0,6299", "steps": "128.000", "gate": 1.3977, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f199-melhor.json"}, {"id": "F200", "val": "1,4108", "acc": "0,6315", "steps": "148.000", "gate": 1.4104, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f200-incremental.json"}, {"id": "F201", "val": "1,4120", "acc": "0,6316", "steps": "148.000", "gate": 1.4104, "status": "reprovado", "fonte": "host:~/work/hybrid/f201-modelo.json"}, {"id": "F202", "val": "1,4088", "acc": "0,6327", "steps": "168.000", "gate": 1.4088, "status": "passado", "fonte": "host:~/work/hybrid/f202-modelo.json"}, {"id": "F203", "val": "1,4073", "acc": "0,6331", "steps": "188.000", "gate": 1.4058, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f203-modelo.json"}, {"id": "F204", "val": "1,4069", "acc": "0,6335", "steps": "208.000", "gate": 1.4043, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f204-modelo.json"}, {"id": "F205", "val": "1,4051", "acc": "0,6337", "steps": "228.000", "gate": 1.4039, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f205-modelo.json"}, {"id": "F206", "val": "1,4020", "acc": "0,6350", "steps": "248.000", "gate": 1.4021, "status": "pre-registrado", "fonte": "host:~/work/hybrid/f206-modelo.json"}], "ruido": 0.0012, "regra_ruido": "banda = val_loss +/- piso; ganho dentro do ruido se |delta| <= piso; marcadores de gate lidos dos JSONs e do lab-facts", "gate_atual": "val<=1,4021 e acc>=0,6337 e acumulado F196-val>=0,015", "frente_viva": ["F206c-par-controle", "F198-modelo-108k"]};
 </script>
 <script>
 /* Lab Arch — arquitetura REAL do modelo em 2D, medida e explicável.
@@ -1860,6 +1860,41 @@ window.MACH_ARCH={"titulo": "ScaleLM ngpt_only · baseline F203 (seed 48)", "ts"
     return L.join('\n');
   }
 
+function dashProgresso() {
+    var m = D.micro || {};
+    var step = m.step;
+    if (!step) { return ''; }
+    var totalRodada = 20000;
+    var pct = Math.min(100, Math.round(step / totalRodada * 100));
+    function med(k) {
+      var x = D.medidos && D.medidos[k];
+      return x ? (x.v !== undefined ? x.v : x) : '';
+    }
+    return '<div style="background:' + COR.bg + ';border:1px solid ' + COR.linha
+      + ';border-radius:10px;padding:12px 14px;margin-bottom:10px">'
+      + '<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">'
+      + '<span style="font:600 12px ui-monospace,monospace;color:' + COR.sub + '">'
+      + 'PROGRESSO DO TREINO</span>'
+      + '<span style="font:600 20px ui-monospace,monospace;color:'
+      + (m.treino_ativo ? COR.acc : COR.sub) + '">' + esc(step)
+      + '<span style="font-size:12px;color:' + COR.sub + '"> / ' + totalRodada + ' passos</span></span>'
+      + '<span style="font:600 20px ui-monospace,monospace;color:' + COR.head + '">'
+      + esc(med('val_loss')) + '<span style="font-size:11px;color:' + COR.sub + '"> val</span></span>'
+      + '<span style="font:600 20px ui-monospace,monospace;color:' + COR.a + '">'
+      + esc(med('acc')) + '<span style="font-size:11px;color:' + COR.sub + '"> acc</span></span>'
+      + '<span style="color:' + COR.sub + ';font-size:12px">' + esc(med('tokens vistos'))
+      + ' tokens vistos</span></div>'
+      + '<div style="margin-top:8px;height:14px;background:' + COR.card
+      + ';border-radius:7px;overflow:hidden;border:1px solid ' + COR.linha + '">'
+      + '<div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,'
+      + COR.inp + ',' + COR.acc + ');border-radius:6px;transition:width 1.5s ease;'
+      + 'background-size:200% 100%;animation:archFlui 3s linear infinite"></div></div>'
+      + '<div style="display:flex;justify-content:space-between;margin-top:3px;'
+      + 'font-size:10px;color:' + COR.sub + '"><span>' + pct + '% da rodada</span>'
+      + '<span>fonte: ' + esc(m.log || '') + ' (' + esc(m.log_mtime || '') + ')</span></div>'
+      + '</div>';
+  }
+
 function micro() {
     var m = D.micro || {};
     if (!m.step && !m.resultado) { return ''; }
@@ -1891,7 +1926,7 @@ function micro() {
   function svgAll() {
     // CSS da animacao DENTRO do meu SVG: escopo zero vazamento, nao toca no
     // CSS do index.html alheio. Desliga com prefers-reduced-motion.
-    var estilo = '<style>'
+    var estilo = '<style>@keyframes archFlui{0%{background-position:0 0}100%{background-position:200% 0}}'
       + '.archFlow{animation:archPulsa 2.6s ease-in-out infinite}'
       + '.archLoop{animation:archLoopDash 6s linear infinite}'
       + '@keyframes archPulsa{0%,100%{opacity:.4}50%{opacity:1}}'
@@ -2032,7 +2067,7 @@ function micro() {
     return out;
   }
   function render() {
-    host.innerHTML =
+    host.innerHTML = dashProgresso() +
       '<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">'
       + '<b style="font-size:14px">Arquitetura real — ' + esc(D.titulo) + '</b>'
       + '<span style="margin-left:auto"></span>'

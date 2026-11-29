@@ -180,6 +180,41 @@
     return L.join('\n');
   }
 
+function dashProgresso() {
+    var m = D.micro || {};
+    var step = m.step;
+    if (!step) { return ''; }
+    var totalRodada = 20000;
+    var pct = Math.min(100, Math.round(step / totalRodada * 100));
+    function med(k) {
+      var x = D.medidos && D.medidos[k];
+      return x ? (x.v !== undefined ? x.v : x) : '';
+    }
+    return '<div style="background:' + COR.bg + ';border:1px solid ' + COR.linha
+      + ';border-radius:10px;padding:12px 14px;margin-bottom:10px">'
+      + '<div style="display:flex;align-items:baseline;gap:14px;flex-wrap:wrap">'
+      + '<span style="font:600 12px ui-monospace,monospace;color:' + COR.sub + '">'
+      + 'PROGRESSO DO TREINO</span>'
+      + '<span style="font:600 20px ui-monospace,monospace;color:'
+      + (m.treino_ativo ? COR.acc : COR.sub) + '">' + esc(step)
+      + '<span style="font-size:12px;color:' + COR.sub + '"> / ' + totalRodada + ' passos</span></span>'
+      + '<span style="font:600 20px ui-monospace,monospace;color:' + COR.head + '">'
+      + esc(med('val_loss')) + '<span style="font-size:11px;color:' + COR.sub + '"> val</span></span>'
+      + '<span style="font:600 20px ui-monospace,monospace;color:' + COR.a + '">'
+      + esc(med('acc')) + '<span style="font-size:11px;color:' + COR.sub + '"> acc</span></span>'
+      + '<span style="color:' + COR.sub + ';font-size:12px">' + esc(med('tokens vistos'))
+      + ' tokens vistos</span></div>'
+      + '<div style="margin-top:8px;height:14px;background:' + COR.card
+      + ';border-radius:7px;overflow:hidden;border:1px solid ' + COR.linha + '">'
+      + '<div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,'
+      + COR.inp + ',' + COR.acc + ');border-radius:6px;transition:width 1.5s ease;'
+      + 'background-size:200% 100%;animation:archFlui 3s linear infinite"></div></div>'
+      + '<div style="display:flex;justify-content:space-between;margin-top:3px;'
+      + 'font-size:10px;color:' + COR.sub + '"><span>' + pct + '% da rodada</span>'
+      + '<span>fonte: ' + esc(m.log || '') + ' (' + esc(m.log_mtime || '') + ')</span></div>'
+      + '</div>';
+  }
+
 function micro() {
     var m = D.micro || {};
     if (!m.step && !m.resultado) { return ''; }
@@ -211,7 +246,7 @@ function micro() {
   function svgAll() {
     // CSS da animacao DENTRO do meu SVG: escopo zero vazamento, nao toca no
     // CSS do index.html alheio. Desliga com prefers-reduced-motion.
-    var estilo = '<style>'
+    var estilo = '<style>@keyframes archFlui{0%{background-position:0 0}100%{background-position:200% 0}}'
       + '.archFlow{animation:archPulsa 2.6s ease-in-out infinite}'
       + '.archLoop{animation:archLoopDash 6s linear infinite}'
       + '@keyframes archPulsa{0%,100%{opacity:.4}50%{opacity:1}}'
@@ -352,7 +387,7 @@ function micro() {
     return out;
   }
   function render() {
-    host.innerHTML =
+    host.innerHTML = dashProgresso() +
       '<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">'
       + '<b style="font-size:14px">Arquitetura real — ' + esc(D.titulo) + '</b>'
       + '<span style="margin-left:auto"></span>'
