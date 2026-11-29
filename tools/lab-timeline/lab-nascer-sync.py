@@ -269,6 +269,24 @@ def dados_escada():
             'recomendado_tok_param': 20}
 
 
+
+def dados_escada_corpus():
+    """A escada corpus MEDIDA (runs do improver): controle vs ownremap por
+    escala. Nada digitado — le os escada-*.json quando existem."""
+    import pathlib as _pl
+    base = _pl.Path.home() / 'work' / 'hybrid'
+    out = {}
+    for arq, chave in (('escada-controle.json', 'controle'), ('escada-simple.json', 'ownremap')):
+        try:
+            d = json.loads((base / arq).read_text(encoding='utf-8'))
+            out[chave] = {'name': d.get('name'),
+                          'rows': [{'d': r['d'], 'val': r['val_loss'], 'acc': r['acc'],
+                                    'params': r.get('params')} for r in d.get('results', [])]}
+        except Exception:
+            pass
+    return out or None
+
+
 def main():
     global VOCAB
     dry = '--dry-run' in sys.argv
@@ -289,6 +307,7 @@ def main():
         'juiz': dados_juiz(),
         'laco': dados_laco(),
         'escada': dados_escada(),
+        'escada_corpus': dados_escada_corpus(),
         'vivo': {},
     }
     js = 'window.LAB_NASCER=' + json.dumps(D, ensure_ascii=False) + ';\n'

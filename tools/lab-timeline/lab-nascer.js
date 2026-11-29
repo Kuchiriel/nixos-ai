@@ -450,6 +450,50 @@
       + 'pro mesmo corpus), nao por mais dados novos.</div></div>';
   }
 
+  function cenaEscadaCorpus() {
+    // ESCADA CORPUS medida: 2 curvas de escala (controle vs ownremap) + folga.
+    var C = D.escada_corpus;
+    if (!C || !C.controle || !C.ownremap) { return ''; }
+    var ds = C.controle.rows.map(function (r) { return r.d; });
+    var vals = C.controle.rows.concat(C.ownremap.rows).map(function (r) { return r.val; });
+    var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals);
+    var W2 = 460, H2 = 150, pad = 34;
+    function X(d) { return pad + (W2 - pad - 12) * (ds.indexOf(d) / Math.max(1, ds.length - 1)); }
+    function Y(v) { return 12 + (H2 - 30) * (1 - (v - vmin) / Math.max(0.001, vmax - vmin)); }
+    function curva(rows, cor, nome) {
+      var p = rows.map(function (r, i) { return (i ? ' L' : 'M') + X(r.d).toFixed(1) + ' ' + Y(r.val).toFixed(1); }).join('');
+      return '<path d="' + p + '" fill="none" stroke="' + cor + '" stroke-width="2.4"><title>'
+        + nome + '</title></path>'
+        + rows.map(function (r) { return '<circle cx="' + X(r.d).toFixed(1) + '" cy="' + Y(r.val).toFixed(1)
+          + '" r="3.5" fill="' + cor + '"><title>' + nome + ' d' + r.d + ' val ' + r.val + '</title></circle>'; }).join('');
+    }
+    var folgas = C.controle.rows.map(function (rc, i) {
+      var ro = C.ownremap.rows[i];
+      var f = rc.val - ro.val;
+      return '<span style="margin-right:12px">d' + rc.d + ': folga <b style="color:'
+        + (f > 0 ? COR.acc : COR.res) + '">' + (f > 0 ? '−' : '+') + Math.abs(f).toFixed(4).replace('.', ',')
+        + '</b></span>';
+    }).join('');
+    var eixo = ds.map(function (d) {
+      return '<text x="' + X(d).toFixed(1) + '" y="' + (H2 - 12) + '" font-size="9" fill="'
+        + COR.sub + '" text-anchor="middle">d' + d + '</text>';
+    }).join('');
+    return '<div id="vvEscadaCorpus" style="margin-top:10px">'
+      + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:4px">'
+      + 'A ESCADA MEDIDA — dois corpora, mesmos passos (9600), seed 42:</div>'
+      + '<svg viewBox="0 0 ' + W2 + ' ' + H2 + '" width="100%" style="max-width:460px;display:block">'
+      + eixo + curva(C.controle.rows, COR.sub, C.controle.name || 'controle')
+      + curva(C.ownremap.rows, COR.acc, C.ownremap.name || 'ownremap')
+      + '<text x="' + pad + '" y="10" font-size="9" fill="' + COR.sub + '">val loss (menos = melhor)</text></svg>'
+      + '<div style="font-size:11px;margin-top:2px">'
+      + '<span style="color:' + COR.sub + '">— controle (tinystories-full)</span> · '
+      + '<span style="color:' + COR.acc + '">— ownremap (nosso)</span></div>'
+      + '<div style="font-size:12px;margin-top:4px">folga ownremap por escala: ' + folgas + '</div>'
+      + '<div style="font-size:11px;color:' + COR.sub + ';margin-top:2px">'
+      + 'ownremap (corpus ATUAL do F206) vence 3/3 por ~0,18 nat (~150x o piso) — a curadoria atual validada. '
+      + 'Escala mini: não comparável ao F206 (d1216/248k).</div></div>';
+  }
+
   function cenaVivo() {
     var a = (D.amostras || [])[0];
     if (!a) { return ''; }
@@ -531,7 +575,8 @@
       + 'o loop 0→3 guarda 1 copia por iteracao = 4x):</div>' + kvCurva() + '</div>'
       + cenaJuiz()
       + '<div id="vvLacoWrap">' + cenaLaco() + '</div>'
-      + '<div id="vvEscadaWrap">' + cenaEscada() + '</div></div>';
+      + '<div id="vvEscadaWrap">' + cenaEscada() + '</div>'
+      + '<div id="vvEscadaCorpusWrap">' + cenaEscadaCorpus() + '</div></div>';
   }
 
   /* ---- motor do vivo ---- */
