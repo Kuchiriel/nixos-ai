@@ -355,3 +355,24 @@ def test_a_razao_do_guard_continua_permitindo_o_caminho_critico(gate):
     mas nao pode passar do limite real.
     """
     assert 0 < gate.Gate.ctx_guard_ratio <= 1.0
+
+
+def test_o_disjuntor_decide_ANTES_de_gastar_o_bucket(gate):
+    """Recusar por contexto nao pode CUSTAR um token do bucket compartilhado.
+
+    O comentario do proprio codigo diz que o guard deve falhar "sem gastar o
+    upstream nem o bucket", mas o token era tirado ANTES da checagem. Medido:
+    6 sessoes presas no guard re-tentavam e queimavam cota do bucket
+    compartilhado de 8 RPM que o trafego saudavel precisa.
+
+    Este teste le a ORDEM no codigo: a checagem do contexto tem de vir
+    antes de `bucket.take`.
+    """
+    src = SCRIPT.read_text(encoding="utf-8")
+    i_guard = src.find("ctx_tokens, ctx_limit = context_limit_for(self, ctx_key)")
+    i_bucket = src.find("bucket.take(self.max_wait)")
+    assert i_guard != -1, "a checagem do contexto nao foi encontrada"
+    assert i_bucket != -1, "o consumo do bucket nao foi encontrado"
+    assert i_guard < i_bucket, (
+        "o disjuntor ainda gasta um token do bucket antes de recusar: as "
+        "sessoes presas no guard queimam a cota do trafego saudavel")

@@ -315,6 +315,56 @@ class Gate(BaseHTTPRequestHandler):
         # request recusado de um modelo passa a recusar os outros).
         ctx_key = f"{model_key}|{self.path}" if model_key else self.path
 
+        # (28/11, medido) O DISJUNTOR DECIDE ANTES DO BUCKET. O comentario do
+        # proprio codigo diz que o guard deve falhar "sem gastar o upstream nem
+        # o bucket", mas o token era tirado ANTES da checagem: cada recusa
+        # falsa consumia um token do bucket compartilhado de 8 RPM. Medido: 6
+        # sessoes presas no guard (883k-985k tokens, todas dentro do teto
+        # real) ficavam re-tentando e queimando cota que o trafego SAUDAVEL
+        # precisa. Agora a checagem vem ANTES do bucket: recusar por contexto
+        # nao custa token nenhum.
+        ctx_tokens, ctx_limit = context_limit_for(self, ctx_key)
+        if ctx_tokens:
+            # (28/11) O limite em TOKENS vem do corpo do upstream. O
+            # disjuntor compara TOKENS (o que o upstream conta) e nao bytes.
+            # O pedido de tokens do request seguinte: o opencode manda o
+            # historico inteiro; medido, ~4 bytes/token no JSON.
+            tokens_estimados = length // 4
+            if tokens_estimados >= ctx_tokens * self.ctx_guard_ratio:
+                self.stats.bump("ctx_short_circuit")
+                self.warn("context guard: request %d bytes (~%d tokens) >= %d "
+                          "tokens que o upstream ja recusou por context_length "
+                          "-> 400 local, sem reenviar (e sem gastar bucket)",
+                          length, tokens_estimados, ctx_tokens)
+                self._json(400, {"error": {
+                    "message": "nv-gate: request too large for the upstream context",
+                    "type": "Bad Request",
+                    "code": 400,
+                    "details": {"type": "context_length",
+                                "limit": ctx_tokens,
+                                "actual": tokens_estimados}}})
+                return
+        elif ctx_limit:
+            # FALLBACK: o upstream recusou por context_length mas o corpo
+            # nao trouxe os numeros. Aí so temos os bytes; usa o ratio
+            # antigo, que e' grosserio mas nunca e' mais permissivo que
+            # antes.
+            if length >= ctx_limit * self.ctx_guard_ratio:
+                self.stats.bump("ctx_short_circuit")
+                self.warn("context guard: request %d bytes >= %d bytes que o "
+                          "upstream ja recusou por context_length (sem limite "
+                          "em tokens no corpo) -> 400 local, sem reenviar "
+                          "(e sem gastar bucket)",
+                          length, ctx_limit)
+                self._json(400, {"error": {
+                    "message": "nv-gate: request too large for the upstream context",
+                    "type": "Bad Request",
+                    "code": 400,
+                    "details": {"type": "context_length",
+                                "limit": ctx_limit,
+                                "actual": length}}})
+                return
+
         bucket = self.bucket
         if self.small_bucket is not None and length <= self.small_bytes:
             bucket = self.small_bucket
@@ -344,63 +394,6 @@ class Gate(BaseHTTPRequestHandler):
         attempt = 0
         backoff = self.backoff_start
         deadline = time.monotonic() + self.retry_budget
-        # (09/11) DISJUNTOR DE CONTEXTO: se o upstream ja recusou por
-        # context_length um request deste path com tamanho >= 90% daquele,
-        # este request vai ser recusado tambem. Falha aqui, sem gastar o
-        # upstream nem o bucket (a fila do bucket e o sintoma que mata os
-        # clientes de timeout curto). A correcao de raiz e o teto de sessao
-        # no opencode; aqui e so para nao queimar cota com reenvio inutil.
-        #
-        # (28/11, medido) O DISJUNTOR PASSAVA DO LIMITE REAL. O upstream
-        # recusa quando prompt + max_tokens > contexto; o BYTE do request
-        # recusado inclui o max_tokens pedido e a serializacao, entao ele NAO
-        # e o teto de prompt. Aplicar 90% dele no request seguinte recusa
-        # requests que CABEM: medido, a sessao ses_spawn1795868785143 foi
-        # recusada com 3.570.207 bytes tendo 883.722 tokens de prompt, bem
-        # dentro do teto real de 1.048.576, e o proprio codigo do gate
-        # documenta que o upstream aceita payload de 6,9 MiB com 200.
-        # O ratio agora e aplicado sobre o PROMPT estimado do request
-        # seguinte, nao sobre os bytes crus.
-        ctx_tokens, ctx_limit = context_limit_for(self, ctx_key)
-        if ctx_tokens:
-            # (28/11) O limite em TOKENS vem do corpo do upstream. O
-            # disjuntor compara TOKENS (o que o upstream conta) e nao bytes.
-            # O pedido de tokens do request seguinte: o opencode manda o
-            # historico inteiro; medido, ~4 bytes/token no JSON.
-            tokens_estimados = length // 4
-            if tokens_estimados >= ctx_tokens * self.ctx_guard_ratio:
-                self.stats.bump("ctx_short_circuit")
-                self.warn("context guard: request %d bytes (~%d tokens) >= %d "
-                          "tokens que o upstream ja recusou por context_length "
-                          "-> 400 local, sem reenviar",
-                          length, tokens_estimados, ctx_tokens)
-                self._json(400, {"error": {
-                    "message": "nv-gate: request too large for the upstream context",
-                    "type": "Bad Request",
-                    "code": 400,
-                    "details": {"type": "context_length",
-                                "limit": ctx_tokens,
-                                "actual": tokens_estimados}}})
-                return
-        elif ctx_limit:
-            # FALLBACK: o upstream recusou por context_length mas o corpo
-            # nao trouxe os numeros. Aí so temos os bytes; usa o ratio
-            # antigo, que e' grosserio mas nunca e' mais permissivo que
-            # antes.
-            if length >= ctx_limit * self.ctx_guard_ratio:
-                self.stats.bump("ctx_short_circuit")
-                self.warn("context guard: request %d bytes >= %d bytes que o "
-                          "upstream ja recusou por context_length (sem limite "
-                          "em tokens no corpo) -> 400 local, sem reenviar",
-                          length, ctx_limit)
-                self._json(400, {"error": {
-                    "message": "nv-gate: request too large for the upstream context",
-                    "type": "Bad Request",
-                    "code": 400,
-                    "details": {"type": "context_length",
-                                "limit": ctx_limit,
-                                "actual": length}}})
-                return
         while True:
             attempt += 1
             req = urllib.request.Request(url, data=body, headers=headers, method=self.command)
