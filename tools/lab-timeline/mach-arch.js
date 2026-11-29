@@ -180,6 +180,30 @@
     return L.join('\n');
   }
 
+function micro() {
+    var m = D.micro || {};
+    if (!m.step && !m.resultado) { return ''; }
+    var cor = m.treino_ativo ? COR.acc : COR.sub;
+    var linha = m.step
+      ? 'step <b>' + esc(m.step) + '</b> · loss <b>' + esc(m.loss) + '</b> · val <b>'
+        + esc(m.val) + '</b> · acc <b>' + esc(m.acc) + '</b>'
+      : 'sem passo ativo no log';
+    var fin = '';
+    if (m.resultado) {
+      fin = ' · resultado final: val <b>' + esc(m.resultado.val_loss) + '</b> / acc <b>'
+        + esc(m.resultado.acc) + '</b>';
+    }
+    return '<div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;'
+      + 'background:' + COR.bg + ';border:1px solid ' + cor + ';border-radius:8px;'
+      + 'padding:8px 12px;margin-bottom:10px;font-size:13px">'
+      + '<span style="color:' + cor + ';font:600 11px ui-monospace,monospace">'
+      + (m.treino_ativo ? '● TREINO EM CURSO' : '○ sem treino agora') + '</span>'
+      + '<span>' + linha + fin + '</span>'
+      + '<span style="color:' + COR.sub + ';font-size:11px">fonte: '
+      + esc(m.log || '') + ' (' + esc(m.log_mtime || '') + ') · GPU '
+      + esc(m.gpu_mib || '?') + ' MiB</span></div>';
+  }
+
   // ---- render -----------------------------------------------------------------
   var modo = 'treino';
   var serieIdx = -1;   // -1 = segue o baseline marcado no JSON

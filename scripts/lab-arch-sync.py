@@ -118,6 +118,54 @@ def _serie_full():
     return out
 
 
+
+def _micro() -> dict:
+    """Micro-evolucao: ultima linha de passo do run.log mais recente + GPU."""
+    logs = sorted(B.glob('f2*-run.log'), key=lambda f: f.stat().st_mtime, reverse=True)
+    out = {}
+    if logs:
+        log = logs[0]
+        try:
+            linhas = log.read_text(encoding='utf-8', errors='ignore').splitlines()
+        except Exception:
+            linhas = []
+        ult = None
+        for ln in reversed(linhas):
+            if ln.startswith('{') and '"step"' in ln:
+                ult = ln
+                break
+        res = None
+        for ln in reversed(linhas):
+            if ln.startswith('RESULT'):
+                res = ln
+                break
+        import datetime as _dt
+        out = {'log': log.name, 'log_mtime': _dt.datetime.fromtimestamp(
+            log.stat().st_mtime).strftime('%H:%M:%S')}
+        if ult:
+            try:
+                d = json.loads(ult)
+                out.update({'step': d.get('step'), 'loss': d.get('loss'),
+                            'val': d.get('val'), 'acc': d.get('acc')})
+            except Exception:
+                pass
+        if res:
+            try:
+                out['resultado'] = json.loads(res[len('RESULT '):])
+            except Exception:
+                pass
+    try:
+        r = subprocess.run(['nvidia-smi', '--query-gpu=memory.used',
+                            '--format=csv,noheader'], capture_output=True, text=True,
+                           timeout=10)
+        mib = int(str(r.stdout).strip().split()[0]) if r.returncode == 0 else 0
+        out['gpu_mib'] = mib
+        out['treino_ativo'] = mib > 1500
+    except Exception:
+        pass
+    return out
+
+
 def main() -> int:
     # baseline: primeiro candidato existente com val_loss
     base, base_nome = None, ''
@@ -278,6 +326,7 @@ def main() -> int:
         'medidos': [{'k': k, 'v': v, 't': t, 'src': s} for (k, v, t, s) in medidos],
         'detalhe': detalhe,
         'serie': serie,
+        'micro': _micro(),
         'serie_full': _serie_full(),
         'ruido': _PISO,
         'regra_ruido': _REGRA,
