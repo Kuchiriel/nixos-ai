@@ -631,6 +631,19 @@ function micro() {
         var el = nos[k] || document.getElementById(k);
         if (el) { body.appendChild(el); }
       });
+      // fusao da duplicata: meu diagrama 2D vira <details> DEFINITIVO — o
+      // caminho principal fica so o que mostra progresso (nascer -> vivo) e as
+      // maquinas 2D/3D DELES (que sao as boas, preservadas).
+      var ma = document.getElementById('machArch');
+      if (ma && ma.tagName !== 'DETAILS' && !(ma.closest && ma.closest('details'))) {
+        var dj = document.createElement('details');
+        var smj = document.createElement('summary');
+        smj.textContent = 'Diagrama 2D detalhado (tokens >> memoria >> pensar >> resposta) — clique para abrir';
+        smj.style.cssText = 'cursor:pointer;color:#8b949e;font-size:12px;padding:6px';
+        ma.parentNode.insertBefore(dj, ma);
+        dj.appendChild(smj);
+        dj.appendChild(ma);
+      }
       // simplifica titulos longos
       var simplicos = { 'maquina': 'A MÁQUINA (como o modelo pensa)',
                         'lab3d': 'A MÁQUINA EM 3D (gire com o mouse)' };

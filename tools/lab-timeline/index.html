@@ -39,15 +39,17 @@ window.LAB_NASCER={"serie": [{"date": "24/11", "label": "F10 · 10M", "d": 320, 
   // Cada fase da pesquisa vira uma "criatura": raiz proporcional a params,
   // cor pelo val medido (verde=baixo, vermelho=alto), pulsa enquanto vive.
   var serie = (D.serie || []).filter(function (s) { return s.params && s.val; });
-  function corVal(v, vmin, vmax) {
-    var t = (v - vmin) / Math.max(0.0001, vmax - vmin);
-    t = Math.max(0, Math.min(1, t));
-    return 'hsl(' + Math.round(120 - 120 * t) + ',70%,' + Math.round(28 + 22 * t) + '%)';
+  function corDelta(d, ruido) {
+    // ligado ao RUIDO medido: dentro da faixa = cinza (nao saltou),
+    // melhorou alem = verde, piorou alem = vermelho.
+    if (d === null) { return COR.head; }
+    if (Math.abs(d) < ruido) { return '#6e7681'; }
+    return d < 0 ? COR.acc : '#f85149';
   }
   function cenaNascer() {
     if (!serie.length) { return ''; }
-    var vals = serie.map(function (s) { return s.val; });
-    var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals);
+    var ruido = D.ruido || 0.0012;
+    var ant = null;
     var W = 900, H = 210, padL = 30, padR = 10;
     var i = 0;
     var pts = serie.map(function (s) {
@@ -77,9 +79,14 @@ window.LAB_NASCER={"serie": [{"date": "24/11", "label": "F10 · 10M", "d": 320, 
         + 'stroke="' + COR.linha + '" stroke-width="1" stroke-dasharray="2 3"/>';
     });
     pts.forEach(function (p) {
-      var c = corVal(p.s.val, vmin, vmax);
+      var d = ant === null ? null : p.s.val - ant;
+      ant = p.s.val;
+      var c = corDelta(d, ruido);
+      var dTxt = d === null ? 'primeira medida' : (d < 0 ? '↓ ' : '↑ ')
+        + Math.abs(d).toFixed(4).replace('.', ',')
+        + (Math.abs(d) < ruido ? ' (dentro da faixa de ruído ±' + ruido + ')' : ' (ALÉM do ruído)');
       svg += '<g class="fase" data-n="' + p.nasc + '" style="cursor:pointer">'
-        + '<title>' + esc(p.s.date + ' · ' + p.s.label + ' · val ' + p.s.val + ' · acc ' + p.s.acc
+        + '<title>' + esc(p.s.date + ' · ' + p.s.label + ' · val ' + p.s.val + ' · ' + dTxt + ' · acc ' + p.s.acc
           + ' · ' + p.s.params + 'M params · ' + p.s.steps + ' passos · ' + p.s.corpus) + '</title>'
         + '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + p.r + '" fill="' + c + '" opacity="0.9"/>'
         + '<circle class="nzPulsa" cx="' + p.x + '" cy="' + p.y + '" r="' + (p.r + 5) + '" '
@@ -202,6 +209,30 @@ window.LAB_NASCER={"serie": [{"date": "24/11", "label": "F10 · 10M", "d": 320, 
   // Decode real: tokens das amostras medidas (f52). KV cache CRESCENDO com
   // formula real (2 x blocos x d x n x 2bytes). Atencao: forma real, valores
   // deduzidos (marcado). Relogio: tokens/s medidos.
+  function atencaoGrade() {
+    // Forma REAL da atencao (causal: so olha o passado, triangular) com valores
+    // DEDUZIDOS (decaimento tipico) — marcados, nunca apresentados como medidos.
+    var N = 16;
+    var cel = 15, W2 = N * cel + 40;
+    var s = '<svg viewBox="0 0 ' + W2 + ' ' + (N * cel + 24) + '" width="100%" '
+      + 'style="max-width:300px;display:block">';
+    for (var i = 0; i < N; i++) {
+      for (var j = 0; j < N; j++) {
+        if (j > i) { continue; } // causal: nada de futuro
+        var dist = i - j;
+        var heat = Math.max(0, 1 - dist / 9) * 0.65 + (dist === 0 ? 0.35 : 0);
+        var r = Math.round(22 + 210 * heat), g = Math.round(27 + 130 * heat), b = Math.round(35 + 40 * heat);
+        s += '<rect data-att="' + i + '" x="' + (30 + j * cel) + '" y="' + (12 + i * cel)
+          + '" width="' + (cel - 1) + '" height="' + (cel - 1) + '" rx="2" fill="rgb('
+          + r + ',' + g + ',' + b + ')" opacity="0.9"><title>token ' + i
+          + ' olhando o token ' + j + ' (distância ' + dist + ') — DEDUZIDO</title></rect>';
+      }
+    }
+    s += '<text x="4" y="' + (N * cel + 18) + '" font-size="9" fill="' + COR.sub + '">'
+      + 'atenção (forma real, valores deduzidos)</text></svg>';
+    return s;
+  }
+
   function cenaVivo() {
     var a = (D.amostras || [])[0];
     if (!a) { return ''; }
@@ -261,7 +292,9 @@ window.LAB_NASCER={"serie": [{"date": "24/11", "label": "F10 · 10M", "d": 320, 
       + COR.linha + ';border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer">outra amostra</button>'
       + '<span style="font-size:11px;color:' + COR.sub + '">KV cache: <b id="vvKv">0</b> · atenção: forma real, '
       + 'valores deduzidos</span></div>'
-      + '<div id="vvCels" style="margin-top:8px">' + celulas + '</div>'
+      + '<div style="display:flex;gap:14px;align-items:flex-start;margin-top:8px;flex-wrap:wrap">'
+      + '<div id="vvAtencao">' + atencaoGrade() + '</div>'
+      + '<div id="vvCels" style="flex:1;min-width:260px">' + celulas + '</div></div>'
       + '<div style="margin-top:6px;font-size:10px;color:' + COR.sub + '">'
       + 'fórmula real do KV: 2 × ' + D.dims.blocos + ' blocos × d=' + D.dims.d + ' × n_tokens × 2 bytes '
       + '→ ' + (kvBytes(256) / 1048576).toFixed(1) + ' MB com a sequência cheia (256) · '
@@ -284,6 +317,11 @@ window.LAB_NASCER={"serie": [{"date": "24/11", "label": "F10 · 10M", "d": 320, 
       + '<span style="color:' + COR.acc + '▌</span>';
     ST.innerHTML = '<span style="color:' + COR.acc + '● pensando…</span> token ' + n + '/' + a.tokens.length
       + ' · ' + (1000 / D.dims.tok_s * n / 1000).toFixed(2) + 's de inferência real';
+    // esteira de atencao: linha do token atual acende (16 celulas = 60 tokens)
+    var lin = Math.min(15, Math.floor((n - 1) / 4));
+    document.querySelectorAll('[data-att]').forEach(function (r) {
+      r.style.opacity = (r.getAttribute('data-att') === String(lin)) ? '1' : '0.28';
+    });
     var kv = 2 * D.dims.blocos * D.dims.d * (n + 6) * 2; // +6 do prompt
     if (KV) { KV.textContent = (kv / 1048576).toFixed(1) + ' MB'; }
     // acende celula + seta do fluxo
@@ -2067,7 +2105,7 @@ window.LAB_AB_F172=[{"pair": "d192-0", "A": {"variant": "fp32", "prompt": "Once 
 /* LAB_ARCH_BEGIN */
 <div id="machArch" class="card" style="margin-top:18px"></div>
 <script>
-window.MACH_ARCH={"titulo": "ScaleLM ngpt_only · baseline F206 (seed 51)", "ts": "29/11 02:31Z", "arch": {"token": "256 × 8 ids", "emb": "vocab→1.216", "pos": "512→1.216", "in1": "d=1.216", "in2": "d=1.216", "rec1": "ι=0", "rec2": "ι=1", "rec3": "ι=2", "rec4": "ι=3", "out1": "d=1.216", "out2": "d=1.216", "head": "LN → linear", "logits": "vocab", "loss": "CE", "decode": "argmax/amostra"}, "medidos": [{"k": "d_model", "v": "1.216", "t": "REAL", "src": "F206.json (d)"}, {"k": "blocos", "v": "8 = 2 + 4(loop ×3) + 2", "t": "CONCEITUAL", "src": "ScaleLM ngpt_only: n_in=2, n_rec=4, n_out=2"}, {"k": "cabeças", "v": "8 (dh=152)", "t": "DERIVADO", "src": "código fixa heads=8 (divisor de d); dh=152 = 1216/8"}, {"k": "seq", "v": "256", "t": "REAL", "src": "F206.json (seq)"}, {"k": "batch", "v": "8", "t": "REAL", "src": "F206.json (batch)"}, {"k": "passos", "v": "248.000", "t": "REAL", "src": "F206.json (total_steps)"}, {"k": "tokens vistos", "v": "469.429.994", "t": "REAL", "src": "f19*/f20*-run.log (\"tokens\")"}, {"k": "val_loss", "v": "1,4020", "t": "REAL", "src": "F206.json"}, {"k": "acc", "v": "0.6350", "t": "REAL", "src": "F206.json"}, {"k": "seed", "v": "51", "t": "REAL", "src": "F206.json (seed)"}, {"k": "VRAM pico", "v": "3,69 GB", "t": "REAL", "src": "F206.json (peak_vram_bytes)"}, {"k": "tok/s", "v": "29.869", "t": "REAL", "src": "F206.json (tokens_per_second)"}, {"k": "params", "v": "~150M (nome do checkpoint)", "t": "REAL", "src": "nome do checkpoint f19*-150m-..."}], "detalhe": {"token": {"t": "tokens", "x": "Entrada: ids do vocab (remap top-10000), seq 256 posições, batch 8 por passo.", "n": "Fonte: seq/batch dos JSONs medidos.", "f": "x = ids∈[0, vocab)", "c": "self.tok = nn.Embedding(vocab, d)"}, "emb": {"t": "tok-emb + pos-emb", "x": "nn.Embedding(vocab, d=1216) + nn.Embedding(512, d=1216) (F24: 64 ctx + 256 gerados > 256).", "n": "Fonte: ScaleLM ngpt_only (scale-loop-ablation.py).", "f": "h = tok(x)", "c": "self.tok = nn.Embedding(vocab, d)"}, "pos": {"t": "+ posição", "x": "Embedding posicional aprendido, somado ao token embedding antes do primeiro bloco.", "n": "Fonte: ScaleLM ngpt_only.", "f": "h = tok(x) + pos(t)", "c": "self.pos = nn.Embedding(512, d)  # F24: 64 ctx + 256 gerados"}, "in1": {"t": "bloco 1 (entrada)", "x": "Pré-LN → Attn(8 cabeças × 152, scale_in ngpt) → +skip → LN → FFN(1216→4864→1216, GELU) → +skip.", "n": "Fonte: Block(d, heads=8, scale_in=True) — d=1216 divisível por 8.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "self.blocks = nn.ModuleList([Block(d, heads=8, scale_in=True) × 8])"}, "in2": {"t": "bloco 2 (entrada)", "x": "Mesma estrutura do bloco 1.", "n": "Fonte: ScaleLM ngpt_only, n_in=2.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.ff = nn.Sequential(nn.Linear(d, 4·d), nn.GELU(), nn.Linear(4·d, d))"}, "rec1": {"t": "loop ι=0 · bloco recorrente 1", "x": "Os 4 blocos recorrentes ('rec') rodam 3 vezes (ι 0→3) com pesos COMPARTILHADOS entre as passadas — é o loop-count do projeto (inspiração Dory, estudada do zero). scale_in ativo (variante ngpt_only).", "n": "Fonte: ScaleLM.blocks[n_in:n_in+n_rec], n_rec=4, loop 0→3.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 0]", "c": "n_in, n_rec, n_out = 2, 4, 2  ·  loop 0→3, pesos COMPARTILHADOS"}, "rec2": {"t": "loop ι=1 · bloco recorrente 2", "x": "Mesmos pesos do bloco recorrente 2 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 1]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec3": {"t": "loop ι=2 · bloco recorrente 3", "x": "Mesmos pesos do bloco recorrente 3 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 2]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec4": {"t": "loop ι=3 · bloco recorrente 4", "x": "Mesmos pesos do bloco recorrente 4 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 3]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "out1": {"t": "bloco 7 (saída)", "x": "Bloco de saída 1 (n_out=2).", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.att = Attn(d, heads=8, scale_in=True)"}, "out2": {"t": "bloco 8 (saída)", "x": "Bloco de saída 2 — último bloco antes da LN final.", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Attn: q,k,v = Linear(d→d);  softmax(QKᵀ/√152)·V, 8 cabeças"}, "head": {"t": "LN final + head", "x": "LayerNorm(1216) → Linear(1216 → vocab) → logits por posição.", "n": "Fonte: ScaleLM.ln + ScaleLM.head.", "f": "h ← LN(h);  logits = Linear(h)", "c": "self.ln = nn.LayerNorm(d)  ·  self.head = nn.Linear(d, vocab)"}, "logits": {"t": "logits", "x": "Tensor [seq, vocab] por passo; no treino, cross-entropy contra o próximo token; na inferência, amostragem do próximo id (autoregressivo, KV cache pelos 512 de posição).", "n": "Fonte: f198-continuar.py (loss) — CE reduction=sum.", "f": "logits ∈ R^(seq×vocab)", "c": "F.cross_entropy(lg.reshape(-1, ck['vocab']).float(), y.reshape(-1))"}, "saida": {"t": "loss (treino) / próximo token (inferência)", "x": "Treino: cross-entropy + backward (setas tracejadas vermelhas). Inferência: token realimentado, KV cache evita recomputo.", "n": "Fonte: f198-continuar.py; framework de circuitos (2021).", "f": "treino: ℒ = −log p(alvo∣ctx) + backward ←   ·   inferência: argmax/amostra", "c": "loss.backward()  ·  próximo id realimentado (KV cache)"}}, "serie": [{"id": "F196", "val": "1,4258", "acc": "0.6267", "nota": "baseline historico (gate passado em F196)", "base": false}, {"id": "F197", "val": "1,4386", "acc": "0.6249", "nota": "mesma receita, seed 42 — reprovado", "base": false}, {"id": "F198b", "val": "1,4177", "acc": "0.6292", "nota": "seed 43", "base": false}, {"id": "F199", "val": "1,4134", "acc": "0.6299", "nota": "seed 44", "base": false}, {"id": "F200", "val": "1,4108", "acc": "0.6315", "nota": "seed 45", "base": false}, {"id": "F206", "val": "1,4020", "acc": "0.6350", "nota": "BASELINE (melhor medido disponível)", "base": true}], "micro": {"log": "f206c-run.log", "log_mtime": "23:09:45", "step": 16000, "loss": 1.0803, "val": 1.4036, "acc": 0.6343, "delta_val": -0.0024, "delta_acc": -0.0007, "prev_step": 8000, "resultado": {"val_loss": 1.4027, "acc": 0.6349, "seconds": 1380.6, "tokens_per_second": 29668.3, "peak_vram_bytes": 3966246912}, "gpu_mib": 458, "treino_ativo": false}, "serie_full": [{"id": "F196", "val": "1,4258", "acc": "0,6267", "steps": "88.000", "gate": 1.4589, "status": "passado", "fonte": "host:~/work/hybrid/f196-continuar.json"}, {"id": "F197", "val": "1,4386", "acc": "0,6249", "steps": "108.000", "gate": 1.4058, "status": "reprovado", "fonte": "host:~/work/hybrid/f197-continuar.json"}, {"id": "F198b", "val": "1,4177", "acc": "0,6292", "steps": "108.000", "gate": 1.4058, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f198b-seed43.json"}, {"id": "F199", "val": "1,4134", "acc": "0,6299", "steps": "128.000", "gate": 1.3977, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f199-melhor.json"}, {"id": "F200", "val": "1,4108", "acc": "0,6315", "steps": "148.000", "gate": 1.4104, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f200-incremental.json"}, {"id": "F201", "val": "1,4120", "acc": "0,6316", "steps": "148.000", "gate": 1.4104, "status": "reprovado", "fonte": "host:~/work/hybrid/f201-modelo.json"}, {"id": "F202", "val": "1,4088", "acc": "0,6327", "steps": "168.000", "gate": 1.4088, "status": "passado", "fonte": "host:~/work/hybrid/f202-modelo.json"}, {"id": "F203", "val": "1,4073", "acc": "0,6331", "steps": "188.000", "gate": 1.4058, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f203-modelo.json"}, {"id": "F204", "val": "1,4069", "acc": "0,6335", "steps": "208.000", "gate": 1.4043, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f204-modelo.json"}, {"id": "F205", "val": "1,4051", "acc": "0,6337", "steps": "228.000", "gate": 1.4039, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f205-modelo.json"}, {"id": "F206", "val": "1,4020", "acc": "0,6350", "steps": "248.000", "gate": 1.4021, "status": "passado", "fonte": "host:~/work/hybrid/f206-modelo.json"}, {"id": "F206c", "val": "1,4027", "acc": "0,6349", "steps": "248.000", "gate": 1.4021, "status": "pre-registrado", "fonte": "host:~/work/hybrid/f206c-modelo.json"}], "ruido": 0.0012, "regra_ruido": "banda = val_loss +/- piso; ganho dentro do ruido se |delta| <= piso; marcadores de gate lidos dos JSONs e do lab-facts", "gate_atual": "val<=1,4021 e acc>=0,6337 e acumulado F196-val>=0,015", "frente_viva": ["F198-modelo-108k"]};
+window.MACH_ARCH={"titulo": "ScaleLM ngpt_only · baseline F206 (seed 51)", "ts": "29/11 02:44Z", "arch": {"token": "256 × 8 ids", "emb": "vocab→1.216", "pos": "512→1.216", "in1": "d=1.216", "in2": "d=1.216", "rec1": "ι=0", "rec2": "ι=1", "rec3": "ι=2", "rec4": "ι=3", "out1": "d=1.216", "out2": "d=1.216", "head": "LN → linear", "logits": "vocab", "loss": "CE", "decode": "argmax/amostra"}, "medidos": [{"k": "d_model", "v": "1.216", "t": "REAL", "src": "F206.json (d)"}, {"k": "blocos", "v": "8 = 2 + 4(loop ×3) + 2", "t": "CONCEITUAL", "src": "ScaleLM ngpt_only: n_in=2, n_rec=4, n_out=2"}, {"k": "cabeças", "v": "8 (dh=152)", "t": "DERIVADO", "src": "código fixa heads=8 (divisor de d); dh=152 = 1216/8"}, {"k": "seq", "v": "256", "t": "REAL", "src": "F206.json (seq)"}, {"k": "batch", "v": "8", "t": "REAL", "src": "F206.json (batch)"}, {"k": "passos", "v": "248.000", "t": "REAL", "src": "F206.json (total_steps)"}, {"k": "tokens vistos", "v": "469.429.994", "t": "REAL", "src": "f19*/f20*-run.log (\"tokens\")"}, {"k": "val_loss", "v": "1,4020", "t": "REAL", "src": "F206.json"}, {"k": "acc", "v": "0.6350", "t": "REAL", "src": "F206.json"}, {"k": "seed", "v": "51", "t": "REAL", "src": "F206.json (seed)"}, {"k": "VRAM pico", "v": "3,69 GB", "t": "REAL", "src": "F206.json (peak_vram_bytes)"}, {"k": "tok/s", "v": "29.869", "t": "REAL", "src": "F206.json (tokens_per_second)"}, {"k": "params", "v": "~150M (nome do checkpoint)", "t": "REAL", "src": "nome do checkpoint f19*-150m-..."}], "detalhe": {"token": {"t": "tokens", "x": "Entrada: ids do vocab (remap top-10000), seq 256 posições, batch 8 por passo.", "n": "Fonte: seq/batch dos JSONs medidos.", "f": "x = ids∈[0, vocab)", "c": "self.tok = nn.Embedding(vocab, d)"}, "emb": {"t": "tok-emb + pos-emb", "x": "nn.Embedding(vocab, d=1216) + nn.Embedding(512, d=1216) (F24: 64 ctx + 256 gerados > 256).", "n": "Fonte: ScaleLM ngpt_only (scale-loop-ablation.py).", "f": "h = tok(x)", "c": "self.tok = nn.Embedding(vocab, d)"}, "pos": {"t": "+ posição", "x": "Embedding posicional aprendido, somado ao token embedding antes do primeiro bloco.", "n": "Fonte: ScaleLM ngpt_only.", "f": "h = tok(x) + pos(t)", "c": "self.pos = nn.Embedding(512, d)  # F24: 64 ctx + 256 gerados"}, "in1": {"t": "bloco 1 (entrada)", "x": "Pré-LN → Attn(8 cabeças × 152, scale_in ngpt) → +skip → LN → FFN(1216→4864→1216, GELU) → +skip.", "n": "Fonte: Block(d, heads=8, scale_in=True) — d=1216 divisível por 8.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "self.blocks = nn.ModuleList([Block(d, heads=8, scale_in=True) × 8])"}, "in2": {"t": "bloco 2 (entrada)", "x": "Mesma estrutura do bloco 1.", "n": "Fonte: ScaleLM ngpt_only, n_in=2.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.ff = nn.Sequential(nn.Linear(d, 4·d), nn.GELU(), nn.Linear(4·d, d))"}, "rec1": {"t": "loop ι=0 · bloco recorrente 1", "x": "Os 4 blocos recorrentes ('rec') rodam 3 vezes (ι 0→3) com pesos COMPARTILHADOS entre as passadas — é o loop-count do projeto (inspiração Dory, estudada do zero). scale_in ativo (variante ngpt_only).", "n": "Fonte: ScaleLM.blocks[n_in:n_in+n_rec], n_rec=4, loop 0→3.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 0]", "c": "n_in, n_rec, n_out = 2, 4, 2  ·  loop 0→3, pesos COMPARTILHADOS"}, "rec2": {"t": "loop ι=1 · bloco recorrente 2", "x": "Mesmos pesos do bloco recorrente 2 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 1]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec3": {"t": "loop ι=2 · bloco recorrente 3", "x": "Mesmos pesos do bloco recorrente 3 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 2]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec4": {"t": "loop ι=3 · bloco recorrente 4", "x": "Mesmos pesos do bloco recorrente 4 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 3]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "out1": {"t": "bloco 7 (saída)", "x": "Bloco de saída 1 (n_out=2).", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.att = Attn(d, heads=8, scale_in=True)"}, "out2": {"t": "bloco 8 (saída)", "x": "Bloco de saída 2 — último bloco antes da LN final.", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Attn: q,k,v = Linear(d→d);  softmax(QKᵀ/√152)·V, 8 cabeças"}, "head": {"t": "LN final + head", "x": "LayerNorm(1216) → Linear(1216 → vocab) → logits por posição.", "n": "Fonte: ScaleLM.ln + ScaleLM.head.", "f": "h ← LN(h);  logits = Linear(h)", "c": "self.ln = nn.LayerNorm(d)  ·  self.head = nn.Linear(d, vocab)"}, "logits": {"t": "logits", "x": "Tensor [seq, vocab] por passo; no treino, cross-entropy contra o próximo token; na inferência, amostragem do próximo id (autoregressivo, KV cache pelos 512 de posição).", "n": "Fonte: f198-continuar.py (loss) — CE reduction=sum.", "f": "logits ∈ R^(seq×vocab)", "c": "F.cross_entropy(lg.reshape(-1, ck['vocab']).float(), y.reshape(-1))"}, "saida": {"t": "loss (treino) / próximo token (inferência)", "x": "Treino: cross-entropy + backward (setas tracejadas vermelhas). Inferência: token realimentado, KV cache evita recomputo.", "n": "Fonte: f198-continuar.py; framework de circuitos (2021).", "f": "treino: ℒ = −log p(alvo∣ctx) + backward ←   ·   inferência: argmax/amostra", "c": "loss.backward()  ·  próximo id realimentado (KV cache)"}}, "serie": [{"id": "F196", "val": "1,4258", "acc": "0.6267", "nota": "baseline historico (gate passado em F196)", "base": false}, {"id": "F197", "val": "1,4386", "acc": "0.6249", "nota": "mesma receita, seed 42 — reprovado", "base": false}, {"id": "F198b", "val": "1,4177", "acc": "0.6292", "nota": "seed 43", "base": false}, {"id": "F199", "val": "1,4134", "acc": "0.6299", "nota": "seed 44", "base": false}, {"id": "F200", "val": "1,4108", "acc": "0.6315", "nota": "seed 45", "base": false}, {"id": "F206", "val": "1,4020", "acc": "0.6350", "nota": "BASELINE (melhor medido disponível)", "base": true}], "micro": {"log": "f206c-run.log", "log_mtime": "23:09:45", "step": 16000, "loss": 1.0803, "val": 1.4036, "acc": 0.6343, "delta_val": -0.0024, "delta_acc": -0.0007, "prev_step": 8000, "resultado": {"val_loss": 1.4027, "acc": 0.6349, "seconds": 1380.6, "tokens_per_second": 29668.3, "peak_vram_bytes": 3966246912}, "gpu_mib": 458, "treino_ativo": false}, "serie_full": [{"id": "F196", "val": "1,4258", "acc": "0,6267", "steps": "88.000", "gate": 1.4589, "status": "passado", "fonte": "host:~/work/hybrid/f196-continuar.json"}, {"id": "F197", "val": "1,4386", "acc": "0,6249", "steps": "108.000", "gate": 1.4058, "status": "reprovado", "fonte": "host:~/work/hybrid/f197-continuar.json"}, {"id": "F198b", "val": "1,4177", "acc": "0,6292", "steps": "108.000", "gate": 1.4058, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f198b-seed43.json"}, {"id": "F199", "val": "1,4134", "acc": "0,6299", "steps": "128.000", "gate": 1.3977, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f199-melhor.json"}, {"id": "F200", "val": "1,4108", "acc": "0,6315", "steps": "148.000", "gate": 1.4104, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f200-incremental.json"}, {"id": "F201", "val": "1,4120", "acc": "0,6316", "steps": "148.000", "gate": 1.4104, "status": "reprovado", "fonte": "host:~/work/hybrid/f201-modelo.json"}, {"id": "F202", "val": "1,4088", "acc": "0,6327", "steps": "168.000", "gate": 1.4088, "status": "passado", "fonte": "host:~/work/hybrid/f202-modelo.json"}, {"id": "F203", "val": "1,4073", "acc": "0,6331", "steps": "188.000", "gate": 1.4058, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f203-modelo.json"}, {"id": "F204", "val": "1,4069", "acc": "0,6335", "steps": "208.000", "gate": 1.4043, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f204-modelo.json"}, {"id": "F205", "val": "1,4051", "acc": "0,6337", "steps": "228.000", "gate": 1.4039, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f205-modelo.json"}, {"id": "F206", "val": "1,4020", "acc": "0,6350", "steps": "248.000", "gate": 1.4021, "status": "passado", "fonte": "host:~/work/hybrid/f206-modelo.json"}, {"id": "F206c", "val": "1,4027", "acc": "0,6349", "steps": "248.000", "gate": 1.4021, "status": "pre-registrado", "fonte": "host:~/work/hybrid/f206c-modelo.json"}], "ruido": 0.0012, "regra_ruido": "banda = val_loss +/- piso; ganho dentro do ruido se |delta| <= piso; marcadores de gate lidos dos JSONs e do lab-facts", "gate_atual": "val<=1,4021 e acc>=0,6337 e acumulado F196-val>=0,015", "frente_viva": ["F198-modelo-108k"]};
 </script>
 <script>
 /* Lab Arch — arquitetura REAL do modelo em 2D, medida e explicável.
@@ -2703,6 +2741,19 @@ function micro() {
         var el = nos[k] || document.getElementById(k);
         if (el) { body.appendChild(el); }
       });
+      // fusao da duplicata: meu diagrama 2D vira <details> DEFINITIVO — o
+      // caminho principal fica so o que mostra progresso (nascer -> vivo) e as
+      // maquinas 2D/3D DELES (que sao as boas, preservadas).
+      var ma = document.getElementById('machArch');
+      if (ma && ma.tagName !== 'DETAILS' && !(ma.closest && ma.closest('details'))) {
+        var dj = document.createElement('details');
+        var smj = document.createElement('summary');
+        smj.textContent = 'Diagrama 2D detalhado (tokens >> memoria >> pensar >> resposta) — clique para abrir';
+        smj.style.cssText = 'cursor:pointer;color:#8b949e;font-size:12px;padding:6px';
+        ma.parentNode.insertBefore(dj, ma);
+        dj.appendChild(smj);
+        dj.appendChild(ma);
+      }
       // simplifica titulos longos
       var simplicos = { 'maquina': 'A MÁQUINA (como o modelo pensa)',
                         'lab3d': 'A MÁQUINA EM 3D (gire com o mouse)' };
