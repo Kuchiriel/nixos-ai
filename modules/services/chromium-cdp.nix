@@ -16,6 +16,11 @@ in
       default = "nixos";
       description = "Usuário dono do perfil e da sessão gráfica.";
     };
+    uid = lib.mkOption {
+      type = lib.types.int;
+      default = 1000;
+      description = "UID do usuário; usado nos caminhos do XDG/D-Bus runtime.";
+    };
     port = lib.mkOption {
       type = lib.types.int;
       default = 9223;
@@ -49,9 +54,9 @@ in
         # Este browser dedicado não depende dos serviços do system bus:
         # encaminhar as duas conexões ao bus do próprio usuário isola-o
         # da rajada do Avahi sem desligar áudio, rede ou o Chromium do dono.
-        XDG_RUNTIME_DIR = "/run/user/%U";
-        DBUS_SESSION_BUS_ADDRESS = "unix:path=/run/user/%U/bus";
-        DBUS_SYSTEM_BUS_ADDRESS = "unix:path=/run/user/%U/bus";
+        XDG_RUNTIME_DIR = "/run/user/${toString cfg.uid}";
+        DBUS_SESSION_BUS_ADDRESS = "unix:path=/run/user/${toString cfg.uid}/bus";
+        DBUS_SYSTEM_BUS_ADDRESS = "unix:path=/run/user/${toString cfg.uid}/bus";
       };
       # Áudio INTENCIONALMENTE ativo: o dono usa o playback do browser dos
       # agentes pra auditar os wavs gerados (TTS, fish, etc.). NÃO adicionar

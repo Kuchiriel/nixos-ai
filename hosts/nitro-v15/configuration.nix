@@ -21,6 +21,7 @@
   services.charger-watch.user = user;
   services.chromium-cdp.enable = true;   # browser dos agentes (CDP :9223)
   services.chromium-cdp.user = user;
+  services.chromium-cdp.uid = 1000;
   # jarvis-notify/focus DESLIGADOS (12/10, IMP-017): units em crash-loop
   # (273+ restarts) chamando `jarvis watch` / `jarvis focus-daemon`,
   # subcomandos com função pronta mas NUNCA registrados no argparse
