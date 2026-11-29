@@ -31,7 +31,7 @@ def main() -> int:
     cfg = replace(Config(), qdrant_collection_code="lab_measurements")
     idx = HybridIndexer(cfg)
     idx.ensure_collection()
-    files = sorted((DST / "docs").glob("*2026-11-28*.md"))
+    files = sorted(set((DST / "docs").glob("*2026-11-28*.md")) | set((DST / "docs").glob("*2026-11-29*.md")))
     n = 0
     fails = []
     for f in files:
