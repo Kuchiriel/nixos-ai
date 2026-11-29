@@ -30,6 +30,11 @@
   function x(i) { return MARGEM + i * SLOT; }
 
   // ---- slots do fluxo (fileira 1) ----------------------------------------
+  var SIMPLES = { token:'TOKENS', emb:'MEMÓRIA', pos:'POSIÇÃO',
+    in1:'PENSAR', in2:'PENSAR', rec1:'PENSAR +', rec2:'PENSAR +',
+    rec3:'PENSAR +', rec4:'PENSAR +', out1:'PENSAR', out2:'PENSAR',
+    head:'RESPOSTA', logits:'RESPOSTA', saida:'RESPOSTA' };
+
   var slots = [
     { k: 'token', t: 'tokens', c: COR.inp },
     { k: 'emb', t: 'tok-emb', c: COR.inp },
@@ -89,11 +94,11 @@
 
   function caixa(s) {
     var xx = slotX[s.k];
-    return '<g data-part="' + s.k + '" style="cursor:pointer">'
+    return '<g data-part="' + s.k + '" style="cursor:pointer"><title>' + esc(s.t) + '</title>'
       + '<rect x="' + xx + '" y="' + Y + '" width="' + BW + '" height="' + BH
       + '" rx="7" fill="' + COR.card + '" stroke="' + s.c + '" stroke-width="1.4"/>'
       + '<text x="' + (xx + BW / 2) + '" y="' + (Y + 24) + '" text-anchor="middle" '
-      + 'font-size="11" fill="' + COR.txt + '">' + esc(s.t) + '</text>'
+      + 'font-size="11" fill="' + COR.txt + '">' + esc(SIMPLES[s.k] || s.t) + '</text>'
       + (s.k === 'token' || s.k === 'emb'
          ? gradeGeometria(s.k)
          : '<text x="' + (xx + BW / 2) + '" y="' + (Y + 40) + '" text-anchor="middle" '
@@ -271,6 +276,25 @@ function tokensBar() {
       + COR.loop + ';border-radius:4px;transition:width 1.5s ease"></div></div></div>';
   }
 
+function semaforo() {
+  var m = D.micro || {};
+  var d = m.delta_val, r = D.ruido || 0;
+  if (d === undefined || !r) { return ''; }
+  var estado, cor;
+  if (d < -r) { estado = 'MELHORANDO'; cor = COR.acc; }
+  else if (d > r) { estado = 'PIORANDO'; cor = COR.grad; }
+  else { estado = 'NA MESMA'; cor = COR.head; }
+  var sinal = d > 0 ? '+' : '';
+  return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;'
+    + 'background:' + COR.bg + ';border:1px solid ' + cor + ';border-radius:10px;'
+    + 'padding:8px 14px"><span style="width:14px;height:14px;border-radius:50%;'
+    + 'background:' + cor + ';box-shadow:0 0 8px ' + cor + ';display:inline-block"></span>'
+    + '<b style="color:' + cor + ';font-size:15px">' + estado + '</b>'
+    + '<span style="color:' + COR.sub + ';font-size:12px">val ' + sinal
+    + String(d).replace('.', ',') + ' desde o passo ' + esc(m.prev_step || '?')
+    + ' · faixa de ruído ±' + r + '</span></div>';
+}
+
 function micro() {
     var m = D.micro || {};
     if (!m.step && !m.resultado) { return ''; }
@@ -309,6 +333,8 @@ function micro() {
       + '@keyframes archLoopDash{to{stroke-dashoffset:-24}}'
       + '.archSeta{stroke-dasharray:6 4;animation:archSetaFlow 1s linear infinite}'
       + '@keyframes archSetaFlow{to{stroke-dashoffset:-20}}'
+      + '.archCelula{animation:archCelulaPulsa 2.4s ease-in-out infinite}'
+      + '@keyframes archCelulaPulsa{0%,100%{opacity:.35}50%{opacity:.9}}'
       + '@media (prefers-reduced-motion: reduce){'
       + '.archFlow,.archLoop{animation:none}}'
       + '</style>';
@@ -445,7 +471,7 @@ function micro() {
     return out;
   }
   function render() {
-    host.innerHTML = dashProgresso() +
+    host.innerHTML = dashProgresso() + semaforo() +
       + '<details style="margin-top:10px"><summary style="cursor:pointer;'
       + 'color:#8b949e;font-size:12px;padding:4px 0">Arquitetura real — '
       + esc(D.titulo) + ' · diagrama 2D, série e gate (clique para abrir)</summary>'
