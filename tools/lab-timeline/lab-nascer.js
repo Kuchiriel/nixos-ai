@@ -238,6 +238,43 @@
     return s;
   }
 
+  function kvCurva() {
+    // Curva REAL de KV (dims medidas): 2 x camadas x d x 2 bytes POR TOKEN.
+    // Cresce LINEAR com a sequencia; o loop 0->3 multiplica por 4 (1 copia
+    // por iteracao). Numero calculado, nao digitado.
+    var B = D.dims.blocos || 8, dd = D.dims.d || 1216;
+    var porTok = 2 * B * dd * 2;
+    var seqs = [256, 1024, 4096];
+    var modos = [{ n: 'kv_last (1 copia)', m: 1, c: COR.acc },
+                 { n: 'per_loop (4 copias do loop 0-3)', m: 4, c: COR.res }];
+    var maxV = porTok * 4096 * 4;
+    var W2 = 460, BH2 = 16, GAP = 7;
+    var H2 = seqs.length * 2 * (BH2 + GAP) + 34;
+    var s = '<svg viewBox="0 0 ' + W2 + ' ' + H2 + '" width="100%" style="max-width:460px;display:block">';
+    var y = 10;
+    seqs.forEach(function (q) {
+      modos.forEach(function (mo, mi) {
+        var v = porTok * q * mo.m;
+        var w = Math.max(2, (v / maxV) * (W2 - 150));
+        var mb = (v / 1048576).toFixed(1).replace('.', ',');
+        s += '<g style="cursor:default"><title>seq ' + q + ' · ' + mo.n + ': '
+          + (v / 1048576).toFixed(1).replace('.', ',') + ' MiB ('
+          + (porTok / 1024).toFixed(1).replace('.', ',') + ' KiB x ' + q + ' tokens'
+          + (mo.m > 1 ? ' x 4 copias do loop' : '') + ')</title>'
+          + '<text x="0" y="' + (y + BH2 - 4) + '" font-size="10" fill="' + COR.sub + '">'
+          + (mi ? '' : q + ' tok') + '</text>'
+          + '<rect x="52" y="' + y + '" width="' + w + '" height="' + BH2 + '" rx="3" fill="'
+          + mo.c + '" opacity="' + (mi ? 0.75 : 1) + '"/>'
+          + '<text x="' + (56 + w) + '" y="' + (y + BH2 - 4) + '" font-size="10" fill="'
+          + COR.txt + '">' + mb + ' MiB</text></g>';
+        y += BH2 + GAP;
+      });
+    });
+    s += '<text x="52" y="' + (H2 - 4) + '" font-size="9" fill="' + COR.sub + '">'
+      + 'verde = kv_last · laranja = per_loop (4x) · barra = memoria em MiB</text></svg>';
+    return s;
+  }
+
   function cenaVivo() {
     var a = (D.amostras || [])[0];
     if (!a) { return ''; }
@@ -311,7 +348,11 @@
       + '<div style="margin-top:6px;font-size:10px;color:' + COR.sub + '">'
       + 'fórmula real do KV: 2 × ' + D.dims.blocos + ' blocos × d=' + D.dims.d + ' × n_tokens × 2 bytes '
       + '→ ' + (kvBytes(256) / 1048576).toFixed(1) + ' MB com a sequência cheia (256) · '
-      + msPorToken + ' ms por token (medido)</div></div>';
+      + msPorToken + ' ms por token (medido)</div>'
+      + '<div id="vvKvCurva" style="margin-top:10px">'
+      + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:4px">'
+      + 'QUANTO O MODELO LEMBRA (KV cache real — cresce LINEAR com a sequencia; '
+      + 'o loop 0→3 guarda 1 copia por iteracao = 4x):</div>' + kvCurva() + '</div></div>';
   }
 
   /* ---- motor do vivo ---- */

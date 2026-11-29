@@ -133,6 +133,34 @@ def greedy(txt, voc):
     return out
 
 
+
+def recolher_texto(html: str) -> str:
+    """Sem JS, a pagina crua mostrava 'muito texto' (Roteiro/Historico) e o
+    painel A/B (veredicto e do smith, nao do dono). Embrulha em <details>
+    DIRETO no HTML (server-side) — funciona sem JavaScript."""
+    import re as _re
+    alvos = [
+        ('Roteiro', 'Roteiro (hipoteses, nao medido) — clique para ver'),
+        ('Histórico', 'Historico completo (F1 → F206c) — clique para ver'),
+        ('Comparar arquiteturas A/B', 'A/B de textos — julgamento do smith (o dono nao vota) — clique para ver'),
+    ]
+    for chave, resumo in alvos:
+        padrao = _re.compile(
+            r'(<section style="margin:22px 0[^"]*"[^>]*>\s*<h2[^>]*>[^<]*'
+            + _re.escape(chave) + r'[\s\S]*?</section>)', _re.M)
+        m = padrao.search(html)
+        if not m:
+            continue
+        sec = m.group(1)
+        if '<details' in sec[:30]:
+            continue
+        Nova = '<details style="margin:22px 0"><summary style="cursor:pointer;' \
+                     'color:#8b949e;font-size:12px;padding:6px">' + resumo \
+                     + '</summary>' + sec + '</details>'
+        html = html[:m.start()] + Nova + html[m.end():]
+    return html
+
+
 def main():
     global VOCAB
     dry = '--dry-run' in sys.argv
@@ -174,6 +202,7 @@ def main():
     except Exception:
         est = ''
     html = IDX.read_text(encoding='utf-8', errors='ignore')
+    html = recolher_texto(html)
     bloco = (BEGIN + '\n<div id="labNascer" class="card" style="margin:14px 0">'
              + est + '</div>\n<script>\n' + js + '\n</script>\n' + END)
     if BEGIN in html:
