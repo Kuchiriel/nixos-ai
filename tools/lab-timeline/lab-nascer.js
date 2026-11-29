@@ -24,15 +24,17 @@
   // Cada fase da pesquisa vira uma "criatura": raiz proporcional a params,
   // cor pelo val medido (verde=baixo, vermelho=alto), pulsa enquanto vive.
   var serie = (D.serie || []).filter(function (s) { return s.params && s.val; });
-  function corVal(v, vmin, vmax) {
-    var t = (v - vmin) / Math.max(0.0001, vmax - vmin);
-    t = Math.max(0, Math.min(1, t));
-    return 'hsl(' + Math.round(120 - 120 * t) + ',70%,' + Math.round(28 + 22 * t) + '%)';
+  function corDelta(d, ruido) {
+    // ligado ao RUIDO medido: dentro da faixa = cinza (nao saltou),
+    // melhorou alem = verde, piorou alem = vermelho.
+    if (d === null) { return COR.head; }
+    if (Math.abs(d) < ruido) { return '#6e7681'; }
+    return d < 0 ? COR.acc : '#f85149';
   }
   function cenaNascer() {
     if (!serie.length) { return ''; }
-    var vals = serie.map(function (s) { return s.val; });
-    var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals);
+    var ruido = D.ruido || 0.0012;
+    var ant = null;
     var W = 900, H = 210, padL = 30, padR = 10;
     var i = 0;
     var pts = serie.map(function (s) {
@@ -62,9 +64,14 @@
         + 'stroke="' + COR.linha + '" stroke-width="1" stroke-dasharray="2 3"/>';
     });
     pts.forEach(function (p) {
-      var c = corVal(p.s.val, vmin, vmax);
+      var d = ant === null ? null : p.s.val - ant;
+      ant = p.s.val;
+      var c = corDelta(d, ruido);
+      var dTxt = d === null ? 'primeira medida' : (d < 0 ? '↓ ' : '↑ ')
+        + Math.abs(d).toFixed(4).replace('.', ',')
+        + (Math.abs(d) < ruido ? ' (dentro da faixa de ruído ±' + ruido + ')' : ' (ALÉM do ruído)');
       svg += '<g class="fase" data-n="' + p.nasc + '" style="cursor:pointer">'
-        + '<title>' + esc(p.s.date + ' · ' + p.s.label + ' · val ' + p.s.val + ' · acc ' + p.s.acc
+        + '<title>' + esc(p.s.date + ' · ' + p.s.label + ' · val ' + p.s.val + ' · ' + dTxt + ' · acc ' + p.s.acc
           + ' · ' + p.s.params + 'M params · ' + p.s.steps + ' passos · ' + p.s.corpus) + '</title>'
         + '<circle cx="' + p.x + '" cy="' + p.y + '" r="' + p.r + '" fill="' + c + '" opacity="0.9"/>'
         + '<circle class="nzPulsa" cx="' + p.x + '" cy="' + p.y + '" r="' + (p.r + 5) + '" '
@@ -187,6 +194,30 @@
   // Decode real: tokens das amostras medidas (f52). KV cache CRESCENDO com
   // formula real (2 x blocos x d x n x 2bytes). Atencao: forma real, valores
   // deduzidos (marcado). Relogio: tokens/s medidos.
+  function atencaoGrade() {
+    // Forma REAL da atencao (causal: so olha o passado, triangular) com valores
+    // DEDUZIDOS (decaimento tipico) — marcados, nunca apresentados como medidos.
+    var N = 16;
+    var cel = 15, W2 = N * cel + 40;
+    var s = '<svg viewBox="0 0 ' + W2 + ' ' + (N * cel + 24) + '" width="100%" '
+      + 'style="max-width:300px;display:block">';
+    for (var i = 0; i < N; i++) {
+      for (var j = 0; j < N; j++) {
+        if (j > i) { continue; } // causal: nada de futuro
+        var dist = i - j;
+        var heat = Math.max(0, 1 - dist / 9) * 0.65 + (dist === 0 ? 0.35 : 0);
+        var r = Math.round(22 + 210 * heat), g = Math.round(27 + 130 * heat), b = Math.round(35 + 40 * heat);
+        s += '<rect data-att="' + i + '" x="' + (30 + j * cel) + '" y="' + (12 + i * cel)
+          + '" width="' + (cel - 1) + '" height="' + (cel - 1) + '" rx="2" fill="rgb('
+          + r + ',' + g + ',' + b + ')" opacity="0.9"><title>token ' + i
+          + ' olhando o token ' + j + ' (distância ' + dist + ') — DEDUZIDO</title></rect>';
+      }
+    }
+    s += '<text x="4" y="' + (N * cel + 18) + '" font-size="9" fill="' + COR.sub + '">'
+      + 'atenção (forma real, valores deduzidos)</text></svg>';
+    return s;
+  }
+
   function cenaVivo() {
     var a = (D.amostras || [])[0];
     if (!a) { return ''; }
@@ -246,7 +277,9 @@
       + COR.linha + ';border-radius:6px;padding:5px 12px;font-size:12px;cursor:pointer">outra amostra</button>'
       + '<span style="font-size:11px;color:' + COR.sub + '">KV cache: <b id="vvKv">0</b> · atenção: forma real, '
       + 'valores deduzidos</span></div>'
-      + '<div id="vvCels" style="margin-top:8px">' + celulas + '</div>'
+      + '<div style="display:flex;gap:14px;align-items:flex-start;margin-top:8px;flex-wrap:wrap">'
+      + '<div id="vvAtencao">' + atencaoGrade() + '</div>'
+      + '<div id="vvCels" style="flex:1;min-width:260px">' + celulas + '</div></div>'
       + '<div style="margin-top:6px;font-size:10px;color:' + COR.sub + '">'
       + 'fórmula real do KV: 2 × ' + D.dims.blocos + ' blocos × d=' + D.dims.d + ' × n_tokens × 2 bytes '
       + '→ ' + (kvBytes(256) / 1048576).toFixed(1) + ' MB com a sequência cheia (256) · '
@@ -269,6 +302,11 @@
       + '<span style="color:' + COR.acc + '▌</span>';
     ST.innerHTML = '<span style="color:' + COR.acc + '● pensando…</span> token ' + n + '/' + a.tokens.length
       + ' · ' + (1000 / D.dims.tok_s * n / 1000).toFixed(2) + 's de inferência real';
+    // esteira de atencao: linha do token atual acende (16 celulas = 60 tokens)
+    var lin = Math.min(15, Math.floor((n - 1) / 4));
+    document.querySelectorAll('[data-att]').forEach(function (r) {
+      r.style.opacity = (r.getAttribute('data-att') === String(lin)) ? '1' : '0.28';
+    });
     var kv = 2 * D.dims.blocos * D.dims.d * (n + 6) * 2; // +6 do prompt
     if (KV) { KV.textContent = (kv / 1048576).toFixed(1) + ' MB'; }
     // acende celula + seta do fluxo
