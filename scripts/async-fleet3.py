@@ -21,6 +21,13 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'F204-modelo-continuo',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/f204-modelo.json'),
+        'task': 'improver-termux-fast: termux/F204-modelo-continuo',
+        'reason': 'F204: aguardando seed49 20k passos desde F203 1,4073; gate 1,4043/0,6331/acumulado>=0,015',
+    },
+    {
         'id': 'F203-modelo-continuo',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/f203-modelo.json'),
