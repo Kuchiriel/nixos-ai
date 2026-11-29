@@ -977,7 +977,7 @@ var STATIC_MIME = { '.js': 'text/javascript', '.json': 'application/json',
                     '.html': 'text/html', '.css': 'text/css' };
 if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
   var __ext = Object.keys(STATIC_MIME).find(function (e) { return url.pathname.endsWith(e); });
-  var __f = url.pathname.replace(/^\/lab\//, '/').replace(/^\//, '');
+  var __f = url.pathname.replace(/^\/hub\/lab\//, '/').replace(/^\/lab\//, '/').replace(/^\//, '');
   var __ok = ['mach-stages.generated.js', 'mach-stages.generated.json', 'lab3d.js',
               'lab-live.js', 'mach-arch.generated.js', 'mach-ab.generated.js',
               'mobile-controls.js', 'check-audit-detail.js',
@@ -1019,7 +1019,7 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
     } catch { return send(404, 'lab lite ausente'); }
   }
 
-  if (req.method === 'GET' && (url.pathname === '/lab' || url.pathname === '/lab/' || url.pathname === '/lab/index.html')) {
+  if (req.method === 'GET' && (url.pathname === '/lab' || url.pathname === '/lab/' || url.pathname === '/lab/index.html' || url.pathname === '/hub/lab' || url.pathname === '/hub/lab/' || url.pathname === '/hub/lab/index.html')) {
     try {
       const lab = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/index.html', 'utf8');
       // sem cache: aba velja na TV nunca mais mostrar versao velha (28/11? nao — 29/11 02:50Z, cobrado pelo dono)
