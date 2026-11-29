@@ -970,7 +970,10 @@ async function handler(req, res) {
   if (req.method === 'GET' && (url.pathname === '/lab' || url.pathname === '/lab/')) {
     try {
       const lab = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/index.html', 'utf8');
-      return send(200, lab);
+      // sem cache: aba velja na TV nunca mais mostrar versao velha (28/11? nao — 29/11 02:50Z, cobrado pelo dono)
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store, must-revalidate', 'Pragma': 'no-cache' });
+      return res.end(lab);
     } catch { return send(404, 'lab dashboard ausente'); }
   }
   if (req.method === 'GET' && url.pathname === '/') {
