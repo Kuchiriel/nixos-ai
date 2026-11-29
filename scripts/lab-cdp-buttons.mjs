@@ -229,9 +229,11 @@ try {
               context: (found.parentElement?.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 600),
             });
             const before = state();
+            const clickStartedAt = performance.now();
             found.click();
+            const clickMs = performance.now() - clickStartedAt;
             const after = state();
-            return { status: 'clicked', x: 0, y: 0, before, after };
+            return { status: 'clicked', x: 0, y: 0, before, after, clickMs };
           `));
           if (snap?.missing) {
             results.push({ ...item, outcome: "missingAtClick", click, responded: false, stateBefore: null, stateAfter: null, errors: [] });
@@ -244,6 +246,7 @@ try {
               outcome: "clicked",
               click,
               responded: JSON.stringify(snap.before) !== JSON.stringify(snap.after),
+              action_ms: snap.clickMs,
               stateBefore: snap.before,
               stateAfter: snap.after,
               errors: consoleErrors(c.events, errorStart),
@@ -283,6 +286,7 @@ try {
             context: (found.parentElement?.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 600),
           };
         `));
+        const actionStartedAt = performance.now();
         if (clickMethod === "runtime") {
           await evaluate(c, withControl(item.baseKey, item.occurrence, `found.click(); return true;`));
         } else {
@@ -291,6 +295,7 @@ try {
           await c.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: pos.x, y: pos.y, button: "left", clickCount: 1 });
         }
         await new Promise((resolve) => setTimeout(resolve, clickDelayMs));
+        const actionMs = performance.now() - actionStartedAt;
         const stateAfter = await evaluate(c, withControl(item.baseKey, item.occurrence, `
           return {
             activeId: document.activeElement?.id || null,
@@ -308,6 +313,7 @@ try {
           outcome: "clicked",
           click,
           responded: JSON.stringify(stateBefore) !== JSON.stringify(stateAfter),
+          action_ms: actionMs,
           stateBefore,
           stateAfter,
           errors: consoleErrors(c.events, errorStart),
@@ -342,6 +348,7 @@ try {
   const skippedDuplicates = results.filter((x) => x.outcome === "duplicateRepresentativeSkipped");
   const responded = results.filter((x) => x.responded);
   const errored = results.filter((x) => x.outcome === "error" || x.errors.length);
+  const actionTimes = results.map((x) => x.action_ms).filter((x) => Number.isFinite(x));
   const report = {
     cdp,
     url,
@@ -365,6 +372,8 @@ try {
       consoleErrorsBefore: errorsBefore.length,
       consoleErrorsAfter: errorsAfter.length,
       javascriptDialogsHandled: c.events.filter((e) => e.method === "Page.javascriptDialogOpening").length,
+      max_action_ms: actionTimes.length ? Math.max(...actionTimes) : null,
+      slow_actions_over_5s: actionTimes.filter((x) => x > 5000).length,
       linksVisible: visible.filter((x) => x.tag === "A").length,
       inputsVisible: visible.filter((x) => x.tag === "INPUT").length,
       buttonsVisible: visible.filter((x) => x.tag === "BUTTON").length,
