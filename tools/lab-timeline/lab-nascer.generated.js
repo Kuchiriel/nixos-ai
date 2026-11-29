@@ -164,6 +164,23 @@ window.LAB_NASCER={"serie": [{"date": "24/11", "label": "F10 · 10M", "d": 320, 
     }).join('');
     var vivo = D.vivo || {};
     var bat = (vivo.run && vivo.step && vivo.step < vivo.steps);
+    var pulso = '';
+    if (bat) {
+      var passo = Math.min(TOTAL, Math.max(0, vivo.step));
+      var yv = dmin;
+      for (var q = 0; q < med.length - 1; q++) {
+        if (passo >= med[q].step && passo <= med[q + 1].step) {
+          yv = deduz(med[q].val, med[q + 1].val, med[q].step, med[q + 1].step, passo);
+        }
+      }
+      if (passo >= med[med.length - 1].step) { yv = med[med.length - 1].val; }
+      pulso = '<circle class="nzPulsa" cx="' + X(passo).toFixed(1) + '" cy="' + Y(yv).toFixed(1)
+        + '" r="7" fill="none" stroke="' + COR.res + '" stroke-width="2">'
+        + '<title>assim AGORA: passo ' + passo + ' · loss ' + esc(vivo.loss)
+        + ' (posicao deduzida entre medicoes)</title></circle>'
+        + '<circle cx="' + X(passo).toFixed(1) + '" cy="' + Y(yv).toFixed(1)
+        + '" r="3.5" fill="' + COR.res + '"/>';
+    }
     var coracao = bat
       ? '<span style="color:' + COR.acc + '">● BATENDO — ' + esc(vivo.run) + ' passo ' + vivo.step
         + '/' + vivo.steps + ' · loss ' + vivo.loss + '</span>'
@@ -177,7 +194,10 @@ window.LAB_NASCER={"serie": [{"date": "24/11", "label": "F10 · 10M", "d": 320, 
       + '<span style="margin-left:auto;font-size:11px;color:' + COR.sub + '">'
       + 'medições: ' + med.length + ' · baseline F206 val=' + D.baseline + '</span></div>'
       + '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block">'
-      + grid + faixa
+      + '<style>.nzPulsa{animation:nzPulsaR 1.6s ease-in-out infinite}'
+      + '@keyframes nzPulsaR{0%,100%{opacity:.35;r:5}50%{opacity:1;r:8}}'
+      + '@media (prefers-reduced-motion: reduce){.nzPulsa{animation:none}}</style>'
+      + grid + faixa + pulso
       + '<path d="' + ded + '" fill="none" stroke="' + COR.a + '" stroke-width="1.6" '
       + 'stroke-dasharray="5 4" opacity="0.85"><title>DEDUZIDO (interpolacao exponencial entre '
       + 'medicoes — NAO e medicao)</title></path>'
@@ -281,6 +301,14 @@ window.LAB_NASCER={"serie": [{"date": "24/11", "label": "F10 · 10M", "d": 320, 
       + '<div style="display:flex;gap:14px;align-items:flex-start;margin-top:8px;flex-wrap:wrap">'
       + '<div id="vvAtencao">' + atencaoGrade() + '</div>'
       + '<div id="vvCels" style="flex:1;min-width:260px">' + celulas + '</div></div>'
+      + '<div id="vvAmostras" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px">'
+      + (D.amostras || []).map(function (am, i) {
+          return '<button data-am="' + i + '" style="background:' + COR.card + ';color:'
+            + COR.sub + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
+            + 'padding:4px 10px;font-size:11px;cursor:pointer" title="'
+            + esc(am.variant) + '">' + esc((am.prompt || 'amostra ' + i).slice(0, 28))
+            + '</button>';
+        }).join('') + '</div>'
       + '<div style="margin-top:6px;font-size:10px;color:' + COR.sub + '">'
       + 'fórmula real do KV: 2 × ' + D.dims.blocos + ' blocos × d=' + D.dims.d + ' × n_tokens × 2 bytes '
       + '→ ' + (kvBytes(256) / 1048576).toFixed(1) + ' MB com a sequência cheia (256) · '
@@ -340,26 +368,33 @@ window.LAB_NASCER={"serie": [{"date": "24/11", "label": "F10 · 10M", "d": 320, 
       clearInterval(timer);
       timer = setInterval(tickVivo, Math.max(60, Math.round(1000 / D.dims.tok_s * 6)));
     };
-    if (o) {
-      o.onclick = function () {
-        if (rodando) { return; }
-        amI++;
-        var a = tokensAmostra(amI);
-        var T = $('vvTexto');
-        if (T) { T.innerHTML = '<span style="color:' + COR.sub + '">prompt: </span>' + esc(a.prompt); }
-        document.querySelectorAll('.vvTok').forEach(function (c) {
-          var i = +c.getAttribute('data-i');
-          var tk = a.tokens[i];
-          var t = c.querySelector('text');
-          if (t) { t.textContent = tk.length > 11 ? tk.slice(0, 10) + '…' : tk; }
-          c.querySelector('title').textContent = tk + ' (token real ' + (i + 1) + ')';
-        });
-        var st = $('vvEstado');
-        if (st) { st.innerHTML = '<span style="color:' + COR.sub + '">dormindo — aperte acordar</span>'; }
-        var kv = $('vvKv');
-        if (kv) { kv.textContent = '0'; }
-      };
+    function mostraAmostra(i) {
+      amI = i;
+      var a = tokensAmostra(amI);
+      var T = $('vvTexto');
+      if (T) { T.innerHTML = '<span style="color:' + COR.sub + '">prompt: </span>' + esc(a.prompt); }
+      document.querySelectorAll('.vvTok').forEach(function (c) {
+        var k = +c.getAttribute('data-i');
+        var tk = a.tokens[k] || '';
+        var tx = c.querySelector('text');
+        if (tx) { tx.textContent = tk.length > 11 ? tk.slice(0, 10) + '…' : tk; }
+        var ti = c.querySelector('title');
+        if (ti) { ti.textContent = tk + ' (token real ' + (k + 1) + ')'; }
+        c.classList.remove('vvOn');
+      });
+      var st = $('vvEstado');
+      if (st) { st.innerHTML = '<span style="color:' + COR.sub + '">dormindo — aperte acordar</span>'; }
+      var kv = $('vvKv');
+      if (kv) { kv.textContent = '0'; }
+      document.querySelectorAll('[data-att]').forEach(function (r) { r.style.opacity = '0.28'; });
     }
+    if (o) { o.onclick = function () { if (!rodando) { mostraAmostra(amI + 1); } }; }
+    document.querySelectorAll('[data-am]').forEach(function (b) {
+      b.onclick = function () {
+        if (rodando) { return; }
+        mostraAmostra(+b.getAttribute('data-am'));
+      };
+    });
   }
 
   /* ---- replay do nascer ---- */

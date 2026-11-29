@@ -20,8 +20,22 @@ function fakeEl(id) {
   });
 }
 global.document = {
-  getElementById: function (id) { return id === 'machArch' ? fakeEl('machArch') : null; },
-  querySelectorAll: function () { return []; },
+  getElementById: function (id) {
+    var whitelist = ['machArch', 'vvPlay', 'vvOutra', 'vvTexto', 'vvEstado', 'vvKv',
+                     'nzPlay', 'nzFim', 'nzFala'];
+    return whitelist.indexOf(id) >= 0 ? fakeEl(id) : null;
+  },
+  querySelectorAll: function (sel) {
+    if (sel === '[data-am]') { return botoes; }
+    if (sel === '[data-att]') {
+      var rs = [];
+      for (var ri = 0; ri < 16; ri++) {
+        rs.push({ style: {}, getAttribute: function () { return String(ri % 16); } });
+      }
+      return rs;
+    }
+    return [];
+  },
   createElement: function () { return fakeEl('novo'); },
   head: { appendChild: function () {} },
   body: fakeEl('body')
@@ -33,18 +47,49 @@ global.EventSource = function () {
 };
 
 var D = JSON.parse(js.match(/window\.LAB_NASCER=([\s\S]*?);\n/)[1]);
+
+  // ---- infra de runtime: botoes fake PRONTOS antes do eval ----
+  var botoes = [];
+  function fakeBtn(i) {
+    return { dataset: {}, style: {}, _on: null,
+             set onclick(f) { this._on = f; }, get onclick() { return this._on; },
+             getAttribute: function (k) { return k === 'data-am' ? String(i) : '0'; },
+             classList: { add: function () {}, remove: function () {}, toggle: function () {} } };
+  }
+  var nAm = 4;
+  for (var bi = 0; bi < nAm; bi++) { botoes.push(fakeBtn(bi)); }
 var semDados = js.replace(/window\.LAB_NASCER=[\s\S]*?;\n/, '');
 try {
   eval(semDados);
   var caixa = els.machArch.children[0];
   var html = caixa ? caixa.innerHTML : '';
   var cenas = ['COMO O MODELO NASCEU', 'A RODADA NASCENDO', 'O MODELO VIVO'];
+  var pecas = ['vvAtencao', 'nzPlay', 'vvPlay', 'vvOutra', 'data-att', 'vvKv'];
   var faltando = cenas.filter(function (c) { return html.indexOf(c) < 0; });
   if (faltando.length) {
     console.log('FALTAM cenas:', faltando.join(', '));
     process.exit(1);
   }
+  var faltou = pecas.filter(function (c) { return html.indexOf(c) < 0; });
+  if (faltou.length) {
+    console.log('FALTAM pecas:', faltou.join(', '));
+    process.exit(1);
+  }
   console.log('OK 3 cenas montadas');
+  // ---- runtime: clicar no botao da amostra 1 troca o prompt ----
+  var alvo = botoes[Math.min(1, botoes.length - 1)];
+  if (alvo && alvo._on) {
+    alvo._on();
+    var out = (els['vvTexto'] || {}).innerHTML || '';
+    console.log(out.indexOf(D.amostras[1].prompt) >= 0
+      ? 'OK clique na amostra 1 trocou o prompt'
+      : 'FALHA clique nao trocou o prompt');
+    if (out.indexOf(D.amostras[1].prompt) < 0) { process.exit(1); }
+  } else {
+    console.log('FALHA handler dos botoes nao registrado');
+    process.exit(1);
+  }
+
   console.log('fases:', D.serie.length,
     '| tokens amostra:', D.amostras[0].tokens.length,
     '| rodada pts:', D.rodada.pts.length,
