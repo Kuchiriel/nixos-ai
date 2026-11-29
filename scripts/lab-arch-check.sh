@@ -71,15 +71,51 @@ sys.exit(1 if falhas else 0)
 PY
 [ $? -ne 0 ] && falhas=$((falhas + 1))
 
-# (5) idempotência do gerador (2 runs, mesmo tamanho)
+# (5) idempotência do gerador (2 runs; compara o payload estável)
+# O byte-size NÃO pode ser o critério: live-status muda durante o check
+# (frente_viva, timestamp e micro) e fazia o validator acusar regressão
+# espúria. A parte estática do painel (arquitetura, série, baseline, números)
+# precisa permanecer igual.
 s1=$(wc -c < "$IDX")
 python3 "$HOME/projects/nixos-ai/scripts/lab-arch-sync.py" >/dev/null 2>&1
+rc1=$?
 s2=$(wc -c < "$IDX")
+cp "$IDX" "$TMP.sync2"
 python3 "$HOME/projects/nixos-ai/scripts/lab-arch-sync.py" >/dev/null 2>&1
+rc2=$?
 s3=$(wc -c < "$IDX")
-{ [ "$s2" = "$s3" ]; } && ok "idempotente ($s2 = $s3 bytes)" \
-  || bad "nao idempotente ($s2 vs $s3 bytes)"
-rm -f "$TMP"
+cp "$IDX" "$TMP.sync3"
+if [ "$rc1" -eq 0 ] && [ "$rc2" -eq 0 ] && python3 - "$TMP.sync2" "$TMP.sync3" <<'PY'
+import json, pathlib, sys
+
+VOLATIL = {"ts", "micro", "frente_viva"}
+
+def payload(path):
+    raw = pathlib.Path(path).read_text(encoding="utf-8")
+    marker = "window.MACH_ARCH="
+    i = raw.find(marker)
+    if i < 0:
+        raise ValueError(f"{path}: window.MACH_ARCH ausente")
+    data, _ = json.JSONDecoder().raw_decode(raw[i + len(marker):])
+    return data
+
+a = payload(sys.argv[1])
+b = payload(sys.argv[2])
+stable_a = {k: v for k, v in a.items() if k not in VOLATIL}
+stable_b = {k: v for k, v in b.items() if k not in VOLATIL}
+if stable_a != stable_b:
+    changed = sorted(k for k in set(stable_a) | set(stable_b)
+                     if stable_a.get(k) != stable_b.get(k))
+    print("campos estáveis mudaram: " + ", ".join(changed))
+    raise SystemExit(1)
+print("payload estável igual; voláteis podem mudar")
+PY
+then
+  ok "idempotente (payload MACH_ARCH estável; bytes $s2/$s3 podem variar por live-status)"
+else
+  bad "não idempotente (sync rc=$rc1/$rc2; bytes $s2/$s3 ou payload estável mudou)"
+fi
+rm -f "$TMP" "$TMP.sync2" "$TMP.sync3"
 if [ "$falhas" -gt 0 ]; then
   echo "RESULTADO: $falhas falha(s)"; exit 1
 fi
