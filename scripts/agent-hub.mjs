@@ -968,6 +968,30 @@ async function handler(req, res) {
     }
   }
   // F30: dashboard do laboratorio do LLM do zero (servido pelo proprio hub)
+// --- estaticos do /lab (correcao 29/11 11:50Z) ---
+// CAUSA RAIZ medida: os .js irmaos do index.html (mach-stages.generated.js,
+// lab3d.js, lab-live.js, mach-arch.generated.js, ...) davam 404 no hub ->
+// 'ARCH is not defined' -> maquina 2D, linha do tempo e botoes morriam.
+// Rota generica com WHITELIST explicita (sem path traversal).
+var STATIC_MIME = { '.js': 'text/javascript', '.json': 'application/json',
+                    '.html': 'text/html', '.css': 'text/css' };
+if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
+  var __ext = Object.keys(STATIC_MIME).find(function (e) { return url.pathname.endsWith(e); });
+  var __f = url.pathname.replace(/^\//, '');
+  var __ok = ['mach-stages.generated.js', 'mach-stages.generated.json', 'lab3d.js',
+              'lab-live.js', 'mach-arch.generated.js', 'mach-ab.generated.js',
+              'mobile-controls.js', 'check-audit-detail.js',
+              'lab-nascer.generated.js', 'lab-nascer-static.html', 'data.json'];
+  if (__ext && __ok.indexOf(__f) >= 0) {
+    try {
+      var __c = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/' + __f, 'utf8');
+      res.writeHead(200, { 'Content-Type': STATIC_MIME[__ext] + '; charset=utf-8',
+        'Cache-Control': 'public, max-age=300' });
+      return res.end(__c);
+    } catch (e) { /* cai nas rotas seguintes */ }
+  }
+}
+// --- fim estaticos ---
   // three.js externalizado (ero 662KB inline = 63% da pagina); servido daqui.
   if (req.method === 'GET' && url.pathname === '/lab-three.js') {
     try {
