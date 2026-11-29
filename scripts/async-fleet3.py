@@ -21,6 +21,41 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'corpus150-controle-remap',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/corpus150-controle-modelo.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-corpus150-controle-remap',
+        'reason': 'controle pareado H1: simple-full-ids 88k vs ownremap 1.5142',
+    },
+    {
+        'id': 'corpus150-simplestories',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/corpus150-modelo.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-corpus150m-execucao',
+        'reason': 'corpus150 150M do zero em SimpleStories: gate 1,4058/0,6267',
+    },
+    {
+        'id': 'escada-controle-4p7m',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/escada-controle-4p7m.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-comparativo-4p7m-consumo',
+        'reason': 'comparativo limpo 4,7M unicos, vocab32768, gate 0,02 em 3/3',
+    },
+    {
+        'id': 'escada-fineweb-4p7m',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/escada-fineweb-4p7m.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-comparativo-4p7m-consumo',
+        'reason': 'comparativo limpo 4,7M unicos, vocab32768, gate 0,02 em 3/3',
+    },
+    {
+        'id': 'escada-controle-32768',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/escada-controle-32768.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-controle-32768-execucao',
+        'reason': 'controle do grupo vocab32768 para fechar gate da escada corpus (0,02 em 3/3)',
+    },
+    {
         'id': 'escada-fineweb',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/escada-fineweb.json'),
