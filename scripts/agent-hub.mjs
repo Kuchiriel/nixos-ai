@@ -977,7 +977,7 @@ var STATIC_MIME = { '.js': 'text/javascript', '.json': 'application/json',
                     '.html': 'text/html', '.css': 'text/css' };
 if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
   var __ext = Object.keys(STATIC_MIME).find(function (e) { return url.pathname.endsWith(e); });
-  var __f = url.pathname.replace(/^\//, '');
+  var __f = url.pathname.replace(/^\/lab\//, '/').replace(/^\//, '');
   var __ok = ['mach-stages.generated.js', 'mach-stages.generated.json', 'lab3d.js',
               'lab-live.js', 'mach-arch.generated.js', 'mach-ab.generated.js',
               'mobile-controls.js', 'check-audit-detail.js',
