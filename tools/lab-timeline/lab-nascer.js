@@ -494,6 +494,57 @@
       + 'Escala mini: não comparável ao F206 (d1216/248k).</div></div>';
   }
 
+  function cenaEscadaCorpusDin() {
+    // A ESCADA MEDIDA (dinamica): 1 curva por corpora (glob escada-*.json),
+    // ignorando smoke. Vocabs diferentes = eixos diferentes (nota honesta).
+    var C = D.escada_corpus;
+    if (!C) { return ''; }
+    var nomes = Object.keys(C);
+    if (nomes.length < 2) { return ''; }
+    var cores = [COR.sub, COR.acc, COR.loop, COR.a, COR.res];
+    var todas = [];
+    nomes.forEach(function (n) { todas = todas.concat(C[n].rows); });
+    if (!todas.length) { return ''; }
+    var ds = C[nomes[0]].rows.map(function (r) { return r.d; });
+    var vals = todas.map(function (r) { return r.val; });
+    var vmin = Math.min.apply(null, vals), vmax = Math.max.apply(null, vals);
+    var W2 = 460, H2 = 150, pad = 34;
+    function X(d) { return pad + (W2 - pad - 12) * (ds.indexOf(d) / Math.max(1, ds.length - 1)); }
+    function Y(v) { return 12 + (H2 - 30) * (1 - (v - vmin) / Math.max(0.001, vmax - vmin)); }
+    var curvas = '', legenda = '';
+    nomes.forEach(function (n, i) {
+      var c = C[n], cor = cores[i % cores.length];
+      var pts = c.rows.map(function (r) {
+        return '<circle cx="' + X(r.d).toFixed(1) + '" cy="' + Y(r.val).toFixed(1)
+          + '" r="3.5" fill="' + cor + '"><title>' + esc(n) + ' d' + r.d + ' val ' + r.val + '</title></circle>';
+      }).join('');
+      var pth = c.rows.map(function (r, k) {
+        return (k ? ' L' : 'M') + X(r.d).toFixed(1) + ' ' + Y(r.val).toFixed(1);
+      }).join('');
+      curvas += '<path d="' + pth + '" fill="none" stroke="' + cor + '" stroke-width="2.4"/>' + pts;
+      legenda += '<span style="color:' + cor + '">— ' + esc(n)
+        + (c.vocab ? ' (vocab ' + c.vocab + ')' : '') + '</span> · ';
+    });
+    var vocabs = {};
+    nomes.forEach(function (n) { if (C[n].vocab) { vocabs[C[n].vocab] = 1; } });
+    var nota = Object.keys(vocabs).length > 1
+      ? 'atenção: vocabs diferentes (' + Object.keys(vocabs).join(' vs ') + ') — eixos diferentes, comparar dentro do mesmo vocab'
+      : 'mesmo vocab — comparacao direta';
+    var eixo = ds.map(function (d) {
+      return '<text x="' + X(d).toFixed(1) + '" y="' + (H2 - 12) + '" font-size="9" fill="'
+        + COR.sub + '" text-anchor="middle">d' + d + '</text>';
+    }).join('');
+    return '<div id="vvEscadaCorpusDin" style="margin-top:10px">'
+      + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:4px">'
+      + 'A ESCADA MEDIDA — ' + nomes.length + ' corpora, mesmos passos/seed:</div>'
+      + '<svg viewBox="0 0 ' + W2 + ' ' + H2 + '" width="100%" style="max-width:460px;display:block">'
+      + eixo + curvas
+      + '<text x="' + pad + '" y="10" font-size="9" fill="' + COR.sub + '">val loss (menos = melhor)</text></svg>'
+      + '<div style="font-size:11px;margin-top:2px">' + legenda + '</div>'
+      + '<div style="font-size:11px;color:' + COR.sub + ';margin-top:2px">' + nota
+      + ' · escala mini (9600 passos), não comparável ao F206.</div></div>';
+  }
+
   function cenaVivo() {
     var a = (D.amostras || [])[0];
     if (!a) { return ''; }
@@ -576,7 +627,7 @@
       + cenaJuiz()
       + '<div id="vvLacoWrap">' + cenaLaco() + '</div>'
       + '<div id="vvEscadaWrap">' + cenaEscada() + '</div>'
-      + '<div id="vvEscadaCorpusWrap">' + cenaEscadaCorpus() + '</div></div>';
+      + '<div id="vvEscadaCorpusWrap">' + cenaEscadaCorpusDin() + '</div></div>';
   }
 
   /* ---- motor do vivo ---- */

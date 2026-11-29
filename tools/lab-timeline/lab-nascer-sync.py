@@ -276,14 +276,18 @@ def dados_escada_corpus():
     import pathlib as _pl
     base = _pl.Path.home() / 'work' / 'hybrid'
     out = {}
-    for arq, chave in (('escada-controle.json', 'controle'), ('escada-simple.json', 'ownremap')):
+    import glob as _glob
+    for path in sorted(_glob.glob(str(base / 'escada-*.json'))):
+        if 'smoke' in path or 'parcial' in path:
+            continue
         try:
-            d = json.loads((base / arq).read_text(encoding='utf-8'))
-            out[chave] = {'name': d.get('name'),
-                          'rows': [{'d': r['d'], 'val': r['val_loss'], 'acc': r['acc'],
-                                    'params': r.get('params')} for r in d.get('results', [])]}
+            d = json.loads(Path(path).read_text(encoding='utf-8'))
         except Exception:
-            pass
+            continue
+        nome = d.get('name') or Path(path).stem
+        out[nome] = {'name': nome, 'vocab': d.get('vocab'),
+                     'rows': [{'d': r['d'], 'val': r['val_loss'], 'acc': r['acc'],
+                               'params': r.get('params')} for r in d.get('results', [])]}
     return out or None
 
 
