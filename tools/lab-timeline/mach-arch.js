@@ -50,6 +50,43 @@
   var LOOP_W = 4 * SLOT - (SLOT - BW) + 12;
 
   // ---- peças do SVG --------------------------------------------------------
+  function gradeGeometria(k) {
+    // 'O imutavel vira geometria': tokens como grade proporcional real e a
+    // matriz de embedding como grade d_real. Nada digitado — dims dos medidos.
+    function med(x) {
+      var v = D.medidos && D.medidos[x];
+      return v ? (v.v !== undefined ? v.v : v) : '';
+    }
+    var nx = 0, ny = 0, cel = 2, cor = COR.inp, cellMax = 0;
+    if (k === 'token') {
+      var seq = parseInt(String(med('seq')).replace(/\D/g, ''), 10) || 256;
+      var bs = parseInt(String(med('batch')).replace(/\D/g, ''), 10) || 8;
+      nx = Math.ceil(Math.sqrt(seq));
+      ny = Math.ceil(seq / nx);
+      cel = Math.min(2.4, Math.floor(60 / nx));
+      cor = COR.inp;
+      cellMax = bs; // fileiras do batch ficam mais claras
+    } else if (k === 'emb') {
+      var d = parseInt(String(med('d_model')).replace(/\D/g, ''), 10) || 1216;
+      nx = Math.ceil(Math.sqrt(d));
+      ny = Math.ceil(d / nx);
+      cel = Math.min(1.6, Math.floor(60 / nx));
+      cor = COR.b;
+    } else { return ''; }
+    var s = '';
+    var n = 0;
+    for (var yy = 0; yy < ny && n < nx * ny; yy++) {
+      for (var xx = 0; xx < nx && n < nx * ny; xx++) {
+        var filaBatch = (k === 'token') && (yy % Math.ceil(ny / cellMax) === 0);
+        s += '<rect x="' + (xx * cel).toFixed(1) + '" y="' + (yy * cel).toFixed(1)
+          + '" width="' + (cel - 0.35).toFixed(1) + '" height="' + (cel - 0.35).toFixed(1)
+          + '" fill="' + cor + '" opacity="' + (filaBatch ? 0.95 : 0.5) + '"/>';
+        n++;
+      }
+    }
+    return '<g transform="translate(4,' + (BH - 8 - ny * cel).toFixed(1) + ')">' + s + '</g>';
+  }
+
   function caixa(s) {
     var xx = slotX[s.k];
     return '<g data-part="' + s.k + '" style="cursor:pointer">'
@@ -57,8 +94,10 @@
       + '" rx="7" fill="' + COR.card + '" stroke="' + s.c + '" stroke-width="1.4"/>'
       + '<text x="' + (xx + BW / 2) + '" y="' + (Y + 24) + '" text-anchor="middle" '
       + 'font-size="11" fill="' + COR.txt + '">' + esc(s.t) + '</text>'
-      + '<text x="' + (xx + BW / 2) + '" y="' + (Y + 40) + '" text-anchor="middle" '
-      + 'font-size="9" fill="' + COR.sub + '">' + esc(D.arch[s.k] || '') + '</text>'
+      + (s.k === 'token' || s.k === 'emb'
+         ? gradeGeometria(s.k)
+         : '<text x="' + (xx + BW / 2) + '" y="' + (Y + 40) + '" text-anchor="middle" '
+         + 'font-size="9" fill="' + COR.sub + '">' + esc(D.arch[s.k] || '') + '</text>')
       + '</g>';
   }
   function seta(x1, y1, x2, y2, cor, dash, cls) {
@@ -509,6 +548,58 @@ function micro() {
       });
     }
   }
+  // ---- redesenho da pagina (pedido do dono: 'ate uma crianca entenderia',
+  // animado, util; remover o que nao e visual). Feito por JS no meu bloco:
+  // REORDENA e SIMPLIFICA sem apagar nada (reversivel, nao quebra script).
+  function labInfantil() {
+    try {
+      var body = document.body;
+      var ordem = ['machArch', 'maquina', 'lab3d', 'galeria', 'machAB'];
+      var nos = {};
+      Array.prototype.slice.call(body.children).forEach(function (el) {
+        if (el.id && ordem.indexOf(el.id) >= 0) { nos[el.id] = el; }
+        var h2 = el.querySelector && el.querySelector('h2');
+        var txt = h2 ? (h2.textContent || '') : '';
+        if (txt.indexOf('Roteiro') >= 0) { nos.roteiro = el; }
+        if (txt.indexOf('Histórico de frentes') >= 0 || txt.indexOf('Historico de frentes') >= 0) { nos.historico = el; }
+      });
+      // some com otitulo velho (o dashboard assume)
+      Array.prototype.slice.call(body.children).forEach(function (el) {
+        if (el.tagName === 'H1') { el.style.display = 'none'; }
+        if (el.className === 'sub') { el.style.display = 'none'; }
+      });
+      // texto puro -> details recolhido
+      ['roteiro', 'historico'].forEach(function (k) {
+        var el = nos[k];
+        if (el && el.tagName !== 'DETAILS') {
+          var d = document.createElement('details');
+          var sm = document.createElement('summary');
+          sm.textContent = (k === 'roteiro' ? 'Roteiro (hipóteses, não medido) — clique para ver' : 'Histórico completo (F1→F79) — clique para ver');
+          sm.style.cssText = 'cursor:pointer;color:#8b949e;font-size:12px;padding:6px';
+          el.parentNode.insertBefore(d, el);
+          d.appendChild(sm);
+          d.appendChild(el);
+          nos[k] = d;
+        }
+      });
+      // reordena
+      ordem.concat(['roteiro', 'historico']).forEach(function (k) {
+        var el = nos[k] || (k === 'machArch' ? document.getElementById('machArch') : null);
+        if (el) { body.appendChild(el); }
+      });
+      // simplifica titulos longos
+      var simplicos = { 'maquina': 'A MÁQUINA (como o modelo pensa)',
+                        'lab3d': 'A MÁQUINA EM 3D (gire com o mouse)' };
+      Object.keys(simplicos).forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) {
+          var h2 = el.querySelector('h2');
+          if (h2) { h2.textContent = simplicos[id]; }
+        }
+      });
+    } catch (e) {}
+  }
+
   render();
   // Atalhos (padrao AnimatedLLM): setas percorrem a serie, T/I trocam aba.
   // Guarda: nao intercepta com foco em input/select/textarea — o lab tem
@@ -560,6 +651,7 @@ function micro() {
       }, 90000);
     } catch (e) {}
   })();
+  labInfantil();
 
   } catch (e) {
     // falha do painel NUNCA derruba o resto do /lab
