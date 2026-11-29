@@ -160,8 +160,22 @@ def main():
     if dry:
         print('[dry-run]', msg)
         return 0
+    # SSR: as 3 cenas pre-renderizadas em HTML (node roda o modulo contra um
+    # DOM stubado e despeja o innerHTML) — a TV ve o modelo nascendo/vivo
+    # MESMO sem JavaScript. O modulo depois so faz bind (progressive enhance).
+    import subprocess
+    est = ''
+    try:
+        r = subprocess.run(['node', str(RAIZ / 'smoke-nascer.js'), str(GER), '--dump',
+                            str(RAIZ / 'lab-nascer-static.html')],
+                           capture_output=True, text=True, timeout=120)
+        if r.returncode == 0 and (RAIZ / 'lab-nascer-static.html').exists():
+            est = (RAIZ / 'lab-nascer-static.html').read_text(encoding='utf-8')
+    except Exception:
+        est = ''
     html = IDX.read_text(encoding='utf-8', errors='ignore')
-    bloco = BEGIN + '\n<script>\n' + js + '\n</script>\n' + END
+    bloco = (BEGIN + '\n<div id="labNascer" class="card" style="margin:14px 0">'
+             + est + '</div>\n<script>\n' + js + '\n</script>\n' + END)
     if BEGIN in html:
         html = re.sub(re.escape(BEGIN) + r'[\s\S]*?' + re.escape(END),
                       lambda _: bloco, html, count=1)

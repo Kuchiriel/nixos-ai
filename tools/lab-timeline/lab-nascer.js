@@ -430,10 +430,15 @@
   }
 
   /* ---- montagem ---- */
-  var caixa = document.createElement('div');
-  caixa.id = 'labNascer';
-  caixa.innerHTML = cenaNascer() + cenaRodada() + cenaVivo();
-  host.insertBefore(caixa, host.firstChild);
+  // SSR: se o HTML pre-renderizado existe (lab-nascer-sync.py injeta), a TV
+  // ve as 3 cenas SEM JavaScript — o modulo so faz bind. Sem SSR, gera tudo.
+  var caixa = document.getElementById('labNascer');
+  if (!caixa) {
+    caixa = document.createElement('div');
+    caixa.id = 'labNascer';
+    caixa.innerHTML = cenaNascer() + cenaRodada() + cenaVivo();
+    host.insertBefore(caixa, host.firstChild);
+  }
   bindNascer();
   bindVivo();
 

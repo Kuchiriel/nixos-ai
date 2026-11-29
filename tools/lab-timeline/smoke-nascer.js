@@ -47,6 +47,7 @@ global.EventSource = function () {
 };
 
 var D = JSON.parse(js.match(/window\.LAB_NASCER=([\s\S]*?);\n/)[1]);
+var DUMP = process.argv.indexOf('--dump') >= 0 ? process.argv[process.argv.indexOf('--dump') + 1] : null;
 
   // ---- infra de runtime: botoes fake PRONTOS antes do eval ----
   var botoes = [];
@@ -63,6 +64,10 @@ try {
   eval(semDados);
   var caixa = els.machArch.children[0];
   var html = caixa ? caixa.innerHTML : '';
+  if (DUMP) {
+    require('fs').writeFileSync(DUMP, html);
+    console.log('dump escrito:', DUMP, html.length, 'bytes');
+  }
   var cenas = ['COMO O MODELO NASCEU', 'A RODADA NASCENDO', 'O MODELO VIVO'];
   var pecas = ['vvAtencao', 'nzPlay', 'vvPlay', 'vvOutra', 'data-att', 'vvKv'];
   var faltando = cenas.filter(function (c) { return html.indexOf(c) < 0; });
