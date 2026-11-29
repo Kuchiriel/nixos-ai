@@ -1,0 +1,36 @@
+{
+  "ok": true,
+  "cases": [
+    {
+      "name": "opens_ancestor_details",
+      "rc": 0,
+      "passed": true,
+      "status": "clicked",
+      "details_open": true,
+      "source_unchanged": true,
+      "click_ms": 0.20000004768371582
+    },
+    {
+      "name": "reports_action_ms_separately",
+      "rc": 0,
+      "passed": true,
+      "action_ms": 120.70000004768372,
+      "outer_ms": 124.967
+    },
+    {
+      "name": "retry_uses_fresh_target_and_preserves_initial_outcome",
+      "rc": 0,
+      "passed": true,
+      "outcome": "clicked",
+      "target_id": "933D54412A76B4618EBEA7A4784E447C",
+      "initial_outcome": "timeout",
+      "initial_error": "controlled timeout",
+      "retried": true,
+      "attempts": 2,
+      "target_ids": [
+        "042056F379B7258F622DB6C28496E02A",
+        "933D54412A76B4618EBEA7A4784E447C"
+      ]
+    }
+  ]
+}

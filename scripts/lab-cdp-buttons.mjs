@@ -18,6 +18,7 @@ const outAfter = arg("--out-after", "/tmp/lab-buttons-after.png");
 const settleMs = Number(arg("--settle-ms", "4000"));
 const clickDelayMs = Number(arg("--click-delay-ms", "250"));
 const dryRun = argv.includes("--dry-run");
+const selfTest = argv.includes("--self-test");
 const uniqueOnly = argv.includes("--unique-only");
 const onlyIndexRaw = arg("--only-index", "");
 const onlyIndex = onlyIndexRaw === "" ? null : Number(onlyIndexRaw);
@@ -134,6 +135,135 @@ function withControl(baseKey, occurrence, body) {
   })()`;
 }
 
+function runtimeClickExpression(baseKey, occurrence) {
+  return withControl(baseKey, occurrence, `
+    const details = found.closest?.('details');
+    if (details) details.open = true;
+    const visible = typeof found.checkVisibility === 'function'
+      ? found.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
+      : true;
+    if (!visible) return { status: 'hiddenAtClick', x: 0, y: 0 };
+    const state = () => ({
+      activeId: document.activeElement?.id || null,
+      value: found.value ?? null,
+      checked: found.checked ?? null,
+      className: String(found.className || ''),
+      ariaPressed: found.getAttribute('aria-pressed'),
+      ariaExpanded: found.getAttribute('aria-expanded'),
+      text: (found.textContent || found.value || '').trim().replace(/\\s+/g, ' ').slice(0, 160),
+      context: (found.parentElement?.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 600),
+    });
+    const before = state();
+    const clickStartedAt = performance.now();
+    found.click();
+    const clickMs = performance.now() - clickStartedAt;
+    const after = state();
+    return { status: 'clicked', x: 0, y: 0, before, after, clickMs };
+  `);
+}
+
+async function openBlankTarget() {
+  const r = await fetch(`${cdp}/json/new?about:blank`, { method: "PUT" });
+  if (!r.ok) throw new Error(`json/new blank HTTP ${r.status}: ${await r.text()}`);
+  return r.json();
+}
+
+async function closeTarget(targetId) {
+  try { await fetch(`${cdp}/json/close/${targetId}`); } catch {}
+}
+
+async function retryWithFreshTarget(operation, attempts = 2) {
+  let initialOutcome = null;
+  let initialError = null;
+  const targetIds = [];
+  for (let attempt = 0; attempt < attempts; attempt++) {
+    try {
+      const value = await operation(attempt);
+      return {
+        ...value,
+        outcome: value.outcome || "clicked",
+        initial_outcome: initialOutcome,
+        initial_error: initialError,
+        retried: initialOutcome !== null,
+        attempts: attempt + 1,
+        target_ids: targetIds,
+      };
+    } catch (err) {
+      initialOutcome = "timeout";
+      initialError = String(err?.message || err);
+      if (attempt + 1 >= attempts) {
+        return {
+          outcome: "timeout_after_retry",
+          initial_outcome: initialOutcome,
+          initial_error: initialError,
+          retried: true,
+          attempts: attempt + 1,
+          target_ids: targetIds,
+        };
+      }
+    }
+  }
+  throw new Error("retryWithFreshTarget sem resultado");
+}
+
+async function runSelfTest() {
+  const fixtureScript = `document.getElementById('slow').addEventListener('click',()=>{const end=performance.now()+120;while(performance.now()<end);});`;
+  const fixture = `<!doctype html><meta charset="utf-8"><title>lab-cdp-buttons fixture</title>
+<details id="fixture-details"><summary>fixture</summary><button id="hidden">hidden fixture button</button></details>
+<button id="slow">slow fixture button</button><script id="fixture-source">${fixtureScript}</script>`;
+  const fixtureUrl = `data:text/html;charset=utf-8,${encodeURIComponent(fixture)}`;
+  const cases = [];
+  const record = (name, passed, details = {}) => cases.push({ name, rc: passed ? 0 : 1, passed, ...details });
+
+  const fixtureTarget = await openBlankTarget();
+  const fc = await connect(fixtureTarget.webSocketDebuggerUrl);
+  try {
+    await fc.send("Page.enable");
+    await fc.send("Runtime.enable");
+    const loaded = fc.waitEvent("Page.loadEventFired", 10000);
+    await fc.send("Page.navigate", { url: fixtureUrl });
+    await loaded;
+
+    const hiddenSnap = await evaluate(fc, runtimeClickExpression("id:hidden", 0));
+    const sourceUnchanged = await evaluate(fc, `document.getElementById('fixture-source').textContent === ${JSON.stringify(fixtureScript)}`);
+    const detailsOpen = await evaluate(fc, `document.getElementById('fixture-details').open === true`);
+    record("opens_ancestor_details", hiddenSnap?.status === "clicked" && detailsOpen && sourceUnchanged, {
+      status: hiddenSnap?.status || null,
+      details_open: detailsOpen,
+      source_unchanged: sourceUnchanged,
+      click_ms: hiddenSnap?.clickMs ?? null,
+    });
+
+    const outerStartedAt = performance.now();
+    const slowSnap = await evaluate(fc, runtimeClickExpression("id:slow", 0));
+    const outerMs = performance.now() - outerStartedAt;
+    record("reports_action_ms_separately", slowSnap?.status === "clicked" && slowSnap?.clickMs >= 100 && slowSnap?.clickMs < 5000 && outerMs >= slowSnap?.clickMs, {
+      action_ms: slowSnap?.clickMs ?? null,
+      outer_ms: Math.round(outerMs * 1000) / 1000,
+    });
+  } finally {
+    try { fc.ws.close(); } catch {}
+    await closeTarget(fixtureTarget.id);
+  }
+
+  const targetIds = [];
+  const retryProof = await retryWithFreshTarget(async (attempt) => {
+    const target = await openBlankTarget();
+    targetIds.push(target.id);
+    if (attempt === 0) {
+      await closeTarget(target.id);
+      throw new Error("controlled timeout");
+    }
+    await closeTarget(target.id);
+    return { outcome: "clicked", target_id: target.id };
+  }, 2);
+  record("retry_uses_fresh_target_and_preserves_initial_outcome", retryProof.initial_outcome === "timeout" && retryProof.outcome === "clicked" && retryProof.retried === true && targetIds.length === 2 && targetIds[0] !== targetIds[1], { ...retryProof, target_ids: targetIds });
+
+  const result = { ok: cases.every((x) => x.passed), cases };
+  stdout.write(`${JSON.stringify(result, null, 2)}\n`);
+  return result.ok ? 0 : 1;
+}
+
 async function screenshot(c, path) {
   const shot = await c.send("Page.captureScreenshot", { format: "png" });
   const png = Buffer.from(shot.data, "base64");
@@ -145,6 +275,9 @@ async function screenshot(c, path) {
   };
 }
 
+if (selfTest) {
+  process.exitCode = await runSelfTest();
+} else {
 const { target, created } = await openTarget();
 const c = await connect(target.webSocketDebuggerUrl);
 let exitCode = 0;
@@ -211,30 +344,7 @@ try {
             results.push({ ...item, outcome: "duplicateRepresentativeSkipped", click, responded: false, stateBefore: null, stateAfter: null, errors: [] });
             continue;
           }
-          const snap = await evaluate(c, withControl(item.baseKey, item.occurrence, `
-            const details = found.closest?.('details');
-            if (details) details.open = true;
-            const visible = typeof found.checkVisibility === 'function'
-              ? found.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true })
-              : true;
-            if (!visible) return { status: 'hiddenAtClick', x: 0, y: 0 };
-            const state = () => ({
-              activeId: document.activeElement?.id || null,
-              value: found.value ?? null,
-              checked: found.checked ?? null,
-              className: String(found.className || ''),
-              ariaPressed: found.getAttribute('aria-pressed'),
-              ariaExpanded: found.getAttribute('aria-expanded'),
-              text: (found.textContent || found.value || '').trim().replace(/\\s+/g, ' ').slice(0, 160),
-              context: (found.parentElement?.textContent || '').trim().replace(/\\s+/g, ' ').slice(0, 600),
-            });
-            const before = state();
-            const clickStartedAt = performance.now();
-            found.click();
-            const clickMs = performance.now() - clickStartedAt;
-            const after = state();
-            return { status: 'clicked', x: 0, y: 0, before, after, clickMs };
-          `));
+          const snap = await evaluate(c, runtimeClickExpression(item.baseKey, item.occurrence));
           if (snap?.missing) {
             results.push({ ...item, outcome: "missingAtClick", click, responded: false, stateBefore: null, stateAfter: null, errors: [] });
           } else if (snap?.status === "hiddenAtClick") {
@@ -396,3 +506,4 @@ try {
   }
 }
 process.exitCode = exitCode;
+}
