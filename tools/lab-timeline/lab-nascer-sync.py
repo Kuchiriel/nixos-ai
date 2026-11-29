@@ -244,10 +244,13 @@ def dados_escada():
     steps_from dos f2xx-modelo.json + params do mach-stages."""
     import pathlib as _pl
     base = _pl.Path.home() / 'work' / 'hybrid'
+    # dinamico: qualquer f2xx novo (a escada do improver) entra sozinho
     rungs = []
-    for f in ('f202', 'f203', 'f204', 'f205', 'f206', 'f206c'):
+    import glob as _glob
+    for path in sorted(_glob.glob(str(base / 'f2*-modelo.json'))):
+        f = Path(path).stem.replace('-modelo', '')
         try:
-            d = json.loads((base / (f + '-modelo.json')).read_text(encoding='utf-8'))
+            d = json.loads(Path(path).read_text(encoding='utf-8'))
         except Exception:
             continue
         log = (base / (f + '-run.log')).read_text(encoding='utf-8', errors='ignore').splitlines()[0]
