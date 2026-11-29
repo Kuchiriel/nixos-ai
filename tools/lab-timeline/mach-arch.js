@@ -254,8 +254,12 @@
     function X(i) { return pad + (W - pad - 8) * (i / (S.length - 1)); }
     function Y(v) { return H - 18 - (H - 34) * ((v - lo) / (hi - lo)); }
     var base = vals[vals.length - 1];
-    var gateM = /val\s*<=\s*([0-9]+[.,][0-9]+)/.exec(String(D.gate_atual || ''));
-    var gate = gateM ? parseFloat(gateM[1].replace(',', '.')) : null;
+    var ult = S[S.length - 1];
+    var gate = (ult && typeof ult.gate === 'number') ? ult.gate : null;
+    if (gate === null) {
+      var gateM = /val\s*<=\s*([0-9]+[.,][0-9]+)/.exec(String(D.gate_atual || ''));
+      gate = gateM ? parseFloat(gateM[1].replace(',', '.')) : null;
+    }
     var ruido = D.ruido || 0;
     var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;'
       + 'max-width:640px;font-family:system-ui">';
@@ -290,8 +294,9 @@
       + '" stroke-width="1.8"/>';
     vals.forEach(function (v, i) {
       var on = (i === vals.length - 1);
+      var pas = S[i].status === 'passado';
       s += '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="' + (on ? 4 : 2.6)
-        + '" fill="' + (on ? COR.acc : COR.inp) + '"/>'
+        + '" fill="' + (on ? COR.acc : (pas ? COR.inp : COR.sub)) + '"/>'
         + '<text x="' + X(i) + '" y="' + (Y(v) - 7) + '" text-anchor="middle" '
         + 'font-size="8" fill="' + (on ? COR.acc : COR.sub) + '">'
         + esc(S[i].id) + '</text>';

@@ -957,477 +957,6 @@ window.LAB_AB_F172=[{"pair": "d192-0", "A": {"variant": "fp32", "prompt": "Once 
 })();
 </script>
 /* LAB_AB_END */
-/* LAB_ARCH_BEGIN */
-<div id="machArch" class="card" style="margin-top:18px"></div>
-<script>
-window.MACH_ARCH={"titulo": "ScaleLM ngpt_only · baseline F203 (seed 48)", "ts": "29/11 00:33Z", "arch": {"token": "256 × 8 ids", "emb": "vocab→1.216", "pos": "512→1.216", "in1": "d=1.216", "in2": "d=1.216", "rec1": "ι=0", "rec2": "ι=1", "rec3": "ι=2", "rec4": "ι=3", "out1": "d=1.216", "out2": "d=1.216", "head": "LN → linear", "logits": "vocab", "loss": "CE", "decode": "argmax/amostra"}, "medidos": [{"k": "d_model", "v": "1.216", "t": "REAL", "src": "F203.json (d)"}, {"k": "blocos", "v": "8 = 2 + 4(loop ×3) + 2", "t": "CONCEITUAL", "src": "ScaleLM ngpt_only: n_in=2, n_rec=4, n_out=2"}, {"k": "cabeças", "v": "8 (dh=152)", "t": "DERIVADO", "src": "código fixa heads=8 (divisor de d); dh=152 = 1216/8"}, {"k": "seq", "v": "256", "t": "REAL", "src": "F203.json (seq)"}, {"k": "batch", "v": "8", "t": "REAL", "src": "F203.json (batch)"}, {"k": "passos", "v": "188.000", "t": "REAL", "src": "F203.json (total_steps)"}, {"k": "tokens vistos", "v": "469.429.994", "t": "REAL", "src": "f19*/f20*-run.log (\"tokens\")"}, {"k": "val_loss", "v": "1,4073", "t": "REAL", "src": "F203.json"}, {"k": "acc", "v": "0.6331", "t": "REAL", "src": "F203.json"}, {"k": "seed", "v": "48", "t": "REAL", "src": "F203.json (seed)"}, {"k": "VRAM pico", "v": "3,69 GB", "t": "REAL", "src": "F203.json (peak_vram_bytes)"}, {"k": "tok/s", "v": "29.950", "t": "REAL", "src": "F203.json (tokens_per_second)"}, {"k": "params", "v": "~150M (nome do checkpoint)", "t": "REAL", "src": "nome do checkpoint f19*-150m-..."}], "detalhe": {"token": {"t": "tokens", "x": "Entrada: ids do vocab (remap top-10000), seq 256 posições, batch 8 por passo.", "n": "Fonte: seq/batch dos JSONs medidos.", "f": "x = ids∈[0, vocab)", "c": "self.tok = nn.Embedding(vocab, d)"}, "emb": {"t": "tok-emb + pos-emb", "x": "nn.Embedding(vocab, d=1216) + nn.Embedding(512, d=1216) (F24: 64 ctx + 256 gerados > 256).", "n": "Fonte: ScaleLM ngpt_only (scale-loop-ablation.py).", "f": "h = tok(x)", "c": "self.tok = nn.Embedding(vocab, d)"}, "pos": {"t": "+ posição", "x": "Embedding posicional aprendido, somado ao token embedding antes do primeiro bloco.", "n": "Fonte: ScaleLM ngpt_only.", "f": "h = tok(x) + pos(t)", "c": "self.pos = nn.Embedding(512, d)  # F24: 64 ctx + 256 gerados"}, "in1": {"t": "bloco 1 (entrada)", "x": "Pré-LN → Attn(8 cabeças × 152, scale_in ngpt) → +skip → LN → FFN(1216→4864→1216, GELU) → +skip.", "n": "Fonte: Block(d, heads=8, scale_in=True) — d=1216 divisível por 8.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "self.blocks = nn.ModuleList([Block(d, heads=8, scale_in=True) × 8])"}, "in2": {"t": "bloco 2 (entrada)", "x": "Mesma estrutura do bloco 1.", "n": "Fonte: ScaleLM ngpt_only, n_in=2.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.ff = nn.Sequential(nn.Linear(d, 4·d), nn.GELU(), nn.Linear(4·d, d))"}, "rec1": {"t": "loop ι=0 · bloco recorrente 1", "x": "Os 4 blocos recorrentes ('rec') rodam 3 vezes (ι 0→3) com pesos COMPARTILHADOS entre as passadas — é o loop-count do projeto (inspiração Dory, estudada do zero). scale_in ativo (variante ngpt_only).", "n": "Fonte: ScaleLM.blocks[n_in:n_in+n_rec], n_rec=4, loop 0→3.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 0]", "c": "n_in, n_rec, n_out = 2, 4, 2  ·  loop 0→3, pesos COMPARTILHADOS"}, "rec2": {"t": "loop ι=1 · bloco recorrente 2", "x": "Mesmos pesos do bloco recorrente 2 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 1]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec3": {"t": "loop ι=2 · bloco recorrente 3", "x": "Mesmos pesos do bloco recorrente 3 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 2]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec4": {"t": "loop ι=3 · bloco recorrente 4", "x": "Mesmos pesos do bloco recorrente 4 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 3]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "out1": {"t": "bloco 7 (saída)", "x": "Bloco de saída 1 (n_out=2).", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.att = Attn(d, heads=8, scale_in=True)"}, "out2": {"t": "bloco 8 (saída)", "x": "Bloco de saída 2 — último bloco antes da LN final.", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Attn: q,k,v = Linear(d→d);  softmax(QKᵀ/√152)·V, 8 cabeças"}, "head": {"t": "LN final + head", "x": "LayerNorm(1216) → Linear(1216 → vocab) → logits por posição.", "n": "Fonte: ScaleLM.ln + ScaleLM.head.", "f": "h ← LN(h);  logits = Linear(h)", "c": "self.ln = nn.LayerNorm(d)  ·  self.head = nn.Linear(d, vocab)"}, "logits": {"t": "logits", "x": "Tensor [seq, vocab] por passo; no treino, cross-entropy contra o próximo token; na inferência, amostragem do próximo id (autoregressivo, KV cache pelos 512 de posição).", "n": "Fonte: f198-continuar.py (loss) — CE reduction=sum.", "f": "logits ∈ R^(seq×vocab)", "c": "F.cross_entropy(lg.reshape(-1, ck['vocab']).float(), y.reshape(-1))"}, "saida": {"t": "loss (treino) / próximo token (inferência)", "x": "Treino: cross-entropy + backward (setas tracejadas vermelhas). Inferência: token realimentado, KV cache evita recomputo.", "n": "Fonte: f198-continuar.py; framework de circuitos (2021).", "f": "treino: ℒ = −log p(alvo∣ctx) + backward ←   ·   inferência: argmax/amostra", "c": "loss.backward()  ·  próximo id realimentado (KV cache)"}}, "serie": [{"id": "F196", "val": "1,4258", "acc": "0.6267", "nota": "baseline historico (gate passado em F196)", "base": false}, {"id": "F197", "val": "1,4386", "acc": "0.6249", "nota": "mesma receita, seed 42 — reprovado", "base": false}, {"id": "F198b", "val": "1,4177", "acc": "0.6292", "nota": "seed 43", "base": false}, {"id": "F199", "val": "1,4134", "acc": "0.6299", "nota": "seed 44", "base": false}, {"id": "F200", "val": "1,4108", "acc": "0.6315", "nota": "seed 45", "base": false}, {"id": "F203", "val": "1,4073", "acc": "0.6331", "nota": "BASELINE (melhor medido disponível)", "base": true}], "serie_full": [{"id": "F195", "val": "1,6966", "acc": "0.5754", "steps": "88.000"}, {"id": "F196", "val": "1,4258", "acc": "0.6267", "steps": "88.000"}, {"id": "F197", "val": "1,4386", "acc": "0.6249", "steps": "108.000"}, {"id": "F198b", "val": "1,4177", "acc": "0.6292", "steps": "108.000"}, {"id": "F199", "val": "1,4134", "acc": "0.6299", "steps": "128.000"}, {"id": "F200", "val": "1,4108", "acc": "0.6315", "steps": "148.000"}, {"id": "F201", "val": "1,4120", "acc": "0.6316", "steps": "148.000"}, {"id": "F202", "val": "1,4088", "acc": "0.6327", "steps": "168.000"}, {"id": "F203", "val": "1,4073", "acc": "0.6331", "steps": "188.000"}], "ruido": 0.0012, "gate_atual": "val<=1,4058 e acc>=0,6327 e acumulado F196-val>=0,015", "frente_viva": ["F204-modelo-continuo", "F198-modelo-108k"]};
-</script>
-<script>
-/* Lab Arch — arquitetura REAL do modelo em 2D, medida e explicável.
-   Consome window.MACH_ARCH (mach-arch.generated.js). Nenhum número é
-   digitado aqui: tudo vem dos JSONs medidos em ~/work/hybrid.
-
-   Inspiração (papers lidos 28/11):
-   - Transformer Explainer (CHI 2026): níveis progressivos, overview →
-     detalhe matemático sob demanda, números reais dos checkpoints.
-   - AnimatedLLM (arXiv 2601.04213, Kasner & Dusek): views de treino e
-     inferência; simples vs detalhado; play/pause/step.
-   - A Mathematical Framework for Transformer Circuits (2021): residual
-     stream como eixo central de comunicação; blocos leem e escrevem.
-*/
-(function () {
-  'use strict';
-  try {
-  var D = window.MACH_ARCH;
-  var host = document.getElementById('machArch');
-  if (!D || !host) { return; }
-
-  var COR = { bg: '#0d1117', card: '#161b22', linha: '#30363d', txt: '#e6edf3',
-              sub: '#8b949e', inp: '#1f6feb', loop: '#8957e5', out: '#238636',
-              head: '#d29922', res: '#f0883e', grad: '#f85149', acc: '#3fb950' };
-  var W = 1060, SLOT = 92, BW = 80, BH = 62, Y = 170, MARGEM = 26;
-
-  function esc(s) {
-    var amp = String.fromCharCode(38) + 'amp;';
-    var lt = String.fromCharCode(38) + 'lt;';
-    return String(s).split(String.fromCharCode(38)).join(amp).split('<').join(lt);
-  }
-  function x(i) { return MARGEM + i * SLOT; }
-
-  // ---- slots do fluxo (fileira 1) ----------------------------------------
-  var slots = [
-    { k: 'token', t: 'tokens', c: COR.inp },
-    { k: 'emb', t: 'tok-emb', c: COR.inp },
-    { k: 'pos', t: '+ pos', c: COR.inp },
-    { k: 'in1', t: 'bloco 1', c: COR.inp },
-    { k: 'in2', t: 'bloco 2', c: COR.inp },
-    { k: 'rec1', t: 'rec 1', c: COR.loop, loop: true },
-    { k: 'rec2', t: 'rec 2', c: COR.loop, loop: true },
-    { k: 'rec3', t: 'rec 3', c: COR.loop, loop: true },
-    { k: 'rec4', t: 'rec 4', c: COR.loop, loop: true },
-    { k: 'out1', t: 'bloco 7', c: COR.out },
-    { k: 'out2', t: 'bloco 8', c: COR.out },
-    { k: 'head', t: 'LN + head', c: COR.head }
-  ];
-  var slotX = {};
-  slots.forEach(function (s, i) { slotX[s.k] = x(i); });
-  var LOOP_X0 = x(5) - 8;
-  var LOOP_W = 4 * SLOT - (SLOT - BW) + 12;
-
-  // ---- peças do SVG --------------------------------------------------------
-  function caixa(s) {
-    var xx = slotX[s.k];
-    return '<g data-part="' + s.k + '" style="cursor:pointer">'
-      + '<rect x="' + xx + '" y="' + Y + '" width="' + BW + '" height="' + BH
-      + '" rx="7" fill="' + COR.card + '" stroke="' + s.c + '" stroke-width="1.4"/>'
-      + '<text x="' + (xx + BW / 2) + '" y="' + (Y + 24) + '" text-anchor="middle" '
-      + 'font-size="11" fill="' + COR.txt + '">' + esc(s.t) + '</text>'
-      + '<text x="' + (xx + BW / 2) + '" y="' + (Y + 40) + '" text-anchor="middle" '
-      + 'font-size="9" fill="' + COR.sub + '">' + esc(D.arch[s.k] || '') + '</text>'
-      + '</g>';
-  }
-  function seta(x1, y1, x2, y2, cor, dash, cls) {
-    return '<line class="' + (cls || '') + '" x1="' + x1 + '" y1="' + y1
-      + '" x2="' + x2 + '" y2="' + y2
-      + '" stroke="' + cor + '" stroke-width="1.3"'
-      + (dash ? ' stroke-dasharray="4 3"' : '') + '/>'
-      + '<circle class="' + (cls || '') + '" cx="' + x2 + '" cy="' + y2
-      + '" r="2.4" fill="' + cor + '"/>';
-  }
-  function fluxo() {
-    var s = '';
-    for (var i = 0; i < slots.length - 1; i++) {
-      s += seta(x(i) + BW, Y + BH / 2, x(i + 1), Y + BH / 2, COR.sub, false);
-    }
-    return s;
-  }
-  function residual() {
-    var y = Y + BH / 2, x1 = MARGEM, x2 = x(slots.length - 1) + BW;
-    var s = '<line x1="' + x1 + '" y1="' + (y + 40) + '" x2="' + x2 + '" y2="' + (y + 40)
-      + '" stroke="' + COR.res + '" stroke-width="3" opacity="0.85"/>'
-      + '<text x="' + x2 + '" y="' + (y + 62) + '" text-anchor="end" font-size="10" fill="'
-      + COR.res + '">residual stream — eixo central de comunicação '
-      + '(Transformer Circuits 2021)</text>';
-    var blocos = ['in1', 'in2', 'rec1', 'rec2', 'rec3', 'rec4', 'out1', 'out2'];
-    blocos.forEach(function (k) {
-      var bx = slotX[k] + BW / 2;
-      s += seta(bx - 7, y + 40, bx - 7, y + BH / 2 + 6, COR.res, true, 'archFlow')
-        + seta(bx + 7, y + BH / 2 + 6, bx + 7, y + 40, COR.res, true, 'archFlow');
-    });
-    return s;
-  }
-  function loopGroup() {
-    return '<rect class="archLoop" x="' + LOOP_X0 + '" y="' + (Y - 30) + '" width="' + LOOP_W
-      + '" height="' + (BH + 60) + '" rx="12" fill="none" stroke="' + COR.loop
-      + '" stroke-width="1.4" stroke-dasharray="7 5"/>'
-      + '<text x="' + (LOOP_X0 + LOOP_W / 2) + '" y="' + (Y - 38)
-      + '" text-anchor="middle" font-size="11" fill="' + COR.loop + '">'
-      + 'loop ι 0→3 · 4 blocos, pesos compartilhados</text>';
-  }
-  function saida() {
-    var y2 = Y + 118, bx = slotX.head + BW / 2;
-    var s = seta(bx, Y + BH, bx, y2, COR.sub, false)
-      + '<g data-part="logits" style="cursor:pointer">'
-      + '<rect x="' + slotX.out2 + '" y="' + y2 + '" width="' + BW
-      + '" height="' + BH + '" rx="7" fill="' + COR.card + '" stroke="'
-      + COR.head + '" stroke-width="1.4"/>'
-      + '<text x="' + (slotX.out2 + BW / 2) + '" y="' + (y2 + 24)
-      + '" text-anchor="middle" font-size="11" fill="' + COR.txt + '">logits</text>'
-      + '<text x="' + (slotX.out2 + BW / 2) + '" y="' + (y2 + 40)
-      + '" text-anchor="middle" font-size="9" fill="' + COR.sub + '">'
-      + esc(D.arch.logits || '') + '</text></g>'
-      + seta(slotX.out2 + BW, y2 + BH / 2, x(slots.length - 1) + 30, y2 + BH / 2, COR.sub, false)
-      + '<g data-part="saida" style="cursor:pointer">'
-      + '<rect x="' + x(slots.length - 1) + '" y="' + y2 + '" width="' + (BW + 40)
-      + '" height="' + BH + '" rx="7" fill="' + COR.card + '" stroke="'
-      + (modo === 'treino' ? COR.grad : COR.acc) + '" stroke-width="1.4"/>'
-      + '<text x="' + (x(slots.length - 1) + (BW + 40) / 2) + '" y="' + (y2 + 24)
-      + '" text-anchor="middle" font-size="11" fill="' + COR.txt + '" id="archSaidaLabel">'
-      + (modo === 'treino' ? 'loss (cross-entropy)' : 'próximo token') + '</text>'
-      + '<text x="' + (x(slots.length - 1) + (BW + 40) / 2) + '" y="' + (y2 + 40)
-      + '" text-anchor="middle" font-size="9" fill="' + COR.sub + '" id="archSaidaSub">'
-      + (modo === 'treino' ? esc(D.arch.loss || '') : esc(D.arch.decode || ''))
-      + '</text></g>';
-    return s;
-  }
-  function gradientes() {
-    if (modo !== 'treino') { return ''; }
-    var y = Y + BH / 2 + 40, s = '';
-    for (var i = slots.length - 1; i > 0; i--) {
-      s += seta(x(i), y - 4, x(i - 1) + BW, y - 4, COR.grad, true);
-    }
-    return '<text x="' + MARGEM + '" y="' + (y - 12) + '" font-size="10" fill="'
-      + COR.grad + '">gradiente (treino) <-</text>' + s;
-  }
-
-  // ---- drilldown ------------------------------------------------------------
-  function detalhe(k) {
-    var d = D.detalhe[k];
-    if (!d) { return ''; }
-    var s = '<div style="margin-top:10px;background:' + COR.bg + ';border:1px solid '
-      + COR.linha + ';border-radius:8px;padding:12px;font-size:13px;line-height:1.6">'
-      + '<b style="color:' + COR.head + '">' + esc(d.t) + '</b><br/>'
-      + esc(d.x) + '<br/><span style="color:' + COR.sub + '">' + esc(d.n) + '</span>';
-    if (d.f) {
-      s += '<div style="margin-top:8px;font-size:12px"><span style="color:'
-        + COR.sub + '">nível 3 · fórmula:</span> <code style="color:' + COR.head
-        + '">' + esc(d.f) + '</code></div>';
-    }
-    if (d.c) {
-      s += '<div style="margin-top:4px;font-size:12px"><span style="color:'
-        + COR.sub + '">código (ScaleLM ngpt_only):</span> <code style="color:'
-        + COR.acc + '">' + esc(d.c) + '</code></div>';
-    }
-    return s + '</div>';
-  }
-
-  function markdown() {
-    var L = [];
-    L.push('### ' + D.titulo + '  (gerado ' + D.ts + ' pelo /lab · mach-arch)');
-    L.push('');
-    L.push('**Medido:**');
-    (D.medidos || []).forEach(function (n) {
-      L.push('- ' + n.k + ': `' + n.v + '` (' + n.t + ' — ' + n.src + ')');
-    });
-    L.push('');
-    L.push('| frente | val_loss | acc | leitura |');
-    L.push('|---|---|---|---|');
-    (D.serie || []).forEach(function (r) {
-      L.push('| ' + r.id + (r.base ? ' (baseline)' : '') + ' | ' + r.val + ' | '
-        + r.acc + ' | ' + r.nota + ' |');
-    });
-    if (D.gate_atual) { L.push(''); L.push('Gate atual: `' + D.gate_atual + '`'); }
-    var viva = (D.frente_viva || []).filter(function (f) { return !!f; });
-    if (viva.length) { L.push('Em execução: ' + viva.join(', ')); }
-    L.push('');
-    L.push('Procedência: REAL = JSON/log medido · DERIVADO = calculado de '
-      + 'd_model · CONCEITUAL = estrutura do código ScaleLM.');
-    return L.join('\n');
-  }
-
-  // ---- render -----------------------------------------------------------------
-  var modo = 'treino';
-  var serieIdx = -1;   // -1 = segue o baseline marcado no JSON
-  function svgAll() {
-    // CSS da animacao DENTRO do meu SVG: escopo zero vazamento, nao toca no
-    // CSS do index.html alheio. Desliga com prefers-reduced-motion.
-    var estilo = '<style>'
-      + '.archFlow{animation:archPulsa 2.6s ease-in-out infinite}'
-      + '.archLoop{animation:archLoopDash 6s linear infinite}'
-      + '@keyframes archPulsa{0%,100%{opacity:.4}50%{opacity:1}}'
-      + '@keyframes archLoopDash{to{stroke-dashoffset:-24}}'
-      + '@media (prefers-reduced-motion: reduce){'
-      + '.archFlow,.archLoop{animation:none}}'
-      + '</style>';
-    var s = '<svg viewBox="0 0 ' + W + ' 470" width="100%" style="display:block" '
-      + 'font-family="system-ui">' + estilo;
-    slots.forEach(function (sl) { s += caixa(sl); });
-    s += fluxo() + residual() + loopGroup() + saida() + gradientes();
-    return s + '</svg>';
-  }
-  function badge(t) {
-    var cor = t === 'REAL' ? COR.acc : (t === 'DERIVADO' ? COR.head : COR.sub);
-    return '<span title="' + esc('procedência: ' + t) + '" style="border:1px solid '
-      + cor + ';color:' + cor + ';border-radius:4px;padding:0 4px;font-size:9px;'
-      + 'margin-left:4px;vertical-align:1px">' + esc(t) + '</span>';
-  }
-  function numeros() {
-    var out = '';
-    (D.medidos || []).forEach(function (n) {
-      out += '<span style="margin-right:16px;white-space:nowrap"><span style="color:'
-        + COR.sub + '">' + esc(n.k) + '</span> <b>' + esc(n.v) + '</b>'
-        + '<span title="' + esc(n.src) + '">' + badge(n.t) + '</span></span>';
-    });
-    return out;
-  }
-  function serie() {
-    var s = '<table style="border-collapse:collapse;font-size:12px;margin-top:8px">'
-      + '<tr style="color:' + COR.sub + '"><td>frente</td><td>val_loss</td>'
-      + '<td>acc</td><td>leitura</td></tr>';
-    D.serie.forEach(function (r, i) {
-      var on = (i === serieIdx) || (serieIdx === -1 && r.base);
-      s += '<tr data-serie="' + i + '" style="cursor:pointer'
-        + (on ? ';background:#1c2330' : '') + '">'
-        + '<td style="padding:2px 10px 2px 0' + (r.base ? ';color:' + COR.acc + ';font-weight:bold' : '')
-        + '">' + esc(r.id) + '</td>'
-        + '<td style="padding:2px 10px 2px 0'
-        + (r.base ? ';color:' + COR.acc + ';font-weight:bold' : '')
-        + '">' + esc(r.val) + '</td>'
-        + '<td style="padding:2px 10px 2px 0">' + esc(r.acc) + '</td>'
-        + '<td style="color:' + COR.sub + '">' + esc(r.nota) + '</td></tr>';
-    });
-    return s + '</table>';
-  }
-  function serieDestaque() {
-    var i = serieIdx;
-    if (i === -1) {
-      for (var k = 0; k < D.serie.length; k++) { if (D.serie[k].base) { i = k; } }
-    }
-    var r = D.serie[i];
-    if (!r) { return ''; }
-    return '<div id="archSerieDestaque" style="margin-top:6px;font-size:12px;color:'
-      + COR.txt + '">frente selecionada: <b>' + esc(r.id) + '</b> · val_loss <b>'
-      + esc(r.val) + '</b> · acc <b>' + esc(r.acc) + '</b>' + '</div>';
-  }
-  function curva() {
-    var S = D.serie_full || [];
-    if (S.length < 2) { return ''; }
-    var vals = S.map(function (s) { return parseFloat(String(s.val).replace(',', '.')); });
-    var lo = Math.min.apply(null, vals) - 0.004;
-    var hi = Math.max.apply(null, vals) + 0.004;
-    var W = 560, H = 150, pad = 30;
-    function X(i) { return pad + (W - pad - 8) * (i / (S.length - 1)); }
-    function Y(v) { return H - 18 - (H - 34) * ((v - lo) / (hi - lo)); }
-    var base = vals[vals.length - 1];
-    var gateM = /val\s*<=\s*([0-9]+[.,][0-9]+)/.exec(String(D.gate_atual || ''));
-    var gate = gateM ? parseFloat(gateM[1].replace(',', '.')) : null;
-    var ruido = D.ruido || 0;
-    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;'
-      + 'max-width:640px;font-family:system-ui">';
-    // grade + eixo
-    for (var g = 0; g <= 3; g++) {
-      var v = lo + (hi - lo) * g / 3, yy = Y(v);
-      s += '<line x1="' + pad + '" y1="' + yy + '" x2="' + (W - 8) + '" y2="' + yy
-        + '" stroke="#21262d" stroke-width="0.6"/>'
-        + '<text x="4" y="' + (yy + 3) + '" font-size="8" fill="' + COR.sub + '">'
-        + v.toFixed(3).replace('.', ',') + '</text>';
-    }
-    // faixa do ruido em volta do baseline
-    if (ruido) {
-      s += '<rect x="' + pad + '" y="' + Y(base + ruido) + '" width="' + (W - pad - 8)
-        + '" height="' + Math.max(2, Y(base - ruido) - Y(base + ruido)) + '" fill="'
-        + COR.acc + '" opacity="0.12"/>'
-        + '<text x="' + (W - 10) + '" y="' + (Y(base + ruido) - 3)
-        + '" text-anchor="end" font-size="8" fill="' + COR.acc + '">faixa do piso de '
-        + 'ruído (±' + String(ruido).replace('.', ',') + ')</text>';
-    }
-    // linha do gate
-    if (gate) {
-      s += '<line x1="' + pad + '" y1="' + Y(gate) + '" x2="' + (W - 8) + '" y2="'
-        + Y(gate) + '" stroke="' + COR.head + '" stroke-width="1" '
-        + 'stroke-dasharray="5 4"/>'
-        + '<text x="' + pad + '" y="' + (Y(gate) - 4) + '" font-size="9" fill="'
-        + COR.head + '">gate ' + String(gate).replace('.', ',') + '</text>';
-    }
-    // polilinha + pontos
-    var pts = vals.map(function (v, i) { return X(i).toFixed(1) + ',' + Y(v).toFixed(1); });
-    s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + COR.inp
-      + '" stroke-width="1.8"/>';
-    vals.forEach(function (v, i) {
-      var on = (i === vals.length - 1);
-      s += '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="' + (on ? 4 : 2.6)
-        + '" fill="' + (on ? COR.acc : COR.inp) + '"/>'
-        + '<text x="' + X(i) + '" y="' + (Y(v) - 7) + '" text-anchor="middle" '
-        + 'font-size="8" fill="' + (on ? COR.acc : COR.sub) + '">'
-        + esc(S[i].id) + '</text>';
-    });
-    s += '<text x="' + pad + '" y="' + (H - 4) + '" font-size="9" fill="' + COR.sub
-      + '">val_loss por rodada (9 pontos medidos; último = baseline)</text>';
-    return s + '</svg>';
-  }
-
-  function gateViva() {
-    var out = '';
-    if (D.gate_atual) {
-      out += '<div style="margin-top:8px;font-size:12px"><span style="color:'
-        + COR.sub + '">gate atual (pré-registrado):</span> <code style="color:'
-        + COR.head + '">' + esc(D.gate_atual) + '</code></div>';
-    }
-    var viva = (D.frente_viva || []).filter(function (f) { return !!f; });
-    if (viva.length) {
-      out += '<div style="margin-top:6px;font-size:12px;color:' + COR.sub
-        + '">em execução: '
-        + viva.map(function (f) {
-            return '<span style="border:1px solid ' + COR.acc + ';color:' + COR.acc
-              + ';border-radius:10px;padding:1px 9px;margin-left:6px;font-size:11px">'
-              + esc(f) + '</span>';
-          }).join('')
-        + '</div>';
-    }
-    return out;
-  }
-  function render() {
-    host.innerHTML =
-      '<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">'
-      + '<b style="font-size:14px">Arquitetura real — ' + esc(D.titulo) + '</b>'
-      + '<span style="margin-left:auto"></span>'
-      + ['treino', 'inferencia'].map(function (m) {
-          var on = m === modo;
-          return '<button data-modo="' + m + '" style="background:'
-            + (on ? COR.head : COR.card) + ';color:' + (on ? COR.bg : COR.txt)
-            + ';border:1px solid ' + COR.linha + ';border-radius:6px;padding:4px 12px'
-            + ';font-size:12px;cursor:pointer">' + (m === 'treino' ? 'Treino' : 'Inferência')
-            + '</button>';
-        }).join('')
-      + (document.getElementById('lab3dCanvas')
-         ? '<button id="archVer3d" style="background:' + COR.card + ';color:'
-           + COR.res + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
-           + 'padding:4px 12px;font-size:12px;cursor:pointer" '
-           + 'title="rolar ate a maquina 3D existente do /lab">ver em 3D ↓</button>'
-         : '')
-      + '<button id="archExport" style="background:' + COR.card + ';color:'
-      + COR.txt + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
-      + 'padding:4px 12px;font-size:12px;cursor:pointer" '
-      + 'title="copiar o estado medido em markdown">exportar markdown</button>'
-      + '</div>'
-      + svgAll()
-      + '<div id="archDetalhe"></div>'
-      + '<div style="margin-top:12px;font-size:12px;line-height:2">' + numeros() + '</div>'
-      + '<div style="margin-top:6px;font-size:12px;color:' + COR.sub + '">Série medida '
-      + '(baseline a bater em verde):</div>' + serie() + serieDestaque()
-      + '<div style="margin-top:12px">' + curva() + '</div>' + gateViva()
-      + '<div style="margin-top:8px;font-size:10px;color:' + COR.sub + '">Procedência '
-      + '(padrão Token-Print): ' + badge('REAL') + ' JSON/log medido &nbsp; '
-      + badge('DERIVADO') + ' calculado de d_model &nbsp; '
-      + badge('CONCEITUAL') + ' estrutura do código ScaleLM. Passe o mouse em cada '
-      + 'badge para a fonte primária.</div>'
-      + '<p style="color:' + COR.sub + '; font-size:11px;margin:10px 0 0">'
-      + 'Níveis progressivos segundo <b>Transformer Explainer</b> (CHI 2026); views de '
-      + 'treino/inferência segundo <b>AnimatedLLM</b> (arXiv 2601.04213); residual stream '
-      + 'como eixo central segundo <b>A Mathematical Framework for Transformer Circuits</b> '
-      + '(2021). Clique num componente para o detalhe. Atalhos: ←/→ percorrem a '
-      + 'série medida, T/I alternam Treino/Inferência. '
-      + 'Fonte: mach-arch.generated.js (JSONs medidos) — gerado às ' + esc(D.ts) + '.</p>';
-    host.querySelectorAll('button[data-modo]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        modo = b.getAttribute('data-modo');
-        render();
-      });
-    });
-    host.querySelectorAll('tr[data-serie]').forEach(function (tr) {
-      tr.addEventListener('click', function () {
-        serieIdx = parseInt(tr.getAttribute('data-serie'), 10) || 0;
-        render();
-      });
-    });
-    host.querySelectorAll('g[data-part]').forEach(function (g) {
-      g.addEventListener('click', function () {
-        document.getElementById('archDetalhe').innerHTML =
-          detalhe(g.getAttribute('data-part'));
-      });
-    });
-    var b3 = document.getElementById('archVer3d');
-    if (b3) {
-      b3.addEventListener('click', function () {
-        var alvo = document.getElementById('lab3dCanvas');
-        if (alvo && alvo.scrollIntoView) {
-          alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      });
-    }
-    var bx = document.getElementById('archExport');
-    if (bx) {
-      bx.addEventListener('click', function () {
-        var md = markdown();
-        var box = document.getElementById('archExportBox');
-        function fallback() {
-          if (!box) {
-            box = document.createElement('div');
-            box.id = 'archExportBox';
-            box.style.marginTop = '10px';
-            host.appendChild(box);
-          }
-          box.innerHTML = '<textarea readonly style="width:100%;height:180px;'
-            + 'background:' + COR.bg + ';color:' + COR.txt + ';border:1px solid '
-            + COR.linha + ';border-radius:8px;padding:10px;font-size:12px;'
-            + 'font-family:monospace"></textarea>';
-          var ta = box.querySelector('textarea');
-          ta.value = md;
-          ta.focus();
-          ta.select();
-          bx.textContent = 'selecione e copie (clipboard indisponível)';
-        }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(md).then(function () {
-            bx.textContent = 'copiado!';
-            setTimeout(function () { bx.textContent = 'exportar markdown'; }, 2000);
-          }, fallback);
-        } else {
-          fallback();
-        }
-      });
-    }
-  }
-  render();
-  // Atalhos (padrao AnimatedLLM): setas percorrem a serie, T/I trocam aba.
-  // Guarda: nao intercepta com foco em input/select/textarea — o lab tem
-  // controle proprio (machRange) e nao devo quebrar o alheio.
-  document.addEventListener('keydown', function (e) {
-    var t = e.target || {};
-    var tag = String(t.tagName || '').toUpperCase();
-    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') { return; }
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-      var n = (D.serie || []).length;
-      if (!n) { return; }
-      var cur = serieIdx === -1 ? -1 : serieIdx;
-      if (cur === -1) {
-        for (var k = 0; k < n; k++) { if (D.serie[k].base) { cur = k; } }
-      }
-      if (cur < 0) { cur = 0; }
-      cur = e.key === 'ArrowRight' ? Math.min(n - 1, cur + 1) : Math.max(0, cur - 1);
-      if (cur !== serieIdx) {
-        serieIdx = cur;
-        render();
-      }
-      e.preventDefault();
-    } else if (e.key === 't' || e.key === 'T') {
-      if (modo !== 'treino') { modo = 'treino'; render(); }
-      e.preventDefault();
-    } else if (e.key === 'i' || e.key === 'I') {
-      if (modo !== 'inferencia') { modo = 'inferencia'; render(); }
-      e.preventDefault();
-    }
-  });
-  } catch (e) {
-    // falha do painel NUNCA derruba o resto do /lab
-    if (host) {
-      host.innerHTML = '<p style="color:#f85149;font-size:12px">painel arquitetura '
-        + 'indisponível: ' + String(e && e.message || e) + '</p>';
-    }
-  }
-})();
-</script>
-/* LAB_ARCH_END */
 /* LAB_LIVE_BEGIN */
 <script>
 window.LAB_LIVE={"ts": "2026-11-29T00:35:16Z", "epoch": 1795912516, "jobs": [{"id": "F204-modelo-continuo", "done": true, "kaggle": "", "file": true}, {"id": "F203-modelo-continuo", "done": true, "kaggle": "", "file": true}, {"id": "F202-modelo-continuo", "done": true, "kaggle": "", "file": true}, {"id": "F201-modelo-continuo", "done": true, "kaggle": "", "file": true}, {"id": "F143-kaggle-fix", "done": true, "kaggle": "", "file": null}, {"id": "F144-kaggle-fix", "done": true, "kaggle": "", "file": null}, {"id": "F200-promocao-incremental", "done": true, "kaggle": "", "file": true}, {"id": "F199-melhor-medido", "done": true, "kaggle": "", "file": true}, {"id": "F198b-seed43", "done": true, "kaggle": "", "file": true}, {"id": "F198-modelo-108k", "done": false, "kaggle": "", "file": false}, {"id": "F197-modelo-104k", "done": true, "kaggle": "", "file": true}, {"id": "F196-modelo-real-lr1e5", "done": true, "kaggle": "", "file": true}, {"id": "F195-modelo-real", "done": true, "kaggle": "", "file": true}, {"id": "F190-atencao-profundidade", "done": true, "kaggle": "", "file": true}, {"id": "F143-local", "done": true, "kaggle": "", "file": true}, {"id": "F144-local", "done": true, "kaggle": "", "file": true}, {"id": "F172-tag-revelacao", "done": true, "kaggle": "", "file": true}, {"id": "F171-quant-tag-cega", "done": true, "kaggle": "", "file": true}, {"id": "F170-humano-tags", "done": true, "kaggle": "", "file": true}, {"id": "F169-janelas-distribuidas", "done": true, "kaggle": "", "file": true}, {"id": "F168-dedup-variantes", "done": true, "kaggle": "", "file": true}, {"id": "F167-escala-parametros", "done": true, "kaggle": "", "file": true}, {"id": "F166-corpus-mais-passos", "done": true, "kaggle": "", "file": true}, {"id": "F160-posicao4096", "done": true, "kaggle": "", "file": null}, {"id": "F144-robustez", "done": true, "kaggle": "", "file": null}, {"id": "F143-calibracao-v2", "done": true, "kaggle": "", "file": null}, {"id": "F156-elastic", "done": true, "kaggle": "", "file": true}, {"id": "F154-H1", "done": true, "kaggle": "", "file": true}, {"id": "KAGGLE-BETA-ANCHOR", "done": true, "kaggle": "", "file": null}], "local": {"f166": true, "f167": {"step": null, "loss": null, "seed": 43, "d": 1216}, "f168": {"step": null, "loss": null, "seed": null, "d": null}, "f160": {"tail": "F160 ALL_DONE 2026-11-28T14:32:15Z"}}, "queue": "/home/nixos/work/hybrid/async-events.jsonl"};
@@ -2143,4 +1672,480 @@ window.LAB_REVEAL=[{"pair": "d192-0", "A": "fp32", "B": "ternario"}, {"pair": "d
 
 </script>
 /* LAB_MOBILE_END */
+/* LAB_ARCH_BEGIN */
+<div id="machArch" class="card" style="margin-top:18px"></div>
+<script>
+window.MACH_ARCH={"titulo": "ScaleLM ngpt_only · baseline F203 (seed 48)", "ts": "29/11 00:55Z", "arch": {"token": "256 × 8 ids", "emb": "vocab→1.216", "pos": "512→1.216", "in1": "d=1.216", "in2": "d=1.216", "rec1": "ι=0", "rec2": "ι=1", "rec3": "ι=2", "rec4": "ι=3", "out1": "d=1.216", "out2": "d=1.216", "head": "LN → linear", "logits": "vocab", "loss": "CE", "decode": "argmax/amostra"}, "medidos": [{"k": "d_model", "v": "1.216", "t": "REAL", "src": "F203.json (d)"}, {"k": "blocos", "v": "8 = 2 + 4(loop ×3) + 2", "t": "CONCEITUAL", "src": "ScaleLM ngpt_only: n_in=2, n_rec=4, n_out=2"}, {"k": "cabeças", "v": "8 (dh=152)", "t": "DERIVADO", "src": "código fixa heads=8 (divisor de d); dh=152 = 1216/8"}, {"k": "seq", "v": "256", "t": "REAL", "src": "F203.json (seq)"}, {"k": "batch", "v": "8", "t": "REAL", "src": "F203.json (batch)"}, {"k": "passos", "v": "188.000", "t": "REAL", "src": "F203.json (total_steps)"}, {"k": "tokens vistos", "v": "469.429.994", "t": "REAL", "src": "f19*/f20*-run.log (\"tokens\")"}, {"k": "val_loss", "v": "1,4073", "t": "REAL", "src": "F203.json"}, {"k": "acc", "v": "0.6331", "t": "REAL", "src": "F203.json"}, {"k": "seed", "v": "48", "t": "REAL", "src": "F203.json (seed)"}, {"k": "VRAM pico", "v": "3,69 GB", "t": "REAL", "src": "F203.json (peak_vram_bytes)"}, {"k": "tok/s", "v": "29.950", "t": "REAL", "src": "F203.json (tokens_per_second)"}, {"k": "params", "v": "~150M (nome do checkpoint)", "t": "REAL", "src": "nome do checkpoint f19*-150m-..."}], "detalhe": {"token": {"t": "tokens", "x": "Entrada: ids do vocab (remap top-10000), seq 256 posições, batch 8 por passo.", "n": "Fonte: seq/batch dos JSONs medidos.", "f": "x = ids∈[0, vocab)", "c": "self.tok = nn.Embedding(vocab, d)"}, "emb": {"t": "tok-emb + pos-emb", "x": "nn.Embedding(vocab, d=1216) + nn.Embedding(512, d=1216) (F24: 64 ctx + 256 gerados > 256).", "n": "Fonte: ScaleLM ngpt_only (scale-loop-ablation.py).", "f": "h = tok(x)", "c": "self.tok = nn.Embedding(vocab, d)"}, "pos": {"t": "+ posição", "x": "Embedding posicional aprendido, somado ao token embedding antes do primeiro bloco.", "n": "Fonte: ScaleLM ngpt_only.", "f": "h = tok(x) + pos(t)", "c": "self.pos = nn.Embedding(512, d)  # F24: 64 ctx + 256 gerados"}, "in1": {"t": "bloco 1 (entrada)", "x": "Pré-LN → Attn(8 cabeças × 152, scale_in ngpt) → +skip → LN → FFN(1216→4864→1216, GELU) → +skip.", "n": "Fonte: Block(d, heads=8, scale_in=True) — d=1216 divisível por 8.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "self.blocks = nn.ModuleList([Block(d, heads=8, scale_in=True) × 8])"}, "in2": {"t": "bloco 2 (entrada)", "x": "Mesma estrutura do bloco 1.", "n": "Fonte: ScaleLM ngpt_only, n_in=2.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.ff = nn.Sequential(nn.Linear(d, 4·d), nn.GELU(), nn.Linear(4·d, d))"}, "rec1": {"t": "loop ι=0 · bloco recorrente 1", "x": "Os 4 blocos recorrentes ('rec') rodam 3 vezes (ι 0→3) com pesos COMPARTILHADOS entre as passadas — é o loop-count do projeto (inspiração Dory, estudada do zero). scale_in ativo (variante ngpt_only).", "n": "Fonte: ScaleLM.blocks[n_in:n_in+n_rec], n_rec=4, loop 0→3.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 0]", "c": "n_in, n_rec, n_out = 2, 4, 2  ·  loop 0→3, pesos COMPARTILHADOS"}, "rec2": {"t": "loop ι=1 · bloco recorrente 2", "x": "Mesmos pesos do bloco recorrente 2 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 1]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec3": {"t": "loop ι=2 · bloco recorrente 3", "x": "Mesmos pesos do bloco recorrente 3 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 2]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "rec4": {"t": "loop ι=3 · bloco recorrente 4", "x": "Mesmos pesos do bloco recorrente 4 em todas as passadas.", "n": "Fonte: ScaleLM.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))   [ι = 3]", "c": "mesmos blocos rec em toda passada (n_rec = 4)"}, "out1": {"t": "bloco 7 (saída)", "x": "Bloco de saída 1 (n_out=2).", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Block.att = Attn(d, heads=8, scale_in=True)"}, "out2": {"t": "bloco 8 (saída)", "x": "Bloco de saída 2 — último bloco antes da LN final.", "n": "Fonte: ScaleLM ngpt_only.", "f": "x ← x + FFN(LN(x));  x ← x + Attn(LN(x))", "c": "Attn: q,k,v = Linear(d→d);  softmax(QKᵀ/√152)·V, 8 cabeças"}, "head": {"t": "LN final + head", "x": "LayerNorm(1216) → Linear(1216 → vocab) → logits por posição.", "n": "Fonte: ScaleLM.ln + ScaleLM.head.", "f": "h ← LN(h);  logits = Linear(h)", "c": "self.ln = nn.LayerNorm(d)  ·  self.head = nn.Linear(d, vocab)"}, "logits": {"t": "logits", "x": "Tensor [seq, vocab] por passo; no treino, cross-entropy contra o próximo token; na inferência, amostragem do próximo id (autoregressivo, KV cache pelos 512 de posição).", "n": "Fonte: f198-continuar.py (loss) — CE reduction=sum.", "f": "logits ∈ R^(seq×vocab)", "c": "F.cross_entropy(lg.reshape(-1, ck['vocab']).float(), y.reshape(-1))"}, "saida": {"t": "loss (treino) / próximo token (inferência)", "x": "Treino: cross-entropy + backward (setas tracejadas vermelhas). Inferência: token realimentado, KV cache evita recomputo.", "n": "Fonte: f198-continuar.py; framework de circuitos (2021).", "f": "treino: ℒ = −log p(alvo∣ctx) + backward ←   ·   inferência: argmax/amostra", "c": "loss.backward()  ·  próximo id realimentado (KV cache)"}}, "serie": [{"id": "F196", "val": "1,4258", "acc": "0.6267", "nota": "baseline historico (gate passado em F196)", "base": false}, {"id": "F197", "val": "1,4386", "acc": "0.6249", "nota": "mesma receita, seed 42 — reprovado", "base": false}, {"id": "F198b", "val": "1,4177", "acc": "0.6292", "nota": "seed 43", "base": false}, {"id": "F199", "val": "1,4134", "acc": "0.6299", "nota": "seed 44", "base": false}, {"id": "F200", "val": "1,4108", "acc": "0.6315", "nota": "seed 45", "base": false}, {"id": "F203", "val": "1,4073", "acc": "0.6331", "nota": "BASELINE (melhor medido disponível)", "base": true}], "serie_full": [{"id": "F196", "val": "1,4258", "acc": "0,6267", "steps": "88.000", "gate": 1.4589, "status": "passado", "fonte": "host:~/work/hybrid/f196-continuar.json"}, {"id": "F197", "val": "1,4386", "acc": "0,6249", "steps": "108.000", "gate": 1.4058, "status": "reprovado", "fonte": "host:~/work/hybrid/f197-continuar.json"}, {"id": "F198b", "val": "1,4177", "acc": "0,6292", "steps": "108.000", "gate": 1.4058, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f198b-seed43.json"}, {"id": "F199", "val": "1,4134", "acc": "0,6299", "steps": "128.000", "gate": 1.3977, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f199-melhor.json"}, {"id": "F200", "val": "1,4108", "acc": "0,6315", "steps": "148.000", "gate": 1.4104, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f200-incremental.json"}, {"id": "F201", "val": "1,4120", "acc": "0,6316", "steps": "148.000", "gate": 1.4104, "status": "reprovado", "fonte": "host:~/work/hybrid/f201-modelo.json"}, {"id": "F202", "val": "1,4088", "acc": "0,6327", "steps": "168.000", "gate": 1.4088, "status": "passado", "fonte": "host:~/work/hybrid/f202-modelo.json"}, {"id": "F203", "val": "1,4073", "acc": "0,6331", "steps": "188.000", "gate": 1.4058, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f203-modelo.json"}, {"id": "F204", "val": "1,4069", "acc": "0,6335", "steps": "208.000", "gate": 1.4043, "status": "nao_promovido", "fonte": "host:~/work/hybrid/f204-modelo.json"}], "ruido": 0.0012, "regra_ruido": "banda = val_loss +/- piso; ganho dentro do ruido se |delta| <= piso; marcadores de gate lidos dos JSONs e do lab-facts", "gate_atual": "val<=1,4058 e acc>=0,6327 e acumulado F196-val>=0,015", "frente_viva": ["F205-modelo-continuo", "F198-modelo-108k"]};
+</script>
+<script>
+/* Lab Arch — arquitetura REAL do modelo em 2D, medida e explicável.
+   Consome window.MACH_ARCH (mach-arch.generated.js). Nenhum número é
+   digitado aqui: tudo vem dos JSONs medidos em ~/work/hybrid.
+
+   Inspiração (papers lidos 28/11):
+   - Transformer Explainer (CHI 2026): níveis progressivos, overview →
+     detalhe matemático sob demanda, números reais dos checkpoints.
+   - AnimatedLLM (arXiv 2601.04213, Kasner & Dusek): views de treino e
+     inferência; simples vs detalhado; play/pause/step.
+   - A Mathematical Framework for Transformer Circuits (2021): residual
+     stream como eixo central de comunicação; blocos leem e escrevem.
+*/
+(function () {
+  'use strict';
+  try {
+  var D = window.MACH_ARCH;
+  var host = document.getElementById('machArch');
+  if (!D || !host) { return; }
+
+  var COR = { bg: '#0d1117', card: '#161b22', linha: '#30363d', txt: '#e6edf3',
+              sub: '#8b949e', inp: '#1f6feb', loop: '#8957e5', out: '#238636',
+              head: '#d29922', res: '#f0883e', grad: '#f85149', acc: '#3fb950' };
+  var W = 1060, SLOT = 92, BW = 80, BH = 62, Y = 170, MARGEM = 26;
+
+  function esc(s) {
+    var amp = String.fromCharCode(38) + 'amp;';
+    var lt = String.fromCharCode(38) + 'lt;';
+    return String(s).split(String.fromCharCode(38)).join(amp).split('<').join(lt);
+  }
+  function x(i) { return MARGEM + i * SLOT; }
+
+  // ---- slots do fluxo (fileira 1) ----------------------------------------
+  var slots = [
+    { k: 'token', t: 'tokens', c: COR.inp },
+    { k: 'emb', t: 'tok-emb', c: COR.inp },
+    { k: 'pos', t: '+ pos', c: COR.inp },
+    { k: 'in1', t: 'bloco 1', c: COR.inp },
+    { k: 'in2', t: 'bloco 2', c: COR.inp },
+    { k: 'rec1', t: 'rec 1', c: COR.loop, loop: true },
+    { k: 'rec2', t: 'rec 2', c: COR.loop, loop: true },
+    { k: 'rec3', t: 'rec 3', c: COR.loop, loop: true },
+    { k: 'rec4', t: 'rec 4', c: COR.loop, loop: true },
+    { k: 'out1', t: 'bloco 7', c: COR.out },
+    { k: 'out2', t: 'bloco 8', c: COR.out },
+    { k: 'head', t: 'LN + head', c: COR.head }
+  ];
+  var slotX = {};
+  slots.forEach(function (s, i) { slotX[s.k] = x(i); });
+  var LOOP_X0 = x(5) - 8;
+  var LOOP_W = 4 * SLOT - (SLOT - BW) + 12;
+
+  // ---- peças do SVG --------------------------------------------------------
+  function caixa(s) {
+    var xx = slotX[s.k];
+    return '<g data-part="' + s.k + '" style="cursor:pointer">'
+      + '<rect x="' + xx + '" y="' + Y + '" width="' + BW + '" height="' + BH
+      + '" rx="7" fill="' + COR.card + '" stroke="' + s.c + '" stroke-width="1.4"/>'
+      + '<text x="' + (xx + BW / 2) + '" y="' + (Y + 24) + '" text-anchor="middle" '
+      + 'font-size="11" fill="' + COR.txt + '">' + esc(s.t) + '</text>'
+      + '<text x="' + (xx + BW / 2) + '" y="' + (Y + 40) + '" text-anchor="middle" '
+      + 'font-size="9" fill="' + COR.sub + '">' + esc(D.arch[s.k] || '') + '</text>'
+      + '</g>';
+  }
+  function seta(x1, y1, x2, y2, cor, dash, cls) {
+    return '<line class="' + (cls || '') + '" x1="' + x1 + '" y1="' + y1
+      + '" x2="' + x2 + '" y2="' + y2
+      + '" stroke="' + cor + '" stroke-width="1.3"'
+      + (dash ? ' stroke-dasharray="4 3"' : '') + '/>'
+      + '<circle class="' + (cls || '') + '" cx="' + x2 + '" cy="' + y2
+      + '" r="2.4" fill="' + cor + '"/>';
+  }
+  function fluxo() {
+    var s = '';
+    for (var i = 0; i < slots.length - 1; i++) {
+      s += seta(x(i) + BW, Y + BH / 2, x(i + 1), Y + BH / 2, COR.sub, false);
+    }
+    return s;
+  }
+  function residual() {
+    var y = Y + BH / 2, x1 = MARGEM, x2 = x(slots.length - 1) + BW;
+    var s = '<line x1="' + x1 + '" y1="' + (y + 40) + '" x2="' + x2 + '" y2="' + (y + 40)
+      + '" stroke="' + COR.res + '" stroke-width="3" opacity="0.85"/>'
+      + '<text x="' + x2 + '" y="' + (y + 62) + '" text-anchor="end" font-size="10" fill="'
+      + COR.res + '">residual stream — eixo central de comunicação '
+      + '(Transformer Circuits 2021)</text>';
+    var blocos = ['in1', 'in2', 'rec1', 'rec2', 'rec3', 'rec4', 'out1', 'out2'];
+    blocos.forEach(function (k) {
+      var bx = slotX[k] + BW / 2;
+      s += seta(bx - 7, y + 40, bx - 7, y + BH / 2 + 6, COR.res, true, 'archFlow')
+        + seta(bx + 7, y + BH / 2 + 6, bx + 7, y + 40, COR.res, true, 'archFlow');
+    });
+    return s;
+  }
+  function loopGroup() {
+    return '<rect class="archLoop" x="' + LOOP_X0 + '" y="' + (Y - 30) + '" width="' + LOOP_W
+      + '" height="' + (BH + 60) + '" rx="12" fill="none" stroke="' + COR.loop
+      + '" stroke-width="1.4" stroke-dasharray="7 5"/>'
+      + '<text x="' + (LOOP_X0 + LOOP_W / 2) + '" y="' + (Y - 38)
+      + '" text-anchor="middle" font-size="11" fill="' + COR.loop + '">'
+      + 'loop ι 0→3 · 4 blocos, pesos compartilhados</text>';
+  }
+  function saida() {
+    var y2 = Y + 118, bx = slotX.head + BW / 2;
+    var s = seta(bx, Y + BH, bx, y2, COR.sub, false)
+      + '<g data-part="logits" style="cursor:pointer">'
+      + '<rect x="' + slotX.out2 + '" y="' + y2 + '" width="' + BW
+      + '" height="' + BH + '" rx="7" fill="' + COR.card + '" stroke="'
+      + COR.head + '" stroke-width="1.4"/>'
+      + '<text x="' + (slotX.out2 + BW / 2) + '" y="' + (y2 + 24)
+      + '" text-anchor="middle" font-size="11" fill="' + COR.txt + '">logits</text>'
+      + '<text x="' + (slotX.out2 + BW / 2) + '" y="' + (y2 + 40)
+      + '" text-anchor="middle" font-size="9" fill="' + COR.sub + '">'
+      + esc(D.arch.logits || '') + '</text></g>'
+      + seta(slotX.out2 + BW, y2 + BH / 2, x(slots.length - 1) + 30, y2 + BH / 2, COR.sub, false)
+      + '<g data-part="saida" style="cursor:pointer">'
+      + '<rect x="' + x(slots.length - 1) + '" y="' + y2 + '" width="' + (BW + 40)
+      + '" height="' + BH + '" rx="7" fill="' + COR.card + '" stroke="'
+      + (modo === 'treino' ? COR.grad : COR.acc) + '" stroke-width="1.4"/>'
+      + '<text x="' + (x(slots.length - 1) + (BW + 40) / 2) + '" y="' + (y2 + 24)
+      + '" text-anchor="middle" font-size="11" fill="' + COR.txt + '" id="archSaidaLabel">'
+      + (modo === 'treino' ? 'loss (cross-entropy)' : 'próximo token') + '</text>'
+      + '<text x="' + (x(slots.length - 1) + (BW + 40) / 2) + '" y="' + (y2 + 40)
+      + '" text-anchor="middle" font-size="9" fill="' + COR.sub + '" id="archSaidaSub">'
+      + (modo === 'treino' ? esc(D.arch.loss || '') : esc(D.arch.decode || ''))
+      + '</text></g>';
+    return s;
+  }
+  function gradientes() {
+    if (modo !== 'treino') { return ''; }
+    var y = Y + BH / 2 + 40, s = '';
+    for (var i = slots.length - 1; i > 0; i--) {
+      s += seta(x(i), y - 4, x(i - 1) + BW, y - 4, COR.grad, true);
+    }
+    return '<text x="' + MARGEM + '" y="' + (y - 12) + '" font-size="10" fill="'
+      + COR.grad + '">gradiente (treino) <-</text>' + s;
+  }
+
+  // ---- drilldown ------------------------------------------------------------
+  function detalhe(k) {
+    var d = D.detalhe[k];
+    if (!d) { return ''; }
+    var s = '<div style="margin-top:10px;background:' + COR.bg + ';border:1px solid '
+      + COR.linha + ';border-radius:8px;padding:12px;font-size:13px;line-height:1.6">'
+      + '<b style="color:' + COR.head + '">' + esc(d.t) + '</b><br/>'
+      + esc(d.x) + '<br/><span style="color:' + COR.sub + '">' + esc(d.n) + '</span>';
+    if (d.f) {
+      s += '<div style="margin-top:8px;font-size:12px"><span style="color:'
+        + COR.sub + '">nível 3 · fórmula:</span> <code style="color:' + COR.head
+        + '">' + esc(d.f) + '</code></div>';
+    }
+    if (d.c) {
+      s += '<div style="margin-top:4px;font-size:12px"><span style="color:'
+        + COR.sub + '">código (ScaleLM ngpt_only):</span> <code style="color:'
+        + COR.acc + '">' + esc(d.c) + '</code></div>';
+    }
+    return s + '</div>';
+  }
+
+  function markdown() {
+    var L = [];
+    L.push('### ' + D.titulo + '  (gerado ' + D.ts + ' pelo /lab · mach-arch)');
+    L.push('');
+    L.push('**Medido:**');
+    (D.medidos || []).forEach(function (n) {
+      L.push('- ' + n.k + ': `' + n.v + '` (' + n.t + ' — ' + n.src + ')');
+    });
+    L.push('');
+    L.push('| frente | val_loss | acc | leitura |');
+    L.push('|---|---|---|---|');
+    (D.serie || []).forEach(function (r) {
+      L.push('| ' + r.id + (r.base ? ' (baseline)' : '') + ' | ' + r.val + ' | '
+        + r.acc + ' | ' + r.nota + ' |');
+    });
+    if (D.gate_atual) { L.push(''); L.push('Gate atual: `' + D.gate_atual + '`'); }
+    var viva = (D.frente_viva || []).filter(function (f) { return !!f; });
+    if (viva.length) { L.push('Em execução: ' + viva.join(', ')); }
+    L.push('');
+    L.push('Procedência: REAL = JSON/log medido · DERIVADO = calculado de '
+      + 'd_model · CONCEITUAL = estrutura do código ScaleLM.');
+    return L.join('\n');
+  }
+
+  // ---- render -----------------------------------------------------------------
+  var modo = 'treino';
+  var serieIdx = -1;   // -1 = segue o baseline marcado no JSON
+  function svgAll() {
+    // CSS da animacao DENTRO do meu SVG: escopo zero vazamento, nao toca no
+    // CSS do index.html alheio. Desliga com prefers-reduced-motion.
+    var estilo = '<style>'
+      + '.archFlow{animation:archPulsa 2.6s ease-in-out infinite}'
+      + '.archLoop{animation:archLoopDash 6s linear infinite}'
+      + '@keyframes archPulsa{0%,100%{opacity:.4}50%{opacity:1}}'
+      + '@keyframes archLoopDash{to{stroke-dashoffset:-24}}'
+      + '@media (prefers-reduced-motion: reduce){'
+      + '.archFlow,.archLoop{animation:none}}'
+      + '</style>';
+    var s = '<svg viewBox="0 0 ' + W + ' 470" width="100%" style="display:block" '
+      + 'font-family="system-ui">' + estilo;
+    slots.forEach(function (sl) { s += caixa(sl); });
+    s += fluxo() + residual() + loopGroup() + saida() + gradientes();
+    return s + '</svg>';
+  }
+  function badge(t) {
+    var cor = t === 'REAL' ? COR.acc : (t === 'DERIVADO' ? COR.head : COR.sub);
+    return '<span title="' + esc('procedência: ' + t) + '" style="border:1px solid '
+      + cor + ';color:' + cor + ';border-radius:4px;padding:0 4px;font-size:9px;'
+      + 'margin-left:4px;vertical-align:1px">' + esc(t) + '</span>';
+  }
+  function numeros() {
+    var out = '';
+    (D.medidos || []).forEach(function (n) {
+      out += '<span style="margin-right:16px;white-space:nowrap"><span style="color:'
+        + COR.sub + '">' + esc(n.k) + '</span> <b>' + esc(n.v) + '</b>'
+        + '<span title="' + esc(n.src) + '">' + badge(n.t) + '</span></span>';
+    });
+    return out;
+  }
+  function serie() {
+    var s = '<table style="border-collapse:collapse;font-size:12px;margin-top:8px">'
+      + '<tr style="color:' + COR.sub + '"><td>frente</td><td>val_loss</td>'
+      + '<td>acc</td><td>leitura</td></tr>';
+    D.serie.forEach(function (r, i) {
+      var on = (i === serieIdx) || (serieIdx === -1 && r.base);
+      s += '<tr data-serie="' + i + '" style="cursor:pointer'
+        + (on ? ';background:#1c2330' : '') + '">'
+        + '<td style="padding:2px 10px 2px 0' + (r.base ? ';color:' + COR.acc + ';font-weight:bold' : '')
+        + '">' + esc(r.id) + '</td>'
+        + '<td style="padding:2px 10px 2px 0'
+        + (r.base ? ';color:' + COR.acc + ';font-weight:bold' : '')
+        + '">' + esc(r.val) + '</td>'
+        + '<td style="padding:2px 10px 2px 0">' + esc(r.acc) + '</td>'
+        + '<td style="color:' + COR.sub + '">' + esc(r.nota) + '</td></tr>';
+    });
+    return s + '</table>';
+  }
+  function serieDestaque() {
+    var i = serieIdx;
+    if (i === -1) {
+      for (var k = 0; k < D.serie.length; k++) { if (D.serie[k].base) { i = k; } }
+    }
+    var r = D.serie[i];
+    if (!r) { return ''; }
+    return '<div id="archSerieDestaque" style="margin-top:6px;font-size:12px;color:'
+      + COR.txt + '">frente selecionada: <b>' + esc(r.id) + '</b> · val_loss <b>'
+      + esc(r.val) + '</b> · acc <b>' + esc(r.acc) + '</b>' + '</div>';
+  }
+  function curva() {
+    var S = D.serie_full || [];
+    if (S.length < 2) { return ''; }
+    var vals = S.map(function (s) { return parseFloat(String(s.val).replace(',', '.')); });
+    var lo = Math.min.apply(null, vals) - 0.004;
+    var hi = Math.max.apply(null, vals) + 0.004;
+    var W = 560, H = 150, pad = 30;
+    function X(i) { return pad + (W - pad - 8) * (i / (S.length - 1)); }
+    function Y(v) { return H - 18 - (H - 34) * ((v - lo) / (hi - lo)); }
+    var base = vals[vals.length - 1];
+    var ult = S[S.length - 1];
+    var gate = (ult && typeof ult.gate === 'number') ? ult.gate : null;
+    if (gate === null) {
+      var gateM = /val\s*<=\s*([0-9]+[.,][0-9]+)/.exec(String(D.gate_atual || ''));
+      gate = gateM ? parseFloat(gateM[1].replace(',', '.')) : null;
+    }
+    var ruido = D.ruido || 0;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;'
+      + 'max-width:640px;font-family:system-ui">';
+    // grade + eixo
+    for (var g = 0; g <= 3; g++) {
+      var v = lo + (hi - lo) * g / 3, yy = Y(v);
+      s += '<line x1="' + pad + '" y1="' + yy + '" x2="' + (W - 8) + '" y2="' + yy
+        + '" stroke="#21262d" stroke-width="0.6"/>'
+        + '<text x="4" y="' + (yy + 3) + '" font-size="8" fill="' + COR.sub + '">'
+        + v.toFixed(3).replace('.', ',') + '</text>';
+    }
+    // faixa do ruido em volta do baseline
+    if (ruido) {
+      s += '<rect x="' + pad + '" y="' + Y(base + ruido) + '" width="' + (W - pad - 8)
+        + '" height="' + Math.max(2, Y(base - ruido) - Y(base + ruido)) + '" fill="'
+        + COR.acc + '" opacity="0.12"/>'
+        + '<text x="' + (W - 10) + '" y="' + (Y(base + ruido) - 3)
+        + '" text-anchor="end" font-size="8" fill="' + COR.acc + '">faixa do piso de '
+        + 'ruído (±' + String(ruido).replace('.', ',') + ')</text>';
+    }
+    // linha do gate
+    if (gate) {
+      s += '<line x1="' + pad + '" y1="' + Y(gate) + '" x2="' + (W - 8) + '" y2="'
+        + Y(gate) + '" stroke="' + COR.head + '" stroke-width="1" '
+        + 'stroke-dasharray="5 4"/>'
+        + '<text x="' + pad + '" y="' + (Y(gate) - 4) + '" font-size="9" fill="'
+        + COR.head + '">gate ' + String(gate).replace('.', ',') + '</text>';
+    }
+    // polilinha + pontos
+    var pts = vals.map(function (v, i) { return X(i).toFixed(1) + ',' + Y(v).toFixed(1); });
+    s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + COR.inp
+      + '" stroke-width="1.8"/>';
+    vals.forEach(function (v, i) {
+      var on = (i === vals.length - 1);
+      var pas = S[i].status === 'passado';
+      s += '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="' + (on ? 4 : 2.6)
+        + '" fill="' + (on ? COR.acc : (pas ? COR.inp : COR.sub)) + '"/>'
+        + '<text x="' + X(i) + '" y="' + (Y(v) - 7) + '" text-anchor="middle" '
+        + 'font-size="8" fill="' + (on ? COR.acc : COR.sub) + '">'
+        + esc(S[i].id) + '</text>';
+    });
+    s += '<text x="' + pad + '" y="' + (H - 4) + '" font-size="9" fill="' + COR.sub
+      + '">val_loss por rodada (9 pontos medidos; último = baseline)</text>';
+    return s + '</svg>';
+  }
+
+  function gateViva() {
+    var out = '';
+    if (D.gate_atual) {
+      out += '<div style="margin-top:8px;font-size:12px"><span style="color:'
+        + COR.sub + '">gate atual (pré-registrado):</span> <code style="color:'
+        + COR.head + '">' + esc(D.gate_atual) + '</code></div>';
+    }
+    var viva = (D.frente_viva || []).filter(function (f) { return !!f; });
+    if (viva.length) {
+      out += '<div style="margin-top:6px;font-size:12px;color:' + COR.sub
+        + '">em execução: '
+        + viva.map(function (f) {
+            return '<span style="border:1px solid ' + COR.acc + ';color:' + COR.acc
+              + ';border-radius:10px;padding:1px 9px;margin-left:6px;font-size:11px">'
+              + esc(f) + '</span>';
+          }).join('')
+        + '</div>';
+    }
+    return out;
+  }
+  function render() {
+    host.innerHTML =
+      '<div style="display:flex;gap:8px;margin-bottom:10px;align-items:center">'
+      + '<b style="font-size:14px">Arquitetura real — ' + esc(D.titulo) + '</b>'
+      + '<span style="margin-left:auto"></span>'
+      + ['treino', 'inferencia'].map(function (m) {
+          var on = m === modo;
+          return '<button data-modo="' + m + '" style="background:'
+            + (on ? COR.head : COR.card) + ';color:' + (on ? COR.bg : COR.txt)
+            + ';border:1px solid ' + COR.linha + ';border-radius:6px;padding:4px 12px'
+            + ';font-size:12px;cursor:pointer">' + (m === 'treino' ? 'Treino' : 'Inferência')
+            + '</button>';
+        }).join('')
+      + (document.getElementById('lab3dCanvas')
+         ? '<button id="archVer3d" style="background:' + COR.card + ';color:'
+           + COR.res + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
+           + 'padding:4px 12px;font-size:12px;cursor:pointer" '
+           + 'title="rolar ate a maquina 3D existente do /lab">ver em 3D ↓</button>'
+         : '')
+      + '<button id="archExport" style="background:' + COR.card + ';color:'
+      + COR.txt + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
+      + 'padding:4px 12px;font-size:12px;cursor:pointer" '
+      + 'title="copiar o estado medido em markdown">exportar markdown</button>'
+      + '</div>'
+      + svgAll()
+      + '<div id="archDetalhe"></div>'
+      + '<div style="margin-top:12px;font-size:12px;line-height:2">' + numeros() + '</div>'
+      + '<div style="margin-top:6px;font-size:12px;color:' + COR.sub + '">Série medida '
+      + '(baseline a bater em verde):</div>' + serie() + serieDestaque()
+      + '<div style="margin-top:12px">' + curva() + '</div>' + gateViva()
+      + '<div style="margin-top:8px;font-size:10px;color:' + COR.sub + '">Procedência '
+      + '(padrão Token-Print): ' + badge('REAL') + ' JSON/log medido &nbsp; '
+      + badge('DERIVADO') + ' calculado de d_model &nbsp; '
+      + badge('CONCEITUAL') + ' estrutura do código ScaleLM. Passe o mouse em cada '
+      + 'badge para a fonte primária.</div>'
+      + '<p style="color:' + COR.sub + '; font-size:11px;margin:10px 0 0">'
+      + 'Níveis progressivos segundo <b>Transformer Explainer</b> (CHI 2026); views de '
+      + 'treino/inferência segundo <b>AnimatedLLM</b> (arXiv 2601.04213); residual stream '
+      + 'como eixo central segundo <b>A Mathematical Framework for Transformer Circuits</b> '
+      + '(2021). Clique num componente para o detalhe. Atalhos: ←/→ percorrem a '
+      + 'série medida, T/I alternam Treino/Inferência. '
+      + 'Fonte: mach-arch.generated.js (JSONs medidos) — gerado às ' + esc(D.ts) + '.</p>';
+    host.querySelectorAll('button[data-modo]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        modo = b.getAttribute('data-modo');
+        render();
+      });
+    });
+    host.querySelectorAll('tr[data-serie]').forEach(function (tr) {
+      tr.addEventListener('click', function () {
+        serieIdx = parseInt(tr.getAttribute('data-serie'), 10) || 0;
+        render();
+      });
+    });
+    host.querySelectorAll('g[data-part]').forEach(function (g) {
+      g.addEventListener('click', function () {
+        document.getElementById('archDetalhe').innerHTML =
+          detalhe(g.getAttribute('data-part'));
+      });
+    });
+    var b3 = document.getElementById('archVer3d');
+    if (b3) {
+      b3.addEventListener('click', function () {
+        var alvo = document.getElementById('lab3dCanvas');
+        if (alvo && alvo.scrollIntoView) {
+          alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      });
+    }
+    var bx = document.getElementById('archExport');
+    if (bx) {
+      bx.addEventListener('click', function () {
+        var md = markdown();
+        var box = document.getElementById('archExportBox');
+        function fallback() {
+          if (!box) {
+            box = document.createElement('div');
+            box.id = 'archExportBox';
+            box.style.marginTop = '10px';
+            host.appendChild(box);
+          }
+          box.innerHTML = '<textarea readonly style="width:100%;height:180px;'
+            + 'background:' + COR.bg + ';color:' + COR.txt + ';border:1px solid '
+            + COR.linha + ';border-radius:8px;padding:10px;font-size:12px;'
+            + 'font-family:monospace"></textarea>';
+          var ta = box.querySelector('textarea');
+          ta.value = md;
+          ta.focus();
+          ta.select();
+          bx.textContent = 'selecione e copie (clipboard indisponível)';
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(md).then(function () {
+            bx.textContent = 'copiado!';
+            setTimeout(function () { bx.textContent = 'exportar markdown'; }, 2000);
+          }, fallback);
+        } else {
+          fallback();
+        }
+      });
+    }
+  }
+  render();
+  // Atalhos (padrao AnimatedLLM): setas percorrem a serie, T/I trocam aba.
+  // Guarda: nao intercepta com foco em input/select/textarea — o lab tem
+  // controle proprio (machRange) e nao devo quebrar o alheio.
+  document.addEventListener('keydown', function (e) {
+    var t = e.target || {};
+    var tag = String(t.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') { return; }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+      var n = (D.serie || []).length;
+      if (!n) { return; }
+      var cur = serieIdx === -1 ? -1 : serieIdx;
+      if (cur === -1) {
+        for (var k = 0; k < n; k++) { if (D.serie[k].base) { cur = k; } }
+      }
+      if (cur < 0) { cur = 0; }
+      cur = e.key === 'ArrowRight' ? Math.min(n - 1, cur + 1) : Math.max(0, cur - 1);
+      if (cur !== serieIdx) {
+        serieIdx = cur;
+        render();
+      }
+      e.preventDefault();
+    } else if (e.key === 't' || e.key === 'T') {
+      if (modo !== 'treino') { modo = 'treino'; render(); }
+      e.preventDefault();
+    } else if (e.key === 'i' || e.key === 'I') {
+      if (modo !== 'inferencia') { modo = 'inferencia'; render(); }
+      e.preventDefault();
+    }
+  });
+  } catch (e) {
+    // falha do painel NUNCA derruba o resto do /lab
+    if (host) {
+      host.innerHTML = '<p style="color:#f85149;font-size:12px">painel arquitetura '
+        + 'indisponível: ' + String(e && e.message || e) + '</p>';
+    }
+  }
+})();
+</script>
+/* LAB_ARCH_END */
 </body></html>

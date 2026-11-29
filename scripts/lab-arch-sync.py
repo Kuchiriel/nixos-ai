@@ -69,6 +69,11 @@ def load(p: Path):
         return None
 
 
+_CURVA = load(B / 'curva-ruido.json') or {}
+_PISO = _CURVA.get('piso_ruido_nat', 0.0012)
+_REGRA = _CURVA.get('regra', '')
+
+
 def num(v, suf='', dec=4):
     if v is None:
         return '—'
@@ -91,6 +96,26 @@ def tokens_do_log() -> int | None:
         if m and (melhor is None or cand.stat().st_mtime > melhor[0]):
             melhor = (cand.stat().st_mtime, int(m[-1]))
     return melhor[1] if melhor else None
+
+
+
+def _curva():
+    c = load(B / 'curva-ruido.json') or {}
+    return c
+
+
+def _serie_full():
+    """Série curva-canônica do improver (curva-ruido.json): nada digitado."""
+    out = []
+    for s in _curva().get('pontos', []):
+        v, a = s.get('val_loss'), s.get('acc')
+        out.append({'id': s.get('frente', '?'),
+                    'val': num(v), 'acc': num(a),
+                    'steps': num(s.get('total_steps')),
+                    'gate': s.get('gate_limiar_val'),
+                    'status': s.get('gate_status_lab_facts'),
+                    'fonte': s.get('fonte', '')})
+    return out
 
 
 def main() -> int:
@@ -253,12 +278,9 @@ def main() -> int:
         'medidos': [{'k': k, 'v': v, 't': t, 'src': s} for (k, v, t, s) in medidos],
         'detalhe': detalhe,
         'serie': serie,
-        'serie_full': [{'id': f, 'val': num(r.get('val_loss')),
-                        'acc': num(r.get('acc')).replace(',', '.'),
-                        'steps': num(r.get('total_steps'))}
-                       for fn, f, _sd in SERIE_FULL
-                       for r in [load(B / fn)] if r and r.get('val_loss') is not None],
-        'ruido': 0.0012,
+        'serie_full': _serie_full(),
+        'ruido': _PISO,
+        'regra_ruido': _REGRA,
         'gate_atual': gate_atual,
         'frente_viva': [j.get('id') for j in live.get('jobs', []) if not j.get('done')],
     }
