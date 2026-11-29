@@ -21,6 +21,20 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'escala-d704-s50-b',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/escala-d704-s50-b-modelo.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-semente50-local',
+        'reason': 'semente50 d704 braco b 20000 passos',
+    },
+    {
+        'id': 'escala-d704-s50-a',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/escala-d704-s50-a-modelo.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-semente50-local',
+        'reason': 'semente50 d704 braco a 160000 passos',
+    },
+    {
         'id': 'escala-1216-s42-b',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/escala-1216-s42-b-modelo.json'),
