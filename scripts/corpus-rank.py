@@ -129,14 +129,16 @@ def main() -> int:
             vl = 0.0
             corr = 0
             tot = 0
+            # batching adaptativo: nseq <= BATCH calculado do val real, e a
+            # ultima janela nunca vira fatia menor que SEQ (array rachada).
+            nseq = max(1, min(BATCH, (len(val) - SEQ - 1) // SEQ))
+            jan = nseq * SEQ
             with torch.no_grad():
-                for k in range(0, min(200000, len(val) - SEQ - 1), SEQ * BATCH):
-                    xs = [val[k + j:k + j + SEQ] for j in range(0, SEQ * BATCH, SEQ)]
-                    if len(xs) < 2:
-                        break
+                for k in range(0, min(200000, len(val) - jan - 1), jan):
+                    xs = [val[k + j:k + j + SEQ] for j in range(0, jan, SEQ)]
                     x = torch.tensor(np.asarray(xs), dtype=torch.long, device=dev)
                     y = torch.tensor(np.asarray([val[k + j + 1:k + j + 1 + SEQ]
-                                                 for j in range(0, SEQ * BATCH, SEQ)]),
+                                                 for j in range(0, jan, SEQ)]),
                                      dtype=torch.long, device=dev)
                     lg = model(x, causal=True)
                     vl += float(F.cross_entropy(lg.reshape(-1, vocab).float(),
