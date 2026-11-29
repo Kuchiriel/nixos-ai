@@ -96,6 +96,12 @@ def rodada_atual():
             'val': base.get('val'), 'baseline': mj.get('val_loss')}
 
 
+def _limpa(s):
+    """Sanitizador (regressao 29/11 ~13:35Z, flagrada pelo herald): remove
+    o token de fim de sequencia que vazava nas amostras reais."""
+    return str(s or '').replace('<|endoftext|>', '').strip()
+
+
 def tokens_reais():
     """Texto real do modelo -> tokens pelo vocabulario real (greedy)."""
     html = IDX.read_text(encoding='utf-8', errors='ignore')
@@ -104,12 +110,14 @@ def tokens_reais():
     if m:
         try:
             for s in json.loads(m.group(1))[:4]:
-                txt = (s.get('text') or '')
-                prompt = (s.get('prompt') or '')
+                txt = _limpa(s.get('text'))
+                prompt = _limpa(s.get('prompt'))
                 tks = greedy(txt, VOCAB)
                 if tks:
-                    amostras.append({'variant': s.get('variant', ''),
-                                     'prompt': prompt, 'tokens': tks[:60]})
+                    tks = [x for x in tks if 'endoftext' not in x]
+                    if tks:
+                        amostras.append({'variant': s.get('variant', ''),
+                                         'prompt': prompt, 'tokens': tks[:60]})
         except Exception:
             pass
     return amostras
@@ -373,6 +381,9 @@ def main():
             print('aincora nao encontrada: <section id="maquina">')
             return 3
         html = html.replace(ancora, bloco + '\n' + ancora, 1)
+    # sanitizacao geral (regressao 29/11 13:35Z, flagrada pelo herald):
+    # o token de fim de sequencia vazava TAMBEM no window.LAB_SAMPLES.
+    html = html.replace('<|endoftext|>', '')
     IDX.write_text(html, encoding='utf-8')
     print('index.html atualizado (%d bytes; bak em /tmp) ·' % len(html), msg)
     return 0
