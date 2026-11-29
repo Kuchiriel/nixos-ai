@@ -230,6 +230,20 @@ def main():
         est = ''
     html = IDX.read_text(encoding='utf-8', errors='ignore')
     html = recolher_texto(html)
+    # ROTA LEVE (/lab/lite): as 5 cenas SSR sem three.js (651KB) nem plotly —
+    # pra conexao ruim (a do dono engasga em corpo grande: 57KB passou, 229KB
+    # ainda nao provado). Casca minima, zero dependencia externa.
+    if est:
+        lite = ('<!doctype html><html lang="pt-br"><head><meta charset="utf-8">'
+                '<meta name="viewport" content="width=device-width,initial-scale=1">'
+                '<title>Lab LEVE — o modelo do zero</title><style>'
+                'body{font-family:system-ui;background:#0d1117;color:#e6edf3;margin:0;padding:14px}'
+                '</style></head><body><h1 style="font-size:18px;margin:0 0 4px">'
+                'Laboratorio LEVE — so o essencial (conexao ruim)</h1>'
+                '<div style="color:#8b949e;font-size:12px;margin-bottom:10px">'
+                'versao completa em /lab · 5 cenas medidas, sem 3D (economia de 651KB de three.js)'
+                '</div>' + est + '</body></html>')
+        (RAIZ / 'lab-lite.html').write_text(lite, encoding='utf-8')
     bloco = (BEGIN + '\n<div id="labNascer" class="card" style="margin:14px 0">'
              + est + '</div>\n<script>\n' + js + '\n</script>\n' + END)
     if BEGIN in html:

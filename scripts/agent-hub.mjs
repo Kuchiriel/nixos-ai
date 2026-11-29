@@ -968,6 +968,23 @@ async function handler(req, res) {
     }
   }
   // F30: dashboard do laboratorio do LLM do zero (servido pelo proprio hub)
+  if (req.method === 'GET' && url.pathname === '/lab/lite') {
+    try {
+      const lite = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/lab-lite.html', 'utf8');
+      const ace2 = String(req.headers['accept-encoding'] || '');
+      if (ace2.includes('gzip')) {
+        const gz2 = gzipSync(lite);
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store, must-revalidate', 'Pragma': 'no-cache',
+          'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding' });
+        return res.end(gz2);
+      }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store, must-revalidate', 'Pragma': 'no-cache' });
+      return res.end(lite);
+    } catch { return send(404, 'lab lite ausente'); }
+  }
+
   if (req.method === 'GET' && (url.pathname === '/lab' || url.pathname === '/lab/')) {
     try {
       const lab = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/index.html', 'utf8');
