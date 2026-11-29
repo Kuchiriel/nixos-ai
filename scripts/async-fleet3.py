@@ -21,6 +21,20 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'escada-controle',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/escada-controle.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-escada-corpus-execucao',
+        'reason': 'escada corpus: escada-controle (d192/384/768, 9600 passos, gate 0,02 em 3/3)',
+    },
+    {
+        'id': 'escada-simple',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/escada-simple.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-escada-corpus-execucao',
+        'reason': 'escada corpus: escada-simple (d192/384/768, 9600 passos, gate 0,02 em 3/3)',
+    },
+    {
         'id': 'F206c-par-controle',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/f206c-modelo.json'),
