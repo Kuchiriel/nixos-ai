@@ -409,6 +409,47 @@
       + 'referências: ' + (L.refs || []).map(esc).join(' · ') + ' (deles, não nossos).</div></div>';
   }
 
+  function cenaEscada() {
+    // A ESCADA: tokens por parametro ACUMULADO da linhagem 150M (medido) vs a
+    // recomendacao externa (~20). Mostra que estamos SUBTREINADOS em tokens.
+    var E = D.escada;
+    if (!E || !(E.rungs || []).length) { return ''; }
+    var porTok = E.batch * E.seq;
+    var ult = E.rungs[E.rungs.length - 1];
+    var tpp = ult.steps * porTok / (E.params * 1e6);
+    var rec = E.recomendado_tok_param;
+    var W2 = 460, H2 = 100;
+    var maxTpp = Math.max(tpp, rec) * 1.05;
+    var wAtual = (tpp / maxTpp) * (W2 - 130);
+    var wRec = (rec / maxTpp) * (W2 - 130);
+    var svg = '<svg viewBox="0 0 ' + W2 + ' ' + H2 + '" width="100%" style="max-width:460px;display:block">'
+      + '<text x="0" y="14" font-size="10" fill="' + COR.sub + '">tokens por parametro (acumulado, MEDIDO)</text>'
+      + '<rect x="130" y="24" width="' + wAtual + '" height="20" rx="3" fill="' + COR.inp + '"/>'
+      + '<text x="' + (135 + wAtual) + '" y="39" font-size="11" fill="' + COR.txt + '">nosso: '
+      + tpp.toFixed(1).replace('.', ',') + '</text>'
+      + '<rect x="130" y="54" width="' + wRec + '" height="20" rx="3" fill="' + COR.loop + '" opacity="0.55"/>'
+      + '<text x="' + (135 + wRec) + '" y="69" font-size="11" fill="' + COR.sub + '">recomendado (deles): '
+      + rec + '</text>'
+      + '<text x="0" y="94" font-size="9" fill="' + COR.sub + '">linhagem 150M · '
+      + ult.steps + ' passos x ' + porTok + ' tok/passo = ' + (ult.steps * porTok / 1e6).toFixed(0)
+      + 'M tokens vistos / ' + E.params + 'M params</text></svg>';
+    var rungs = E.rungs.map(function (r) {
+      var tp = (r.steps * porTok / 1e6).toFixed(0);
+      return '<span style="margin-right:12px">' + esc(r.id) + ' <b>' + (r.steps / 1000).toFixed(0)
+        + 'k</b> passos · ' + tp + 'M tok · val <b style="color:' + COR.acc + '">'
+        + String(r.val).replace('.', ',') + '</b></span>';
+    }).join('');
+    return '<div id="vvEscada" style="margin-top:10px">'
+      + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:4px">'
+      + 'A ESCADA — cada degrau eh mais tokens (a frente que o improver acabou de abrir):</div>'
+      + svg
+      + '<div style="font-size:11px;color:' + COR.sub + ';margin-top:4px">' + rungs + '</div>'
+      + '<div style="font-size:12px;margin-top:6px">leitura honesta: estamos em <b>'
+      + tpp.toFixed(1).replace('.', ',') + '</b> de ~' + rec + ' tokens/param — <b style="color:'
+      + COR.res + '">SUBTREINADOS em tokens</b>: a escada sobe por mais passos (ou modelo menor '
+      + 'pro mesmo corpus), nao por mais dados novos.</div></div>';
+  }
+
   function cenaVivo() {
     var a = (D.amostras || [])[0];
     if (!a) { return ''; }
@@ -489,7 +530,8 @@
       + 'QUANTO O MODELO LEMBRA (KV cache real — cresce LINEAR com a sequencia; '
       + 'o loop 0→3 guarda 1 copia por iteracao = 4x):</div>' + kvCurva() + '</div>'
       + cenaJuiz()
-      + '<div id="vvLacoWrap">' + cenaLaco() + '</div></div>';
+      + '<div id="vvLacoWrap">' + cenaLaco() + '</div>'
+      + '<div id="vvEscadaWrap">' + cenaEscada() + '</div></div>';
   }
 
   /* ---- motor do vivo ---- */

@@ -237,6 +237,35 @@ def dados_laco():
             'reset': 'final.json tem loop_full val 0,0298 (outlier) — nao usado'}
 
 
+
+def dados_escada():
+    """A ESCADA: linhagem 150M medida (continuacao, mesmo corpus) com tokens
+    por parametro ACUMULADO vs a recomendacao externa (~20). Nada digitado:
+    steps_from dos f2xx-modelo.json + params do mach-stages."""
+    import pathlib as _pl
+    base = _pl.Path.home() / 'work' / 'hybrid'
+    rungs = []
+    for f in ('f202', 'f203', 'f204', 'f205', 'f206', 'f206c'):
+        try:
+            d = json.loads((base / (f + '-modelo.json')).read_text(encoding='utf-8'))
+        except Exception:
+            continue
+        log = (base / (f + '-run.log')).read_text(encoding='utf-8', errors='ignore').splitlines()[0]
+        import re as _re
+        m = _re.search(r'"steps_from": (\d+)', log)
+        sf = int(m.group(1)) if m else 0
+        rungs.append({'id': f.upper(), 'steps': sf + 20000, 'val': d.get('val_loss'),
+                      'seed': '52' if f == 'f206c' else '51' if f == 'f206' else '50'})
+    st = carregar(RAIZ / 'mach-stages.generated.json', [])
+    params = 167
+    if isinstance(st, list):
+        ps = [s.get('params') for s in st if s.get('params')]
+        if ps:
+            params = ps[-1]
+    return {'rungs': rungs, 'params': params, 'batch': 8, 'seq': 256,
+            'recomendado_tok_param': 20}
+
+
 def main():
     global VOCAB
     dry = '--dry-run' in sys.argv
@@ -256,6 +285,7 @@ def main():
         'guardar': dados_guardar(),
         'juiz': dados_juiz(),
         'laco': dados_laco(),
+        'escada': dados_escada(),
         'vivo': {},
     }
     js = 'window.LAB_NASCER=' + json.dumps(D, ensure_ascii=False) + ';\n'
