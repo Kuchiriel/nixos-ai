@@ -218,6 +218,25 @@ def dados_juiz():
                        'ruido_controle': 0 if all(v == 'empate' for v in vc.values()) else None}}
 
 
+
+def dados_laco():
+    """A/B MEDIDO do laco (scale-loop-150-gpu.json, 150M/2400 passos, seed 42):
+    plain vs loop_core vs loop_full. Nada digitado; outlier do final.json
+    (loop_full val 0,0298) NAO usado — medicao inconsistente."""
+    import pathlib as _pl
+    try:
+        d = json.loads((_pl.Path.home() / 'work' / 'hybrid' / 'scale-loop-150-gpu.json').read_text(encoding='utf-8'))
+    except Exception:
+        return None
+    rows = []
+    for r in d.get('rows', []):
+        rows.append({'variant': r.get('variant'), 'val': r.get('val_loss'),
+                     'bpb': r.get('val_bpb'), 'params': r.get('params'),
+                     'tok_s': r.get('train_tok_s'), 'steps': r.get('steps')})
+    return {'rows': rows, 'refs': d.get('paper_refs', []),
+            'reset': 'final.json tem loop_full val 0,0298 (outlier) — nao usado'}
+
+
 def main():
     global VOCAB
     dry = '--dry-run' in sys.argv
@@ -236,6 +255,7 @@ def main():
         'ruido': r,
         'guardar': dados_guardar(),
         'juiz': dados_juiz(),
+        'laco': dados_laco(),
         'vivo': {},
     }
     js = 'window.LAB_NASCER=' + json.dumps(D, ensure_ascii=False) + ';\n'

@@ -369,6 +369,46 @@
       + '</div>';
   }
 
+  function cenaLaco() {
+    // O LACO: A/B MEDIDO do mecanismo de loop (150M/2400 passos, seed 42) —
+    // plain vs loop_core vs loop_full. Primeiro ganho arquitetural nosso.
+    var L = D.laco;
+    if (!L || !(L.rows || []).length) { return ''; }
+    var rows = L.rows;
+    var base = rows[0];
+    var out = rows.map(function (r) {
+      var dv = base.val - r.val;
+      var dp = base.params - r.params;
+      var cor = dv > 0.0005 ? COR.acc : (dv < -0.0005 ? COR.res : COR.sub);
+      return '<div style="display:flex;gap:10px;align-items:baseline;border-bottom:1px solid '
+        + COR.linha + ';padding:5px 0;flex-wrap:wrap">'
+        + '<b style="color:' + (r.variant === 'loop_full' ? COR.loop : COR.txt)
+        + ';min-width:90px">' + esc(r.variant) + '</b>'
+        + '<span>val <b style="color:' + cor + '">' + String(r.val).replace('.', ',')
+        + '</b>' + (r === base ? ' (referência)' :
+          ' <span style="color:' + cor + '">(' + (dv > 0 ? '−' : '+')
+          + Math.abs(dv).toFixed(4).replace('.', ',') + ' vs plain)</span>') + '</span>'
+        + '<span style="color:' + COR.sub + '">params ' + (r.params / 1e6).toFixed(1).replace('.', ',')
+        + 'M' + (dp !== 0 ? ' <span style="color:' + (dp > 0 ? COR.acc : COR.res) + '">('
+        + (dp > 0 ? '−' : '+') + Math.abs(dp / 1e6).toFixed(1).replace('.', ',') + 'M vs plain)</span>' : '') + '</span>'
+        + '<span style="color:' + COR.sub + '">' + (r.tok_s / 1000).toFixed(2).replace('.', ',')
+        + 'k tok/s</span></div>';
+    }).join('');
+    return '<div id="vvLaco" style="margin-top:10px">'
+      + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:4px">'
+      + 'O LAÇO — o que o mecanismo de loop (0→3) rende, MEDIDO (150M, 2400 passos, seed 42):</div>'
+      + out
+      + '<div style="font-size:12px;margin-top:6px;line-height:1.6">'
+      + 'leitura honesta: <b style="color:' + COR.sub + '">loop_core</b> empata com plain (mesmos params); '
+      + '<b style="color:' + COR.loop + '">loop_full</b> tem <b>MENOS</b> parâmetros (130,8M vs 142,5M) '
+      + 'e erra <b style="color:' + COR.acc + '">0,234 a menos</b> (~195× o piso de ruído 0,0012) — '
+      + 'primeiro resultado nosso de ganho ARQUITETURAL. Custo: tok/s ~19% menor que plain.'
+      + '</div>'
+      + '<div style="font-size:10px;color:' + COR.sub + ';margin-top:4px">'
+      + 'ressalva: escala mini (150M/2400 passos) — confirmar em d=1216 antes de escalar (mesma régua do corpus-rank). '
+      + 'referências: ' + (L.refs || []).map(esc).join(' · ') + ' (deles, não nossos).</div></div>';
+  }
+
   function cenaVivo() {
     var a = (D.amostras || [])[0];
     if (!a) { return ''; }
@@ -448,7 +488,8 @@
       + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:4px">'
       + 'QUANTO O MODELO LEMBRA (KV cache real — cresce LINEAR com a sequencia; '
       + 'o loop 0→3 guarda 1 copia por iteracao = 4x):</div>' + kvCurva() + '</div>'
-      + cenaJuiz() + '</div>';
+      + cenaJuiz()
+      + '<div id="vvLacoWrap">' + cenaLaco() + '</div></div>';
   }
 
   /* ---- motor do vivo ---- */
