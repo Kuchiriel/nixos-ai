@@ -55,12 +55,21 @@ def folgas(grupo):
     return out
 
 
+def folhas_se(grupo):
+    """Folga por escala quando ha par; senao, serie interna (1 corpora)."""
+    f = folgas(grupo)
+    if f:
+        return f
+    nomes = sorted(grupo)
+    ref = grupo[nomes[0]]
+    return [{'d': r['d'], nomes[0]: r['val'], 'acc': r['acc'],
+             'serie_interna': True, 'sem_par_mesmo_vocab': True} for r in ref]
+
+
 def veredito(grupos):
     saida = {}
     for vocab, grupo in sorted(grupos.items()):
-        f = folgas(grupo)
-        if not f:
-            continue
+        f = folhas_se(grupo)
         passou = sum(1 for x in f if x.get('gate'))
         saida[str(vocab)] = {
             'corporas': sorted(grupo), 'escalas': f,
