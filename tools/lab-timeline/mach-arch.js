@@ -762,4 +762,46 @@ function micro() {
         + 'indisponível: ' + String(e && e.message || e) + '</p>';
     }
   }
+  /* ---- painel de LACUNAS (dono 29/11 ~21:40Z; dados do herald) ---- */
+  /* Lacuna marcada != medida zero: eh campo que a linha do tempo ainda */
+  /* nao tem. Fonte: lab-stage-gap-map-2026-11-29 (herald-termux-vision). */
+  function renderGaps() {
+    try {
+      var G = (typeof window !== 'undefined' && window.LAB_GAPS) || null;
+      if (!G) { return; }
+      if (document.getElementById('labGaps')) { return; }
+      var card = document.createElement('div');
+      card.id = 'labGaps';
+      card.className = 'card';
+      card.style.marginTop = '18px';
+      var html = '<h2 style="margin:0 0 6px">Lacunas da linha do tempo</h2>'
+        + '<p style="font-size:12px;color:#8b949e;margin:0 0 10px">'
+        + G.total + ' frentes medidas ate hoje · <b>' + (G.total - G.missing_acc)
+        + ' com acuracia</b> · <b>' + (G.total - G.missing_val) + ' com val</b> · '
+        + '<b>' + G.sem_fonte + ' sem fonte rastreavel</b>. Lacuna marcada nao eh '
+        + 'medida zero — eh campo que a linha do tempo ainda nao tem.</p>'
+        + '<table style="border-collapse:collapse;font-size:12px;width:100%">'
+        + '<tr style="color:#8b949e"><td style="padding:3px 8px">frente</td>'
+        + '<td style="padding:3px 8px">data</td>'
+        + '<td style="padding:3px 8px">faltando</td></tr>';
+      G.gaps.forEach(function (g) {
+        var nome = (g.label || g.id) + '';
+        var falta = (g.missing || []).join(' + ');
+        html += '<tr><td style="padding:3px 8px">' + nome.replace(/</g, '&lt;')
+          + '</td><td style="padding:3px 8px;color:#8b949e">' + (g.date || '—')
+          + '</td><td style="padding:3px 8px;color:#d29922">' + (falta || '—')
+          + '</td></tr>';
+      });
+      html += '</table>'
+        + '<p style="font-size:11px;color:#8b949e;margin:8px 0 0">'
+        + 'Fonte: ' + G.fonte + ' · gerado ' + G.ts + '</p>';
+      card.innerHTML = html;
+      var ref = document.getElementById('machArch');
+      if (ref && ref.parentNode) {
+        ref.parentNode.insertBefore(card, ref.nextSibling);
+      }
+    } catch (e) {}
+  }
+  renderGaps();
+
 })();

@@ -350,6 +350,11 @@ def main() -> int:
     }
 
     js = 'window.MACH_ARCH=' + json.dumps(dados, ensure_ascii=False) + ';\n'
+    # painel de lacunas (dono 29/11 ~21:40Z; dados do herald): se o
+    # arquivo existir, entra inline junto; senao o painel nao renderiza.
+    gp = T / 'lab-gaps.generated.js'
+    gaps_js = gp.read_text(encoding='utf-8') if gp.exists() else ''
+
     (T / 'mach-arch.generated.js').write_text(js, encoding='utf-8')
     viewer = (T / 'mach-arch.js').read_text(encoding='utf-8')
     for nome, corpo in (('mach-arch.generated.js', js), ('mach-arch.js', viewer)):
@@ -361,6 +366,8 @@ def main() -> int:
     # INLINE (padrao da casa: o server serve /lab, nao os arquivos irmaos)
     bloco = (A_BEGIN + '\n<div id="machArch" class="card" style="margin-top:18px"></div>\n'
              '<script>\n' + js + '</script>\n'
+             + (('<script>\n' + gaps_js + '</script>\n') if gaps_js else '') +
+
              '<script>\n' + viewer + '\n</script>\n' + A_END + '\n')
     novo = re.sub(re.escape(A_BEGIN) + r'[\s\S]*?' + re.escape(A_END) + r'\n?', '', html)
     for marker in (A_BEGIN, A_END):
