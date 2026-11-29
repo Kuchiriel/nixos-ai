@@ -21,6 +21,20 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'escala-d320-s42-b',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/escala-d320-s42-b-modelo.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-escala-d320-par',
+        'reason': 'escala d320 seed42 braco b 20000 passos',
+    },
+    {
+        'id': 'escala-d320-s42-a',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/escala-d320-s42-a-modelo.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-escala-d320-par',
+        'reason': 'escala d320 seed42 braco a 160000 passos',
+    },
+    {
         'id': 'batch8-correcao-20k',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/batch8-correcao-modelo.json'),
