@@ -9,6 +9,7 @@ Uso: python3 ~/projects/nixos-ai/scripts/lab-ab-sync.py
 """
 from __future__ import annotations
 
+import json
 import re
 import shutil
 import subprocess
@@ -17,6 +18,7 @@ import tempfile
 from pathlib import Path
 
 H = Path('/home/nixos')
+B = H / 'work/hybrid'
 T = H / 'projects/nixos-ai/tools/lab-timeline'
 IDX = T / 'index.html'
 A_BEGIN, A_END = '/* LAB_AB_BEGIN */', '/* LAB_AB_END */'
@@ -27,9 +29,25 @@ def main() -> int:
     if '</script' in viewer.lower():
         print('mach-ab.js contém </script — abortando (quebraria o HTML)')
         return 1
+    # dados do f172 (variantes reais fp32 vs ternario): json canonico do
+    # improver (ai-mesh docs) com copia em work/hybrid — nada digitado aqui.
+    dados_f172 = ''
+    for cand in (B / 'f172-textos.json',
+                 H / 'projects/ai-mesh/docs/f172-textos-reais.json'):
+        if cand.exists():
+            try:
+                j = json.loads(cand.read_text(encoding='utf-8'))
+                pares = j.get('pares') or []
+                if pares:
+                    dados_f172 = ('window.LAB_AB_F172='
+                                  + json.dumps(pares, ensure_ascii=False) + ';\n')
+            except Exception:
+                continue
+            break
     html = IDX.read_text(encoding='utf-8')
     bloco = (A_BEGIN + '\n<div id="machAB" class="card" style="margin-top:18px"></div>\n'
-             '<script>\n' + viewer + '\n</script>\n' + A_END + '\n')
+             + ('<script>\n' + dados_f172 + '</script>\n' if dados_f172 else '')
+             + '<script>\n' + viewer + '\n</script>\n' + A_END + '\n')
     novo = re.sub(re.escape(A_BEGIN) + r'[\s\S]*?' + re.escape(A_END) + r'\n?', '', html)
     for marker in (A_BEGIN, A_END):
         novo = novo.replace(marker, '')
