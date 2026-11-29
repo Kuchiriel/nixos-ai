@@ -8,6 +8,7 @@
 //   POST /api/wake                  -> {"name":"...","text":"..."} injeta user-turn na sessão
 // Nada de credencial exposta: o token fica só no lado do servidor (loopback).
 
+import { gzipSync } from 'node:zlib';
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync, openSync, readSync, closeSync, mkdirSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -971,9 +972,11 @@ async function handler(req, res) {
     try {
       const lab = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/index.html', 'utf8');
       // sem cache: aba velja na TV nunca mais mostrar versao velha (28/11? nao — 29/11 02:50Z, cobrado pelo dono)
+      const gz = gzipSync(lab);
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'no-store, must-revalidate', 'Pragma': 'no-cache' });
-      return res.end(lab);
+        'Cache-Control': 'no-store, must-revalidate', 'Pragma': 'no-cache',
+        'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding' });
+      return res.end(gz);
     } catch { return send(404, 'lab dashboard ausente'); }
   }
   if (req.method === 'GET' && url.pathname === '/') {
