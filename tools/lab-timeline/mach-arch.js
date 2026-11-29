@@ -94,8 +94,9 @@
 
   function caixa(s) {
     var xx = slotX[s.k];
+    var pensa = /^(in|rec|out)/.test(s.k);
     return '<g data-part="' + s.k + '" style="cursor:pointer"><title>' + esc(s.t) + '</title>'
-      + '<rect x="' + xx + '" y="' + Y + '" width="' + BW + '" height="' + BH
+      + '<rect class="' + (pensa ? 'archPensa' : '') + '" x="' + xx + '" y="' + Y + '" width="' + BW + '" height="' + BH
       + '" rx="7" fill="' + COR.card + '" stroke="' + s.c + '" stroke-width="1.4"/>'
       + '<text x="' + (xx + BW / 2) + '" y="' + (Y + 24) + '" text-anchor="middle" '
       + 'font-size="11" fill="' + COR.txt + '">' + esc(SIMPLES[s.k] || s.t) + '</text>'
@@ -329,16 +330,33 @@ function micro() {
     var estilo = '<style>@keyframes archFlui{0%{background-position:0 0}100%{background-position:200% 0}}'
       + '.archFlow{animation:archPulsa 2.6s ease-in-out infinite}'
       + '.archLoop{animation:archLoopDash 6s linear infinite}'
+      + '.archPensa{animation:archPensaBrilha 2.8s ease-in-out infinite}'
+      + '@keyframes archPensaBrilha{0%,100%{stroke-opacity:.45}50%{stroke-opacity:1}}'
       + '@keyframes archPulsa{0%,100%{opacity:.4}50%{opacity:1}}'
       + '@keyframes archLoopDash{to{stroke-dashoffset:-24}}'
       + '.archSeta{stroke-dasharray:6 4;animation:archSetaFlow 1s linear infinite}'
       + '@keyframes archSetaFlow{to{stroke-dashoffset:-20}}'
       + '.archCelula{animation:archCelulaPulsa 2.4s ease-in-out infinite}'
       + '@keyframes archCelulaPulsa{0%,100%{opacity:.35}50%{opacity:.9}}'
+      + '.archFade{animation:archFadeIn .45s ease}'
+      + '@keyframes archFadeIn{from{opacity:0}to{opacity:1}}'
       + '@media (prefers-reduced-motion: reduce){'
       + '.archFlow,.archLoop{animation:none}}'
       + '</style>';
     var s = '<svg viewBox="0 0 ' + W + ' 470" width="100%" style="display:block" '
+    if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // caminho do fluxo principal (centro dos slots, mesma geometria do svgAll)
+      var caminho = '';
+      slots.forEach(function (s, i) {
+        var cx = slotX[s.k] + BW / 2;
+        caminho += (i ? ' L' : 'M') + cx + ' ' + (Y + BH / 2);
+      });
+      s += '<path id="archPartPath" d="' + caminho + '" fill="none" stroke="none"/>'
+        + '<circle class="archPart" r="5" fill="#f0883e" opacity="0.95">'
+        + '<animateMotion dur="3.2s" repeatCount="indefinite" '
+        + 'calcMode="linear"><mpath href="#archPartPath"/></animateMotion></circle>';
+    }
+
       + 'font-family="system-ui">' + estilo;
     slots.forEach(function (sl) { s += caixa(sl); });
     s += fluxo() + residual() + loopGroup() + saida() + gradientes();
@@ -495,7 +513,7 @@ function micro() {
       + 'padding:4px 12px;font-size:12px;cursor:pointer" '
       + 'title="copiar o estado medido em markdown">exportar markdown</button>'
       + '</div>'
-      + svgAll()
+      + '<div class="archFade">' + svgAll() + '</div>'
       + '<div id="archDetalhe"></div>'
       + '<div style="margin-top:12px;font-size:12px;line-height:2">' + numeros() + '</div>'
       + '<div style="margin-top:6px;font-size:12px;color:' + COR.sub + '">Série medida '
