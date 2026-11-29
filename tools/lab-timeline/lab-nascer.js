@@ -783,7 +783,9 @@
   // SSR: se o HTML pre-renderizado existe (lab-nascer-sync.py injeta), a TV
   // ve as 3 cenas SEM JavaScript — o modulo so faz bind. Sem SSR, gera tudo.
   var caixa = document.getElementById('labNascer');
-  if (!caixa) {
+  // 29/11 18:00Z: SSR vazio (medido: caixa com 0 filhos) — regera
+  // as 3 cenas quando nao houver HTML pre-renderizado.
+  if (!caixa || !caixa.innerHTML) {
     caixa = document.createElement('div');
     caixa.id = 'labNascer';
     caixa.innerHTML = cenaNascer() + cenaRodada() + cenaVivo();
