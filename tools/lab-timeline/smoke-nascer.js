@@ -22,7 +22,8 @@ function fakeEl(id) {
 global.document = {
   getElementById: function (id) {
     var whitelist = ['machArch', 'vvPlay', 'vvOutra', 'vvTexto', 'vvEstado', 'vvKv',
-                     'nzPlay', 'nzFim', 'nzFala'];
+                     'nzPlay', 'nzFim', 'nzFala',
+                     'labNascerBox' /* 42fc8d6a: container proprio do nascer */];
     return whitelist.indexOf(id) >= 0 ? fakeEl(id) : null;
   },
   querySelectorAll: function (sel) {
@@ -62,7 +63,8 @@ var DUMP = process.argv.indexOf('--dump') >= 0 ? process.argv[process.argv.index
 var semDados = js.replace(/window\.LAB_NASCER=[\s\S]*?;\n/, '');
 try {
   eval(semDados);
-  var caixa = els.machArch.children[0];
+  var caixa = (els.labNascerBox && els.labNascerBox.children[0]) ||
+               els.machArch.children[0];
   var html = caixa ? caixa.innerHTML : '';
   if (DUMP) {
     require('fs').writeFileSync(DUMP, html);
