@@ -21,6 +21,13 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'escada-fineweb',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/escada-fineweb.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-escada-fineweb-execucao',
+        'reason': 'escada corpus braco FineWeb-Edu vocab32768 (d192/384/768, gate 0,02 em 3/3)',
+    },
+    {
         'id': 'escada-controle',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/escada-controle.json'),
