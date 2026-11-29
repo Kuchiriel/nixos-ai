@@ -244,6 +244,63 @@
       + COR.txt + '">frente selecionada: <b>' + esc(r.id) + '</b> · val_loss <b>'
       + esc(r.val) + '</b> · acc <b>' + esc(r.acc) + '</b>' + '</div>';
   }
+  function curva() {
+    var S = D.serie_full || [];
+    if (S.length < 2) { return ''; }
+    var vals = S.map(function (s) { return parseFloat(String(s.val).replace(',', '.')); });
+    var lo = Math.min.apply(null, vals) - 0.004;
+    var hi = Math.max.apply(null, vals) + 0.004;
+    var W = 560, H = 150, pad = 30;
+    function X(i) { return pad + (W - pad - 8) * (i / (S.length - 1)); }
+    function Y(v) { return H - 18 - (H - 34) * ((v - lo) / (hi - lo)); }
+    var base = vals[vals.length - 1];
+    var gateM = /val\s*<=\s*([0-9]+[.,][0-9]+)/.exec(String(D.gate_atual || ''));
+    var gate = gateM ? parseFloat(gateM[1].replace(',', '.')) : null;
+    var ruido = D.ruido || 0;
+    var s = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" style="display:block;'
+      + 'max-width:640px;font-family:system-ui">';
+    // grade + eixo
+    for (var g = 0; g <= 3; g++) {
+      var v = lo + (hi - lo) * g / 3, yy = Y(v);
+      s += '<line x1="' + pad + '" y1="' + yy + '" x2="' + (W - 8) + '" y2="' + yy
+        + '" stroke="#21262d" stroke-width="0.6"/>'
+        + '<text x="4" y="' + (yy + 3) + '" font-size="8" fill="' + COR.sub + '">'
+        + v.toFixed(3).replace('.', ',') + '</text>';
+    }
+    // faixa do ruido em volta do baseline
+    if (ruido) {
+      s += '<rect x="' + pad + '" y="' + Y(base + ruido) + '" width="' + (W - pad - 8)
+        + '" height="' + Math.max(2, Y(base - ruido) - Y(base + ruido)) + '" fill="'
+        + COR.acc + '" opacity="0.12"/>'
+        + '<text x="' + (W - 10) + '" y="' + (Y(base + ruido) - 3)
+        + '" text-anchor="end" font-size="8" fill="' + COR.acc + '">faixa do piso de '
+        + 'ruído (±' + String(ruido).replace('.', ',') + ')</text>';
+    }
+    // linha do gate
+    if (gate) {
+      s += '<line x1="' + pad + '" y1="' + Y(gate) + '" x2="' + (W - 8) + '" y2="'
+        + Y(gate) + '" stroke="' + COR.head + '" stroke-width="1" '
+        + 'stroke-dasharray="5 4"/>'
+        + '<text x="' + pad + '" y="' + (Y(gate) - 4) + '" font-size="9" fill="'
+        + COR.head + '">gate ' + String(gate).replace('.', ',') + '</text>';
+    }
+    // polilinha + pontos
+    var pts = vals.map(function (v, i) { return X(i).toFixed(1) + ',' + Y(v).toFixed(1); });
+    s += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + COR.inp
+      + '" stroke-width="1.8"/>';
+    vals.forEach(function (v, i) {
+      var on = (i === vals.length - 1);
+      s += '<circle cx="' + X(i) + '" cy="' + Y(v) + '" r="' + (on ? 4 : 2.6)
+        + '" fill="' + (on ? COR.acc : COR.inp) + '"/>'
+        + '<text x="' + X(i) + '" y="' + (Y(v) - 7) + '" text-anchor="middle" '
+        + 'font-size="8" fill="' + (on ? COR.acc : COR.sub) + '">'
+        + esc(S[i].id) + '</text>';
+    });
+    s += '<text x="' + pad + '" y="' + (H - 4) + '" font-size="9" fill="' + COR.sub
+      + '">val_loss por rodada (9 pontos medidos; último = baseline)</text>';
+    return s + '</svg>';
+  }
+
   function gateViva() {
     var out = '';
     if (D.gate_atual) {
@@ -292,7 +349,8 @@
       + '<div id="archDetalhe"></div>'
       + '<div style="margin-top:12px;font-size:12px;line-height:2">' + numeros() + '</div>'
       + '<div style="margin-top:6px;font-size:12px;color:' + COR.sub + '">Série medida '
-      + '(baseline a bater em verde):</div>' + serie() + serieDestaque() + gateViva()
+      + '(baseline a bater em verde):</div>' + serie() + serieDestaque()
+      + '<div style="margin-top:12px">' + curva() + '</div>' + gateViva()
       + '<div style="margin-top:8px;font-size:10px;color:' + COR.sub + '">Procedência '
       + '(padrão Token-Print): ' + badge('REAL') + ' JSON/log medido &nbsp; '
       + badge('DERIVADO') + ' calculado de d_model &nbsp; '

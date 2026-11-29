@@ -33,11 +33,26 @@ A_BEGIN, A_END = '/* LAB_ARCH_BEGIN */', '/* LAB_ARCH_END */'
 
 # candidatos a baseline, do mais novo ao mais antigo (medido por val_loss)
 CANDIDATOS = [
+    ('f203-modelo.json', 'F203'),
+    ('f202-modelo.json', 'F202'),
+    ('f201-modelo.json', 'F201'),
     ('f200-incremental.json', 'F200'),
     ('f199-melhor.json', 'F199'),
     ('f198b-seed43.json', 'F198b'),
 ]
 # serie completa para a tabela (id -> arquivo, nota)
+SERIE_FULL = [
+    ('f195-continuar.json', 'F195', 42),
+    ('f196-continuar.json', 'F196', 42),
+    ('f197-continuar.json', 'F197', 42),
+    ('f198b-seed43.json', 'F198b', 43),
+    ('f199-melhor.json', 'F199', 44),
+    ('f200-incremental.json', 'F200', 45),
+    ('f201-modelo.json', 'F201', 46),
+    ('f202-modelo.json', 'F202', 47),
+    ('f203-modelo.json', 'F203', 48),
+]
+
 SERIE = [
     ('f196-continuar.json', 'F196', 'baseline historico (gate passado em F196)'),
     ('f197-continuar.json', 'F197', 'mesma receita, seed 42 — reprovado'),
@@ -238,6 +253,12 @@ def main() -> int:
         'medidos': [{'k': k, 'v': v, 't': t, 'src': s} for (k, v, t, s) in medidos],
         'detalhe': detalhe,
         'serie': serie,
+        'serie_full': [{'id': f, 'val': num(r.get('val_loss')),
+                        'acc': num(r.get('acc')).replace(',', '.'),
+                        'steps': num(r.get('total_steps'))}
+                       for fn, f, _sd in SERIE_FULL
+                       for r in [load(B / fn)] if r and r.get('val_loss') is not None],
+        'ruido': 0.0012,
         'gate_atual': gate_atual,
         'frente_viva': [j.get('id') for j in live.get('jobs', []) if not j.get('done')],
     }
