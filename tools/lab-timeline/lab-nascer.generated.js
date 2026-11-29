@@ -1,4 +1,4 @@
-window.LAB_NASCER={"serie": [{"date": "24/11", "label": "F10 · 10M", "d": 320, "params": 16.4, "val": 2.9782, "acc": 0.3977, "steps": 2400, "corpus": "TinyStories-valid", "id": "f10"}, {"date": "24/11", "label": "F35 · 50M", "d": 704, "params": 62.1, "val": 2.3091, "acc": 0.4872, "steps": 9600, "corpus": "TinyStories-valid", "id": "f35"}, {"date": "25/11", "label": "F43 · 150M full", "d": 1216, "params": 167, "val": 1.9762, "acc": 0.5314, "steps": 9600, "corpus": "TinyStories-full", "id": "f43"}, {"date": "25/11", "label": "F47 · early exit", "d": 1216, "params": 167, "val": 1.7037, "acc": 0.5745, "steps": 24000, "corpus": "TinyStories-full", "id": "f47"}, {"date": "26/11", "label": "F52 · 68k", "d": 1216, "params": 167, "val": 1.4859, "acc": 0.6128, "steps": 68000, "corpus": "TinyStories-full", "id": "f52"}, {"date": "26/11", "label": "F75 · curado", "d": 1216, "params": 167, "val": 1.6749, "acc": 0.5722, "steps": 9600, "corpus": "SimpleStories 210M", "id": "f75"}, {"date": "27/11", "label": "F79 · 20k curado", "d": 1216, "params": 167, "val": 1.4789, "acc": 0.605, "steps": 20000, "corpus": "SimpleStories 210M", "id": "f79"}, {"date": "28/11", "label": "F129 · blocos mortos", "d": 1216, "params": 167, "val": 1.6982, "acc": 0.566, "steps": 9600, "corpus": "SimpleStories ownremap 210M", "id": "f129"}, {"date": "29/11", "label": "F202 · 20k sobre o melhor", "d": 1216, "params": 167, "val": 1.4088, "acc": 0.6327, "steps": 168000, "corpus": "SimpleStories ownremap 469M", "id": "f202"}, {"date": "29/11", "label": "F203 · 20k sobre o melhor", "d": 1216, "params": 167, "val": 1.4073, "acc": 0.6331, "steps": 188000, "corpus": "SimpleStories ownremap 469M", "id": "f203"}, {"date": "29/11", "label": "F204 · 20k sobre o melhor", "d": 1216, "params": 167, "val": 1.4069, "acc": 0.6335, "steps": 208000, "corpus": "SimpleStories ownremap 469M", "id": "f204"}, {"date": "29/11", "label": "F205 · 20k sobre o melhor", "d": 1216, "params": 167, "val": 1.4051, "acc": 0.6337, "steps": 228000, "corpus": "SimpleStories ownremap 469M", "id": "f205"}, {"date": "29/11", "label": "F206 · 20k sobre o melhor", "d": 1216, "params": 167, "val": 1.402, "acc": 0.635, "steps": 248000, "corpus": "SimpleStories ownremap 469M", "id": "f206"}, {"date": "29/11", "label": "F206c · 2a semente (controle)", "d": 1216, "params": 167, "val": 1.4027, "acc": 0.6349, "steps": 248000, "corpus": "SimpleStories ownremap 469M", "id": "f206c"}], "rodada": {"id": "F206c (seed 52)", "pts": [{"step": 8000, "val": 1.406, "acc": 0.635, "medido": true}, {"step": 16000, "val": 1.4036, "acc": 0.6343, "medido": true}, {"step": 20000, "val": 1.4027, "acc": 0.6349, "medido": true}], "val": 1.4027, "baseline": 1.402}, "amostras": [{"variant": "f52-150m-68k", "prompt": "Once upon a time", "tokens": ["Once", " ", "upon", " ", "a", " ", "time", " ", ",", " ", "there", " ", "was", " ", "a", " ", "little", " ", "boy", " ", "named", " ", "Tim", "my", ".", " ", "Tim", "my", " ", "love", "d", " ", "to", " ", "play", " ", "outside", " ", "with", " ", "his", " ", "friends", ".", " ", "One", " ", "day", ",", " ", "Tim", "my", " ", "and", " ", "his", " ", "friends", " ", "dec"]}, {"variant": "f52-150m-68k", "prompt": "Once upon a time", "tokens": ["Once", " ", "upon", " ", "a", " ", "time", " ", ",", " ", "there", " ", "was", " ", "a", " ", "little", " ", "boy", " ", "named", " ", "Tim", "my", ".", " ", "Tim", "my", " ", "love", "d", " ", "to", " ", "play", " ", "in", " ", "the", " ", "park", " ", "with", " ", "his", " ", "friends", ".", " ", "One", " ", "day", ",", " ", "Tim", "my", " ", "and", " ", "his"]}, {"variant": "f52-150m-68k", "prompt": "The little girl", "tokens": ["The", " ", "little", " ", "girl", " ", " ", "ask", "ed", " ", "why", " ", "she", " ", "was", " ", "so", " ", "sa", "d", " ", "and", " ", "what", " ", "was", " ", "wrong", ".", " ", "The", " ", "old", " ", "woman", " ", "said", ",", " ", "“", "I", " ", "am", " ", "just", " ", "try", "ing", " ", "to", " ", "make", " ", "the", " ", "bird", " ", "happy", " ", "again"]}, {"variant": "f52-150m-68k", "prompt": "The little girl", "tokens": ["The", " ", "little", " ", "girl", " ", " ", "said", ",", " ", "\"", "No", ",", " ", "I", " ", "won", "'t", " ", "let", " ", "you", " ", "stay", ".", " ", "You", "'re", " ", "so", " ", "small", " ", "and", " ", "weak", ",", " ", "I", " ", "don", "'t", " ", "think", " ", "of", " ", "you", ".\"", "\n", "The", " ", "King", " ", "was", " ", "so", " ", "happy", " "]}], "dims": {"d": 1216, "blocos": 8, "tok_s": 29870, "tokens_vistos": 0}, "baseline": 1.402, "ruido": 0.0012, "vivo": {}};
+window.LAB_NASCER={"serie": [{"date": "24/11", "label": "F10 · 10M", "d": 320, "params": 16.4, "val": 2.9782, "acc": 0.3977, "steps": 2400, "corpus": "TinyStories-valid", "id": "f10"}, {"date": "24/11", "label": "F35 · 50M", "d": 704, "params": 62.1, "val": 2.3091, "acc": 0.4872, "steps": 9600, "corpus": "TinyStories-valid", "id": "f35"}, {"date": "25/11", "label": "F43 · 150M full", "d": 1216, "params": 167, "val": 1.9762, "acc": 0.5314, "steps": 9600, "corpus": "TinyStories-full", "id": "f43"}, {"date": "25/11", "label": "F47 · early exit", "d": 1216, "params": 167, "val": 1.7037, "acc": 0.5745, "steps": 24000, "corpus": "TinyStories-full", "id": "f47"}, {"date": "26/11", "label": "F52 · 68k", "d": 1216, "params": 167, "val": 1.4859, "acc": 0.6128, "steps": 68000, "corpus": "TinyStories-full", "id": "f52"}, {"date": "26/11", "label": "F75 · curado", "d": 1216, "params": 167, "val": 1.6749, "acc": 0.5722, "steps": 9600, "corpus": "SimpleStories 210M", "id": "f75"}, {"date": "27/11", "label": "F79 · 20k curado", "d": 1216, "params": 167, "val": 1.4789, "acc": 0.605, "steps": 20000, "corpus": "SimpleStories 210M", "id": "f79"}, {"date": "28/11", "label": "F129 · blocos mortos", "d": 1216, "params": 167, "val": 1.6982, "acc": 0.566, "steps": 9600, "corpus": "SimpleStories ownremap 210M", "id": "f129"}, {"date": "29/11", "label": "F202 · 20k sobre o melhor", "d": 1216, "params": 167, "val": 1.4088, "acc": 0.6327, "steps": 168000, "corpus": "SimpleStories ownremap 469M", "id": "f202"}, {"date": "29/11", "label": "F203 · 20k sobre o melhor", "d": 1216, "params": 167, "val": 1.4073, "acc": 0.6331, "steps": 188000, "corpus": "SimpleStories ownremap 469M", "id": "f203"}, {"date": "29/11", "label": "F204 · 20k sobre o melhor", "d": 1216, "params": 167, "val": 1.4069, "acc": 0.6335, "steps": 208000, "corpus": "SimpleStories ownremap 469M", "id": "f204"}, {"date": "29/11", "label": "F205 · 20k sobre o melhor", "d": 1216, "params": 167, "val": 1.4051, "acc": 0.6337, "steps": 228000, "corpus": "SimpleStories ownremap 469M", "id": "f205"}, {"date": "29/11", "label": "F206 · 20k sobre o melhor", "d": 1216, "params": 167, "val": 1.402, "acc": 0.635, "steps": 248000, "corpus": "SimpleStories ownremap 469M", "id": "f206"}, {"date": "29/11", "label": "F206c · 2a semente (controle)", "d": 1216, "params": 167, "val": 1.4027, "acc": 0.6349, "steps": 248000, "corpus": "SimpleStories ownremap 469M", "id": "f206c"}], "rodada": {"id": "F206c (seed 52)", "pts": [{"step": 8000, "val": 1.406, "acc": 0.635, "medido": true}, {"step": 16000, "val": 1.4036, "acc": 0.6343, "medido": true}, {"step": 20000, "val": 1.4027, "acc": 0.6349, "medido": true}], "val": 1.4027, "baseline": 1.402}, "amostras": [{"variant": "f52-150m-68k", "prompt": "Once upon a time", "tokens": ["Once", " ", "upon", " ", "a", " ", "time", " ", ",", " ", "there", " ", "was", " ", "a", " ", "little", " ", "boy", " ", "named", " ", "Tim", "my", ".", " ", "Tim", "my", " ", "love", "d", " ", "to", " ", "play", " ", "outside", " ", "with", " ", "his", " ", "friends", ".", " ", "One", " ", "day", ",", " ", "Tim", "my", " ", "and", " ", "his", " ", "friends", " ", "dec"]}, {"variant": "f52-150m-68k", "prompt": "Once upon a time", "tokens": ["Once", " ", "upon", " ", "a", " ", "time", " ", ",", " ", "there", " ", "was", " ", "a", " ", "little", " ", "boy", " ", "named", " ", "Tim", "my", ".", " ", "Tim", "my", " ", "love", "d", " ", "to", " ", "play", " ", "in", " ", "the", " ", "park", " ", "with", " ", "his", " ", "friends", ".", " ", "One", " ", "day", ",", " ", "Tim", "my", " ", "and", " ", "his"]}, {"variant": "f52-150m-68k", "prompt": "The little girl", "tokens": ["The", " ", "little", " ", "girl", " ", " ", "ask", "ed", " ", "why", " ", "she", " ", "was", " ", "so", " ", "sa", "d", " ", "and", " ", "what", " ", "was", " ", "wrong", ".", " ", "The", " ", "old", " ", "woman", " ", "said", ",", " ", "“", "I", " ", "am", " ", "just", " ", "try", "ing", " ", "to", " ", "make", " ", "the", " ", "bird", " ", "happy", " ", "again"]}, {"variant": "f52-150m-68k", "prompt": "The little girl", "tokens": ["The", " ", "little", " ", "girl", " ", " ", "said", ",", " ", "\"", "No", ",", " ", "I", " ", "won", "'t", " ", "let", " ", "you", " ", "stay", ".", " ", "You", "'re", " ", "so", " ", "small", " ", "and", " ", "weak", ",", " ", "I", " ", "don", "'t", " ", "think", " ", "of", " ", "you", ".\"", "\n", "The", " ", "King", " ", "was", " ", "so", " ", "happy", " "]}], "dims": {"d": 1216, "blocos": 8, "tok_s": 29870, "tokens_vistos": 0}, "baseline": 1.402, "ruido": 0.0012, "guardar": {"metricas": {"A_FP32": {"val_loss": 2.9822, "acc": 0.2461, "ece": 0.0542, "seconds": 1.0}, "B_ternario": {"val_loss": 3.1011, "acc": 0.1865, "ece": 0.0475, "seconds": 0.9}}, "ancoras": [], "params": 167}, "vivo": {}};
 /* LAB_NASCER — "ver o modelo nascendo" e "o modelo vivo em movimento".
    Pedido do dono (29/11 02:15Z): redesenho do zero, animado, util, que uma
    crianca entendesse; preencher as lacunas — nascimento do modelo e inferencia
@@ -276,6 +276,56 @@ window.LAB_NASCER={"serie": [{"date": "24/11", "label": "F10 · 10M", "d": 320, 
     return s;
   }
 
+  function cenaCusto() {
+    // QUANTO CUSTA GUARDAR: compressao tem preco de qualidade — NUMEROS NOSSOS
+    // medidos (F180 A/B) + ancoras REAIS do llama.cpp (deles, nao nossos).
+    var g = D.guardar || {};
+    var M = g.metricas || {};
+    var A = M.A_FP32 || {}, B = M.B_ternario || {};
+    if (!A.val_loss && !B.val_loss) { return ''; }
+    var params = g.params || 167;
+    var bits = { 'FP32': 4, 'FP16': 2 };
+    var mem = {};
+    Object.keys(bits).forEach(function (k) {
+      mem[k] = params * bits[k] * 1e6 / 1048576; // MiB
+    });
+    var ternBits = Math.log2(3); // 1,58 bits/param (3 estados)
+    mem['ternario (nosso)'] = params * ternBits * 1e6 / 8 / 1048576;
+    var maxMem = Math.max(mem['FP32'], mem['FP16'], mem['ternario (nosso)']);
+    var barras = '';
+    Object.keys(mem).forEach(function (k) {
+      var w = Math.max(2, (mem[k] / maxMem) * 240);
+      barras += '<div style="display:flex;align-items:center;gap:8px;margin-top:3px">'
+        + '<span style="width:110px;font-size:11px;color:' + COR.sub + '">' + k + '</span>'
+        + '<div style="height:12px;width:' + w + 'px;background:'
+        + (k.indexOf('ternario') >= 0 ? COR.res : COR.inp) + ';border-radius:3px"></div>'
+        + '<span style="font-size:11px;color:' + COR.txt + '">' + mem[k].toFixed(0) + ' MiB</span></div>';
+    });
+    var deltas = '';
+    if (A.val_loss && B.val_loss) {
+      var dv = B.val_loss - A.val_loss, da = (B.acc - A.acc) * 100, de = A.ece - B.ece;
+      deltas = '<div style="margin-top:8px;font-size:12px;line-height:1.7">'
+        + 'nosso <b>ternário</b> vs <b>FP32</b> (medido, F180): erra '
+        + '<b style="color:' + (dv > 0 ? COR.res : COR.acc) + '">+' + dv.toFixed(3).replace('.', ',')
+        + '</b> de val · acurácia <b style="color:' + (da < 0 ? COR.res : COR.acc) + '">'
+        + (da >= 0 ? '+' : '') + da.toFixed(2).replace('.', ',') + ' pts</b> · <b>calibração (ECE) MELHORA '
+        + de.toFixed(4).replace('.', ',') + '</b> — comprimir custa acurácia e ganha honestidade'
+        + '</div>';
+    }
+    var ancora = '';
+    if ((g.ancoras || []).length) {
+      ancora = '<div style="margin-top:8px;font-size:11px;color:' + COR.sub + '">'
+        + 'referência do llama.cpp (modelo DELES, não nosso — só pra comparar mercado): '
+        + g.ancoras.map(function (a) {
+            return a.tipo + ' ' + a.gb + 'G +' + a.ppl + ' ppl';
+          }).join(' · ') + '</div>';
+    }
+    return '<div id="vvCusto" style="margin-top:10px">'
+      + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:4px">'
+      + 'QUANTO CUSTA GUARDAR (o modelo comprimido — ' + params + 'M params):</div>'
+      + barras + deltas + ancora + '</div>';
+  }
+
   function cenaVivo() {
     var a = (D.amostras || [])[0];
     if (!a) { return ''; }
@@ -350,6 +400,7 @@ window.LAB_NASCER={"serie": [{"date": "24/11", "label": "F10 · 10M", "d": 320, 
       + 'fórmula real do KV: 2 × ' + D.dims.blocos + ' blocos × d=' + D.dims.d + ' × n_tokens × 2 bytes '
       + '→ ' + (kvBytes(256) / 1048576).toFixed(1) + ' MB com a sequência cheia (256) · '
       + msPorToken + ' ms por token (medido)</div>'
+      + cenaCusto()
       + '<div id="vvKvCurva" style="margin-top:10px">'
       + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:4px">'
       + 'QUANTO O MODELO LEMBRA (KV cache real — cresce LINEAR com a sequencia; '

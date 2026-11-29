@@ -275,6 +275,56 @@
     return s;
   }
 
+  function cenaCusto() {
+    // QUANTO CUSTA GUARDAR: compressao tem preco de qualidade — NUMEROS NOSSOS
+    // medidos (F180 A/B) + ancoras REAIS do llama.cpp (deles, nao nossos).
+    var g = D.guardar || {};
+    var M = g.metricas || {};
+    var A = M.A_FP32 || {}, B = M.B_ternario || {};
+    if (!A.val_loss && !B.val_loss) { return ''; }
+    var params = g.params || 167;
+    var bits = { 'FP32': 4, 'FP16': 2 };
+    var mem = {};
+    Object.keys(bits).forEach(function (k) {
+      mem[k] = params * bits[k] * 1e6 / 1048576; // MiB
+    });
+    var ternBits = Math.log2(3); // 1,58 bits/param (3 estados)
+    mem['ternario (nosso)'] = params * ternBits * 1e6 / 8 / 1048576;
+    var maxMem = Math.max(mem['FP32'], mem['FP16'], mem['ternario (nosso)']);
+    var barras = '';
+    Object.keys(mem).forEach(function (k) {
+      var w = Math.max(2, (mem[k] / maxMem) * 240);
+      barras += '<div style="display:flex;align-items:center;gap:8px;margin-top:3px">'
+        + '<span style="width:110px;font-size:11px;color:' + COR.sub + '">' + k + '</span>'
+        + '<div style="height:12px;width:' + w + 'px;background:'
+        + (k.indexOf('ternario') >= 0 ? COR.res : COR.inp) + ';border-radius:3px"></div>'
+        + '<span style="font-size:11px;color:' + COR.txt + '">' + mem[k].toFixed(0) + ' MiB</span></div>';
+    });
+    var deltas = '';
+    if (A.val_loss && B.val_loss) {
+      var dv = B.val_loss - A.val_loss, da = (B.acc - A.acc) * 100, de = A.ece - B.ece;
+      deltas = '<div style="margin-top:8px;font-size:12px;line-height:1.7">'
+        + 'nosso <b>ternário</b> vs <b>FP32</b> (medido, F180): erra '
+        + '<b style="color:' + (dv > 0 ? COR.res : COR.acc) + '">+' + dv.toFixed(3).replace('.', ',')
+        + '</b> de val · acurácia <b style="color:' + (da < 0 ? COR.res : COR.acc) + '">'
+        + (da >= 0 ? '+' : '') + da.toFixed(2).replace('.', ',') + ' pts</b> · <b>calibração (ECE) MELHORA '
+        + de.toFixed(4).replace('.', ',') + '</b> — comprimir custa acurácia e ganha honestidade'
+        + '</div>';
+    }
+    var ancora = '';
+    if ((g.ancoras || []).length) {
+      ancora = '<div style="margin-top:8px;font-size:11px;color:' + COR.sub + '">'
+        + 'referência do llama.cpp (modelo DELES, não nosso — só pra comparar mercado): '
+        + g.ancoras.map(function (a) {
+            return a.tipo + ' ' + a.gb + 'G +' + a.ppl + ' ppl';
+          }).join(' · ') + '</div>';
+    }
+    return '<div id="vvCusto" style="margin-top:10px">'
+      + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:4px">'
+      + 'QUANTO CUSTA GUARDAR (o modelo comprimido — ' + params + 'M params):</div>'
+      + barras + deltas + ancora + '</div>';
+  }
+
   function cenaVivo() {
     var a = (D.amostras || [])[0];
     if (!a) { return ''; }
@@ -349,6 +399,7 @@
       + 'fórmula real do KV: 2 × ' + D.dims.blocos + ' blocos × d=' + D.dims.d + ' × n_tokens × 2 bytes '
       + '→ ' + (kvBytes(256) / 1048576).toFixed(1) + ' MB com a sequência cheia (256) · '
       + msPorToken + ' ms por token (medido)</div>'
+      + cenaCusto()
       + '<div id="vvKvCurva" style="margin-top:10px">'
       + '<div style="font-size:11px;color:' + COR.sub + ';margin-bottom:4px">'
       + 'QUANTO O MODELO LEMBRA (KV cache real — cresce LINEAR com a sequencia; '

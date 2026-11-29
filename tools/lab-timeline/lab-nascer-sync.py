@@ -161,6 +161,32 @@ def recolher_texto(html: str) -> str:
     return html
 
 
+
+def dados_guardar():
+    """Numeros MEDIDOS nossos (LAB_METRICS do proprio index.html) + ancoras
+    REAIS do llama.cpp local (quantize.cpp) + aritmetica de memoria."""
+    import re as _re, pathlib as _pl
+    html = IDX.read_text(encoding='utf-8', errors='ignore')
+    m = _re.search(r'window\.LAB_METRICS=(\{[\s\S]*?\});', html)
+    metricas = json.loads(m.group(1)) if m else {}
+    ancoras = []
+    qz = _pl.Path.home() / 'projects' / 'llama.cpp' / 'tools' / 'quantize' / 'quantize.cpp'
+    try:
+        src = qz.read_text(encoding='utf-8', errors='ignore')
+        for mm in _re.finditer(r'\{ "(Q[0-9A-Z_]+)",\s+LLAMA_FTYPE_MOSTLY_[A-Z0-9_]+,\s*"([\d.]+)G, \+([\d.]+) ppl @ ([^"]+)"', src):
+            ancoras.append({'tipo': mm.group(1), 'gb': float(mm.group(2)),
+                            'ppl': float(mm.group(3)), 'modelo': mm.group(4).strip()})
+    except Exception:
+        pass
+    params = 167
+    st = carregar(RAIZ / 'mach-stages.generated.json', [])
+    if isinstance(st, list):
+        ps = [s.get('params') for s in st if s.get('params')]
+        if ps:
+            params = ps[-1]
+    return {'metricas': metricas, 'ancoras': ancoras[:6], 'params': params}
+
+
 def main():
     global VOCAB
     dry = '--dry-run' in sys.argv
@@ -177,6 +203,7 @@ def main():
                  'tokens_vistos': dims_m.get('tokens', 0)},
         'baseline': dims_m.get('val_loss'),
         'ruido': r,
+        'guardar': dados_guardar(),
         'vivo': {},
     }
     js = 'window.LAB_NASCER=' + json.dumps(D, ensure_ascii=False) + ';\n'
