@@ -78,6 +78,7 @@ QUEUE: list[tuple[str, str, str]] = [
     ("arxiv-2505.14172-strawberry", BOOKS, "paper"),
     ("arxiv-2510.14365-char-perturb", BOOKS, "paper"),
     ("arxiv-2606.08610-harbor-robot", BOOKS, "paper"),
+    ("arxiv-2611.34923-mixture-of-loops", BOOKS, "paper"),
     ("arxiv-2511.22277-treecoder", BOOKS, "paper"),
 ]
 
