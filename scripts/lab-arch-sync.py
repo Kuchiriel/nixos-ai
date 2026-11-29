@@ -142,11 +142,23 @@ def _micro() -> dict:
         import datetime as _dt
         out = {'log': log.name, 'log_mtime': _dt.datetime.fromtimestamp(
             log.stat().st_mtime).strftime('%H:%M:%S')}
-        if ult:
+        passos = [ln for ln in linhas if ln.startswith('{') and '"step"' in ln]
+        if passos:
             try:
-                d = json.loads(ult)
+                d = json.loads(passos[-1])
                 out.update({'step': d.get('step'), 'loss': d.get('loss'),
                             'val': d.get('val'), 'acc': d.get('acc')})
+            except Exception:
+                pass
+        if len(passos) >= 2:
+            try:
+                a0 = json.loads(passos[-2])
+                a1 = json.loads(passos[-1])
+                if a0.get('val') is not None and a1.get('val') is not None:
+                    out['delta_val'] = round(a1['val'] - a0['val'], 4)
+                if a0.get('acc') is not None and a1.get('acc') is not None:
+                    out['delta_acc'] = round(a1['acc'] - a0['acc'], 4)
+                out['prev_step'] = a0.get('step')
             except Exception:
                 pass
         if res:

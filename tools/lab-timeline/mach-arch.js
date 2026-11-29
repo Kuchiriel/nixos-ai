@@ -199,7 +199,7 @@ function micro() {
       + '<span style="color:' + cor + ';font:600 11px ui-monospace,monospace">'
       + (m.treino_ativo ? '● TREINO EM CURSO' : '○ sem treino agora') + '</span>'
       + '<span>' + linha + fin + '</span>'
-      + (m.val ? badgeBaseline(m.val) : '')
+      + (m.val ? badgeBaseline(m.val) : '') + deltaSetas()
       + '<span style="color:' + COR.sub + ';font-size:11px">fonte: '
       + esc(m.log || '') + ' (' + esc(m.log_mtime || '') + ') · GPU '
       + esc(m.gpu_mib || '?') + ' MiB</span></div>';
