@@ -42,6 +42,16 @@ in
       environment = {
         DISPLAY = ":0";
         WAYLAND_DISPLAY = "wayland-1";
+        # O Chromium 154 conecta ao system bus do dbus-broker. O UID do
+        # avahi-daemon (991) excede a quota de bytes do UID 1000 nesse bus;
+        # o broker desconecta o Chromium e ele aborta com
+        # "D-Bus connection was disconnected. Aborting.".
+        # Este browser dedicado não depende dos serviços do system bus:
+        # encaminhar as duas conexões ao bus do próprio usuário isola-o
+        # da rajada do Avahi sem desligar áudio, rede ou o Chromium do dono.
+        XDG_RUNTIME_DIR = "/run/user/%U";
+        DBUS_SESSION_BUS_ADDRESS = "unix:path=/run/user/%U/bus";
+        DBUS_SYSTEM_BUS_ADDRESS = "unix:path=/run/user/%U/bus";
       };
       # Áudio INTENCIONALMENTE ativo: o dono usa o playback do browser dos
       # agentes pra auditar os wavs gerados (TTS, fish, etc.). NÃO adicionar
