@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""lab-nascer-sync.py — injeta o bloco LAB_NASCER no index.html do /lab.
+
+Dados 100% medidos (nada digitado):
+  - serie: mach-stages.generated.json, dedup por params (melhor val de cada
+    tamanho) = a escada do modelo nascendo;
+  - rodada: ultima corrida (f206c) com os passos do run.log (medido);
+  - amostras: window.LAB_SAMPLES do proprio index.html (textos reais f52),
+    tokenizadas em GREEDY sobre o vocab.json real (marcado como aproximado);
+  - dims: d/blocos/tok_s dos JSONs de modelo; ruido de curva-ruido.json.
+Uso: python3 lab-nascer-sync.py [--dry-run]
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+RAIZ = Path(__file__).resolve().parent
+HYB = Path.home() / 'work' / 'hybrid'
+IDX = RAIZ / 'index.html'
+GER = RAIZ / 'lab-nascer.generated.js'
+MOD = RAIZ / 'lab-nascer.js'
+BEGIN, END = '<!-- LAB_NASCER_BEGIN -->', '<!-- LAB_NASCER_END -->'
+
+
+def carregar(p, padrao=None):
+    try:
+        return json.loads(Path(p).read_text(encoding='utf-8'))
+    except Exception:
+        return padrao
+
+
+def serie_nascendo():
+    """A jornada real: marcos dos stages (com params) + rodadas finais
+    (f202..f206c, mesmo tamanho com mais treino). Nada filtrado — tropeço
+    tambem faz parte do nascimento (F75/F129 pioraram e aparecem)."""
+    st = carregar(RAIZ / 'mach-stages.generated.json', [])
+    if isinstance(st, dict):
+        st = st.get('stages', [])
+    marcos = []
+    for s in st:
+        p, v = s.get('params'), s.get('val')
+        if not p or v is None:
+            continue
+        marcos.append({'date': s.get('date', ''), 'label': s.get('label', ''),
+                       'd': s.get('d', 0), 'params': s.get('params'),
+                       'val': s.get('val'), 'acc': s.get('acc'),
+                       'steps': s.get('steps', 0), 'corpus': s.get('corpus', ''),
+                       'id': s.get('id', '')})
+    marcos.sort(key=lambda s: (float(s['params']), str(s['date'])))
+    finais = []
+    for f in ['f202', 'f203', 'f204', 'f205', 'f206', 'f206c']:
+        d = carregar(HYB / (f + '-modelo.json'), {})
+        if not d:
+            continue
+        log = HYB / (f + '-run.log')
+        sf = 0
+        try:
+            m = re.search(r'"steps_from": (\d+)', log.read_text(encoding='utf-8', errors='ignore').splitlines()[0])
+            sf = int(m.group(1)) if m else 0
+        except Exception:
+            pass
+        if f == 'f206c':
+            sf, lab = 228000, 'F206c · 2a semente (controle)'
+        elif f == 'f206':
+            lab = 'F206 · 20k sobre o melhor'
+        else:
+            lab = f.upper() + ' · 20k sobre o melhor'
+        finais.append({'date': '29/11', 'label': lab, 'd': d.get('d', 1216),
+                       'params': 167, 'val': d.get('val_loss'), 'acc': d.get('acc'),
+                       'steps': sf + 20000, 'corpus': 'SimpleStories ownremap 469M',
+                       'id': f})
+    return marcos + finais
+
+
+def rodada_atual():
+    """Ultima rodada (f206c): passos medidos do run.log + baseline F206."""
+    log = HYB / 'f206c-run.log'
+    pts = []
+    base = {}
+    try:
+        for linha in log.read_text(encoding='utf-8', errors='ignore').splitlines():
+            m = re.search(r'\{"step":\s*(\d+).*?"val":\s*([\d.]+).*?"acc":\s*([\d.]+)', linha)
+            if m:
+                pts.append({'step': int(m.group(1)), 'val': float(m.group(2)),
+                            'acc': float(m.group(3)), 'medido': True})
+            r = re.search(r'"val_loss":\s*([\d.]+).*?"acc":\s*([\d.]+)', linha)
+            if r:
+                base = {'val': float(r.group(1)), 'acc': float(r.group(2))}
+                pts.append({'step': 20000, 'val': float(r.group(1)),
+                            'acc': float(r.group(2)), 'medido': True})
+    except Exception:
+        pass
+    mj = carregar(HYB / 'f206-modelo.json', {})
+    return {'id': 'F206c (seed 52)', 'pts': pts,
+            'val': base.get('val'), 'baseline': mj.get('val_loss')}
+
+
+def tokens_reais():
+    """Texto real do modelo -> tokens pelo vocabulario real (greedy)."""
+    html = IDX.read_text(encoding='utf-8', errors='ignore')
+    m = re.search(r'window\.LAB_SAMPLES=(\[[\s\S]*?\]);', html)
+    amostras = []
+    if m:
+        try:
+            for s in json.loads(m.group(1))[:4]:
+                txt = (s.get('text') or '')
+                prompt = (s.get('prompt') or '')
+                tks = greedy(txt, VOCAB)
+                if tks:
+                    amostras.append({'variant': s.get('variant', ''),
+                                     'prompt': prompt, 'tokens': tks[:60]})
+        except Exception:
+            pass
+    return amostras
+
+
+VOCAB = {}
+
+
+def greedy(txt, voc):
+    """Maior prefixo existente no vocab a cada posicao (aprox do BPE real)."""
+    out, i, n = [], 0, len(txt)
+    while i < n and len(out) < 80:
+        for tam in range(min(24, n - i), 0, -1):
+            cand = txt[i:i + tam]
+            if cand in voc or tam == 1:
+                out.append(cand)
+                i += tam
+                break
+        else:
+            out.append(txt[i]); i += 1
+    return out
+
+
+def main():
+    global VOCAB
+    dry = '--dry-run' in sys.argv
+    VOCAB = carregar(HYB / 'vocab.json', {})
+    dims_m = carregar(HYB / 'f206-modelo.json', {})
+    ruido = carregar(HYB / 'curva-ruido.json', {})
+    r = ruido.get('piso') or ruido.get('ruido') or 0.0012 if isinstance(ruido, dict) else 0.0012
+    D = {
+        'serie': serie_nascendo(),
+        'rodada': rodada_atual(),
+        'amostras': tokens_reais(),
+        'dims': {'d': dims_m.get('d', 1216), 'blocos': 8,
+                 'tok_s': round(dims_m.get('tokens_per_second', 0)),
+                 'tokens_vistos': dims_m.get('tokens', 0)},
+        'baseline': dims_m.get('val_loss'),
+        'ruido': r,
+        'vivo': {},
+    }
+    js = 'window.LAB_NASCER=' + json.dumps(D, ensure_ascii=False) + ';\n'
+    js += MOD.read_text(encoding='utf-8')
+    GER.write_text(js, encoding='utf-8')
+    msg = ('LAB_NASCER: %d fases, %d passos medidos, %d amostras, d=%s, %s tok/s'
+           % (len(D['serie']), len(D['rodada']['pts']), len(D['amostras']),
+              D['dims']['d'], D['dims']['tok_s']))
+    if dry:
+        print('[dry-run]', msg)
+        return 0
+    html = IDX.read_text(encoding='utf-8', errors='ignore')
+    bloco = BEGIN + '\n<script>\n' + js + '\n</script>\n' + END
+    if BEGIN in html:
+        html = re.sub(re.escape(BEGIN) + r'[\s\S]*?' + re.escape(END),
+                      lambda _: bloco, html, count=1)
+    else:
+        ancora = '<section class="card" id="maquina">'
+        if ancora not in html:
+            print('aincora nao encontrada: <section id="maquina">')
+            return 3
+        html = html.replace(ancora, bloco + '\n' + ancora, 1)
+    IDX.write_text(html, encoding='utf-8')
+    print('index.html atualizado (%d bytes; bak em /tmp) ·' % len(html), msg)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

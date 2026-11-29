@@ -580,7 +580,7 @@ function micro() {
   function labInfantil() {
     try {
       var body = document.body;
-      var ordem = ['machArch', 'maquina', 'lab3d', 'galeria', 'machAB'];
+      var ordem = ['labNascer', 'machArch', 'maquina', 'lab3d', 'galeria', 'machAB'];
       var nos = {};
       Array.prototype.slice.call(body.children).forEach(function (el) {
         if (el.id && ordem.indexOf(el.id) >= 0) { nos[el.id] = el; }
@@ -610,7 +610,7 @@ function micro() {
       });
       // reordena
       ordem.concat(['roteiro', 'historico']).forEach(function (k) {
-        var el = nos[k] || (k === 'machArch' ? document.getElementById('machArch') : null);
+        var el = nos[k] || document.getElementById(k);
         if (el) { body.appendChild(el); }
       });
       // simplifica titulos longos
