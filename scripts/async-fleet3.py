@@ -21,6 +21,13 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'F206c-par-controle',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/f206c-modelo.json'),
+        'task': 'improver-termux-fast: termux/F206c-par-controle',
+        'reason': 'F206c: par de controle seed52 apos F206 gate 3/3 (1,4020/0,6350); mesmo gate 1,4021/0,6331/acumulado>=0,015',
+    },
+    {
         'id': 'F206-modelo-continuo',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/f206-modelo.json'),
