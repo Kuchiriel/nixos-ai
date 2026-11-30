@@ -4,7 +4,7 @@
 #   (1) HTTP /lab 200          (2) lab-3d-check.js (gerador 3D, 52 stages)
 #   (3) lab-arch-check.sh      (painel 2D mach-arch, 13 checagens)
 # Uso: bash ~/projects/nixos-ai/scripts/lab-check-all.sh
-set -uo pipefail
+set -euo pipefail
 S="$HOME/projects/nixos-ai/scripts"
 URL="http://127.0.0.1:8091/lab"
 falhas=0
@@ -20,8 +20,8 @@ else
 fi
 
 # (2) gerador 3D
-out3d="$(node "$S/lab-3d-check.js" 2>/dev/null)"; rc3d=$?
-l3d="$(printf '%s\n' "$out3d" | grep '^lab-3d-check:' | head -1)"
+rc3d=0; out3d="$(node "$S/lab-3d-check.js" 2>/dev/null)" || rc3d=$?
+l3d="$(printf '%s\n' "$out3d" | grep '^lab-3d-check:' | head -1)" || true
 if [ "$rc3d" -eq 0 ]; then
   echo "3D   : OK — ${l3d#lab-3d-check: }"
 else
@@ -29,14 +29,14 @@ else
 fi
 
 # (3) painel 2D (mach-arch)
-outa="$(bash "$S/lab-arch-check.sh" 2>/dev/null)"; rca=$?
-oks="$(printf '%s\n' "$outa" | grep -c '^OK')"
-fls="$(printf '%s\n' "$outa" | grep -c '^FALHA')"
+rca=0; outa="$(bash "$S/lab-arch-check.sh" 2>/dev/null)" || rca=$?
+oks="$(printf '%s\n' "$outa" | grep -c '^OK')" || true
+fls="$(printf '%s\n' "$outa" | grep -c '^FALHA')" || true
 if [ "$rca" -eq 0 ]; then
   echo "2D   : OK — $oks checagens"
 else
   echo "2D   : FALHA — $fls checagem(ns) falhando"; falhas=$((falhas + 1))
-  printf '%s\n' "$outa" | grep '^FALHA' | sed 's/^/       /'
+  printf '%s\n' "$outa" | grep '^FALHA' | sed 's/^/       /' || true
 fi
 
 if [ "$falhas" -gt 0 ]; then
