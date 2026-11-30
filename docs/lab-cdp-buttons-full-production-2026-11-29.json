@@ -1,0 +1,1172 @@
+{
+  "ok": true,
+  "enumerated": 240,
+  "visible": 240,
+  "hidden": 0,
+  "dry_retried": false,
+  "dry_initial_outcome": null,
+  "clickable_candidates": 230,
+  "unique_signatures": 41,
+  "completed": 41,
+  "retries": 0,
+  "timeouts": 0,
+  "process_errors": 0,
+  "errors": 0,
+  "responded": 10,
+  "unchanged": 31,
+  "actions_within_5s": 41,
+  "actions_over_5s": 0,
+  "max_action_ms": 41.69999980926514,
+  "runs": [
+    {
+      "key": "sig:BUTTON:boa",
+      "tag": "BUTTON",
+      "text": "boa",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.3000001907348633,
+      "errors": [],
+      "error": null,
+      "target_id": "D847EB4DF497758173A91E59575C9E6E",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/001-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/001-after.png",
+        "bytes": 79166,
+        "sha256": "efbe0e8c958741156cf218f3c1c25b5b8c4abf0f7e108ddcb32039e28fb638b5"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:ruim",
+      "tag": "BUTTON",
+      "text": "ruim",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.20000004768371582,
+      "errors": [],
+      "error": null,
+      "target_id": "77944F0A5424A0C13BB68EFBD9F1DCDE",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/002-before.png",
+        "bytes": 61748,
+        "sha256": "de621fb20e665c214af48bf54b3964387533008c156e20a87bfc1783b562f7a1"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/002-after.png",
+        "bytes": 79136,
+        "sha256": "d94d395bea08e816b248e8af706c7fec9a20ead0216cd37b961bff2e24df8079"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:neutra",
+      "tag": "BUTTON",
+      "text": "neutra",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.2999999523162842,
+      "errors": [],
+      "error": null,
+      "target_id": "4CDA2B75E5B75D50A448973B733D7A15",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/003-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/003-after.png",
+        "bytes": 79419,
+        "sha256": "48ba631ab2887b17989a4bc474027c584c93479317b7f10226104cc7bc656cba"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:repetitiva",
+      "tag": "BUTTON",
+      "text": "repetitiva",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.20000004768371582,
+      "errors": [],
+      "error": null,
+      "target_id": "EA9388CE2EEE03F5402F084FD87B914F",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/004-before.png",
+        "bytes": 61748,
+        "sha256": "de621fb20e665c214af48bf54b3964387533008c156e20a87bfc1783b562f7a1"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/004-after.png",
+        "bytes": 79612,
+        "sha256": "33a2c175a94d5abad155e2e4aa921361e0e3b615bfd5c475e64a245e1c6dcf46"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:criativa",
+      "tag": "BUTTON",
+      "text": "criativa",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.2999999523162842,
+      "errors": [],
+      "error": null,
+      "target_id": "5DE9E9ED75CA47C084A600C9B0254AAE",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/005-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/005-after.png",
+        "bytes": 78969,
+        "sha256": "ce6e888563503704826eb92b5206b00342c6ecb23a8647fda66c2314b766d7ef"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:copiar tags (exportar para o agente)",
+      "tag": "BUTTON",
+      "text": "copiar tags (exportar para o agente)",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.39999985694885254,
+      "errors": [],
+      "error": null,
+      "target_id": "E8539D2D5F87E9CF9592D2083DCF33D2",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/006-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/006-after.png",
+        "bytes": 63984,
+        "sha256": "9cadda467d843a3b8c5837d2f041921d5e6fba8914602e8027cbc9926508bfe5"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:val loss",
+      "tag": "BUTTON",
+      "text": "val loss",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 12,
+      "errors": [],
+      "error": null,
+      "target_id": "763EFDA8D6FEE2096E9481D25260B30D",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/007-before.png",
+        "bytes": 61748,
+        "sha256": "de621fb20e665c214af48bf54b3964387533008c156e20a87bfc1783b562f7a1"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/007-after.png",
+        "bytes": 56182,
+        "sha256": "c6b717b00f5d11128def4352dfd0d16a3717a23b6cb626b9586ff8b65a97be10"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:acurácia",
+      "tag": "BUTTON",
+      "text": "acurácia",
+      "outcome": "clicked",
+      "responded": true,
+      "action_ms": 16.700000047683716,
+      "errors": [],
+      "error": null,
+      "target_id": "78B91D41EDBE636BDCEDA1C5F8E0EF32",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/008-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/008-after.png",
+        "bytes": 56020,
+        "sha256": "27cbd2cd0e0842777cfe1c03b4c3e17b618c30678570e3228bd893bb8b77b57f"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:ECE",
+      "tag": "BUTTON",
+      "text": "ECE",
+      "outcome": "clicked",
+      "responded": true,
+      "action_ms": 14.900000095367432,
+      "errors": [],
+      "error": null,
+      "target_id": "E39011B99BC3A5797BD0626D22DA1EC7",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/009-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/009-after.png",
+        "bytes": 55822,
+        "sha256": "1b56b162e556be7dba9b816cc630cd1c4818a69428a7c17e19d77c92d9728e51"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:tokens/s",
+      "tag": "BUTTON",
+      "text": "tokens/s",
+      "outcome": "clicked",
+      "responded": true,
+      "action_ms": 41.69999980926514,
+      "errors": [],
+      "error": null,
+      "target_id": "29B95FEB1B2D6D1A2BD34F0C2B669C89",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/010-before.png",
+        "bytes": 61748,
+        "sha256": "de621fb20e665c214af48bf54b3964387533008c156e20a87bfc1783b562f7a1"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/010-after.png",
+        "bytes": 55878,
+        "sha256": "e4f5d4bb93b7d0c8132a220ae0e6c049fe0828d6eef69ee142ea2c599d04d0cb"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:VRAM",
+      "tag": "BUTTON",
+      "text": "VRAM",
+      "outcome": "clicked",
+      "responded": true,
+      "action_ms": 16.600000143051147,
+      "errors": [],
+      "error": null,
+      "target_id": "911FDD46773FE29DA604F87CC9BE368B",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/011-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/011-after.png",
+        "bytes": 55822,
+        "sha256": "386378caab47d57eaae0e261a379deac3905d4f1b7b390d14250c8ae724b575a"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "id:prompt",
+      "tag": "INPUT",
+      "text": "Once upon a time",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.5,
+      "errors": [],
+      "error": null,
+      "target_id": "AF7682986577A3F9CAFBD6B0999F1191",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/012-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/012-after.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:gerar",
+      "tag": "BUTTON",
+      "text": "gerar",
+      "outcome": "clicked",
+      "responded": true,
+      "action_ms": 0.8999998569488525,
+      "errors": [],
+      "error": null,
+      "target_id": "6AE391DA0ACDDEADBADB13A137DBD713",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/013-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/013-after.png",
+        "bytes": 57987,
+        "sha256": "835c2540a9bc4d887107f31a347c2852cd6bb908939b632e1b8ca343c5f6554c"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "id:galFilter",
+      "tag": "INPUT",
+      "text": "",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.20000004768371582,
+      "errors": [],
+      "error": null,
+      "target_id": "9B0769BA9E9307D0C34F7A34994E51D1",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/014-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/014-after.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:−",
+      "tag": "BUTTON",
+      "text": "−",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.5,
+      "errors": [],
+      "error": null,
+      "target_id": "9BDF22382907DE39E10E398E606E6A9A",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/015-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/015-after.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:+",
+      "tag": "BUTTON",
+      "text": "+",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.2999999523162842,
+      "errors": [],
+      "error": null,
+      "target_id": "CDE2275E4B117DE840BE04D9AEC468C3",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/016-before.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/016-after.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:‹",
+      "tag": "BUTTON",
+      "text": "‹",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 2.200000047683716,
+      "errors": [],
+      "error": null,
+      "target_id": "885EC7B9494CBCE496E4F784830F3790",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/017-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/017-after.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:›",
+      "tag": "BUTTON",
+      "text": "›",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 1.6000001430511475,
+      "errors": [],
+      "error": null,
+      "target_id": "CB588521E6955334EA8C5D4A02CACF46",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/018-before.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/018-after.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:▶",
+      "tag": "BUTTON",
+      "text": "▶",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 1,
+      "errors": [],
+      "error": null,
+      "target_id": "EEF919889352E295041EBEC3E4C37F6D",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/019-before.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/019-after.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "id:nzPlay",
+      "tag": "BUTTON",
+      "text": "▶ ver nascer (replay)",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 1.3999998569488525,
+      "errors": [],
+      "error": null,
+      "target_id": "C2147155933D5B993FE84622951CFDE1",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/020-before.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/020-after.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "id:nzFim",
+      "tag": "BUTTON",
+      "text": "pular para hoje",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 1.3000001907348633,
+      "errors": [],
+      "error": null,
+      "target_id": "3C98B2BEE567234F9DAB7238F3A629F5",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/021-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/021-after.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "id:vvPlay",
+      "tag": "BUTTON",
+      "text": "▶ acordar o modelo",
+      "outcome": "clicked",
+      "responded": true,
+      "action_ms": 2.8999998569488525,
+      "errors": [],
+      "error": null,
+      "target_id": "07B40E2BCACC0891EF43FCA0305460E5",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/022-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/022-after.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "id:vvOutra",
+      "tag": "BUTTON",
+      "text": "outra amostra",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 3.700000047683716,
+      "errors": [],
+      "error": null,
+      "target_id": "8C057ECCD091E0C43C73137FB87BE79E",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/023-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/023-after.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:Once upon a time",
+      "tag": "BUTTON",
+      "text": "Once upon a time",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 2.8999998569488525,
+      "errors": [],
+      "error": null,
+      "target_id": "7E2476FF68196644889D743785159D42",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/024-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/024-after.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:The little girl",
+      "tag": "BUTTON",
+      "text": "The little girl",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 3.0999999046325684,
+      "errors": [],
+      "error": null,
+      "target_id": "95D089D8EDC74931C2A332E5D786E9B6",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/025-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/025-after.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:Treino",
+      "tag": "BUTTON",
+      "text": "Treino",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 31.90000009536743,
+      "errors": [],
+      "error": null,
+      "target_id": "4FBDD50597F9BC479361FE66A2F4FC5E",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/026-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/026-after.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:Inferência",
+      "tag": "BUTTON",
+      "text": "Inferência",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 31.399999856948853,
+      "errors": [],
+      "error": null,
+      "target_id": "DBF2DD548B66AA31619186688B7B3BAD",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/027-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/027-after.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "id:archVer3d",
+      "tag": "BUTTON",
+      "text": "ver em 3D ↓",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.3000001907348633,
+      "errors": [],
+      "error": null,
+      "target_id": "9F86AB012CDBC37340331211B0A8EB7B",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/028-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/028-after.png",
+        "bytes": 61751,
+        "sha256": "70629bc81b2391373ea87b1b5734755ccb21e0f112dd0f49aaff801fd73d16f7"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "id:archExport",
+      "tag": "BUTTON",
+      "text": "exportar markdown",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 2.9000000953674316,
+      "errors": [],
+      "error": null,
+      "target_id": "7ABAE6D92DCA7C2FE8E84A7221D08507",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/029-before.png",
+        "bytes": 61753,
+        "sha256": "38e46081b3678ef352301ae17b875ba5972e725905923f91cbdfc296c16b0708"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/029-after.png",
+        "bytes": 75231,
+        "sha256": "da3d74afcd79f9148d334ffef31063b3c4f3d459674445a55bc6057f89302c72"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "id:machPlay",
+      "tag": "BUTTON",
+      "text": "▶ linha do tempo",
+      "outcome": "clicked",
+      "responded": true,
+      "action_ms": 0.19999980926513672,
+      "errors": [],
+      "error": null,
+      "target_id": "FE621046D7827C5C017143DA622AB512",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/030-before.png",
+        "bytes": 61748,
+        "sha256": "de621fb20e665c214af48bf54b3964387533008c156e20a87bfc1783b562f7a1"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/030-after.png",
+        "bytes": 61748,
+        "sha256": "de621fb20e665c214af48bf54b3964387533008c156e20a87bfc1783b562f7a1"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "id:machRange",
+      "tag": "INPUT",
+      "text": "6",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.20000004768371582,
+      "errors": [],
+      "error": null,
+      "target_id": "940B903A202038A9E47BF003B1365074",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/031-before.png",
+        "bytes": 61748,
+        "sha256": "de621fb20e665c214af48bf54b3964387533008c156e20a87bfc1783b562f7a1"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/031-after.png",
+        "bytes": 61748,
+        "sha256": "de621fb20e665c214af48bf54b3964387533008c156e20a87bfc1783b562f7a1"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:1 · visão geral",
+      "tag": "BUTTON",
+      "text": "1 · visão geral",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.40000009536743164,
+      "errors": [],
+      "error": null,
+      "target_id": "4E8694277CBBFBC03EC557623BFBBCEA",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/032-before.png",
+        "bytes": 59747,
+        "sha256": "4ce35c2f49b351901673e884ff1e76ed700e4b19887d34c0f52b3d34aedea154"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/032-after.png",
+        "bytes": 59747,
+        "sha256": "4ce35c2f49b351901673e884ff1e76ed700e4b19887d34c0f52b3d34aedea154"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:2 · dentro do bloco",
+      "tag": "BUTTON",
+      "text": "2 · dentro do bloco",
+      "outcome": "clicked",
+      "responded": true,
+      "action_ms": 0.5,
+      "errors": [],
+      "error": null,
+      "target_id": "388CD96201BC8C868F368950A10D866D",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/033-before.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/033-after.png",
+        "bytes": 61748,
+        "sha256": "de621fb20e665c214af48bf54b3964387533008c156e20a87bfc1783b562f7a1"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:3 · fórmula/código",
+      "tag": "BUTTON",
+      "text": "3 · fórmula/código",
+      "outcome": "clicked",
+      "responded": true,
+      "action_ms": 0.7000000476837158,
+      "errors": [],
+      "error": null,
+      "target_id": "DDC10547505C46CADCD6275D442D8FEA",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/034-before.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/034-after.png",
+        "bytes": 61748,
+        "sha256": "de621fb20e665c214af48bf54b3964387533008c156e20a87bfc1783b562f7a1"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "id:lab3dStage",
+      "tag": "INPUT",
+      "text": "51",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.20000004768371582,
+      "errors": [],
+      "error": null,
+      "target_id": "A6D3C499202552984B4E41207451F450",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/035-before.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/035-after.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:f172",
+      "tag": "BUTTON",
+      "text": "f172",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.9000000953674316,
+      "errors": [],
+      "error": null,
+      "target_id": "6C0F18F78BEA458424C66C41FA6B8F6B",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/036-before.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/036-after.png",
+        "bytes": 61750,
+        "sha256": "25c105c717ed217a56ecaf3b6a637c660813d690097ecac5b4b06c31ee826290"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "id:abExport",
+      "tag": "BUTTON",
+      "text": "exportar votos (markdown)",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.8999998569488525,
+      "errors": [],
+      "error": null,
+      "target_id": "50D15EFAEF02BB58534C9B4D2B443CFD",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/037-before.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/037-after.png",
+        "bytes": 58091,
+        "sha256": "373fd5c73bd79296aeeb982f9ca3373d3ec9095561c2371a0c1905ce32e31ce6"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "id:abClear",
+      "tag": "BUTTON",
+      "text": "limpar votos",
+      "outcome": "clicked",
+      "responded": true,
+      "action_ms": 0.10000014305114746,
+      "errors": [],
+      "error": null,
+      "target_id": "2EFCDB46B56E76B26D3D0B4AF4994E2E",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/038-before.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/038-after.png",
+        "bytes": 61750,
+        "sha256": "25c105c717ed217a56ecaf3b6a637c660813d690097ecac5b4b06c31ee826290"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": [
+        "50D15EFAEF02BB58534C9B4D2B443CFD"
+      ]
+    },
+    {
+      "key": "sig:BUTTON:← A melhor",
+      "tag": "BUTTON",
+      "text": "← A melhor",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 1,
+      "errors": [],
+      "error": null,
+      "target_id": "37693AC9D7409D52949CF0F790F73E28",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/039-before.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/039-after.png",
+        "bytes": 61750,
+        "sha256": "25c105c717ed217a56ecaf3b6a637c660813d690097ecac5b4b06c31ee826290"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:empate",
+      "tag": "BUTTON",
+      "text": "empate",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.8000001907348633,
+      "errors": [],
+      "error": null,
+      "target_id": "2F48AE1D4FA8D7B2B4A2204676E70AE8",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/040-before.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/040-after.png",
+        "bytes": 61750,
+        "sha256": "25c105c717ed217a56ecaf3b6a637c660813d690097ecac5b4b06c31ee826290"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    },
+    {
+      "key": "sig:BUTTON:B melhor →",
+      "tag": "BUTTON",
+      "text": "B melhor →",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 2.4000000953674316,
+      "errors": [],
+      "error": null,
+      "target_id": "4D56C6FE85E2CC9F8F54C8437CE34FF4",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-full-production/041-before.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-full-production/041-after.png",
+        "bytes": 61750,
+        "sha256": "25c105c717ed217a56ecaf3b6a637c660813d690097ecac5b4b06c31ee826290"
+      },
+      "child_rc": 0,
+      "initial_outcome": null,
+      "initial_error": null,
+      "initial_details": null,
+      "retried": false,
+      "attempts": 1,
+      "closed_before_attempts": []
+    }
+  ]
+}

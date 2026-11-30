@@ -1,0 +1,65 @@
+{
+  "ok": true,
+  "enumerated": 240,
+  "visible": 240,
+  "hidden": 0,
+  "injected_timeout_first": true,
+  "dry_retried": false,
+  "dry_initial_outcome": null,
+  "clickable_candidates": 230,
+  "unique_signatures": 41,
+  "selected_signatures": 1,
+  "completed": 1,
+  "retries": 1,
+  "timeouts": 0,
+  "process_errors": 0,
+  "errors": 0,
+  "responded": 0,
+  "unchanged": 1,
+  "actions_within_5s": 1,
+  "actions_over_5s": 0,
+  "max_action_ms": 0.40000009536743164,
+  "runs": [
+    {
+      "key": "sig:BUTTON:boa",
+      "tag": "BUTTON",
+      "text": "boa",
+      "outcome": "clicked",
+      "responded": false,
+      "action_ms": 0.40000009536743164,
+      "errors": [],
+      "error": null,
+      "target_id": "CB229AC310959EDD7C1E6E4B2DCAAA8A",
+      "before": {
+        "path": "/tmp/lab-cdp-buttons-retry-proof/001-before.png",
+        "bytes": 61739,
+        "sha256": "bb1a963a0035a7470db84b3d2095e4cc8456bade589a787f59bba8ce47c51d5a"
+      },
+      "after": {
+        "path": "/tmp/lab-cdp-buttons-retry-proof/001-after.png",
+        "bytes": 79166,
+        "sha256": "efbe0e8c958741156cf218f3c1c25b5b8c4abf0f7e108ddcb32039e28fb638b5"
+      },
+      "child_rc": 0,
+      "initial_outcome": "timeout",
+      "initial_error": "controlled production timeout",
+      "initial_details": {
+        "injected": true,
+        "target_fresh_on_retry": true
+      },
+      "failures": [
+        {
+          "outcome": "timeout",
+          "error": "controlled production timeout",
+          "details": {
+            "injected": true,
+            "target_fresh_on_retry": true
+          }
+        }
+      ],
+      "retried": true,
+      "attempts": 2,
+      "closed_before_attempts": []
+    }
+  ]
+}

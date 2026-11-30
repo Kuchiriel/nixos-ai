@@ -6,6 +6,7 @@
 import { createHash } from "node:crypto";
 import { writeFile } from "node:fs/promises";
 import { argv, stderr, stdout } from "node:process";
+import { retryWithFreshTarget } from "./lab-cdp-retry.mjs";
 
 function arg(name, fallback) {
   const i = argv.indexOf(name);
@@ -170,40 +171,6 @@ async function openBlankTarget() {
 
 async function closeTarget(targetId) {
   try { await fetch(`${cdp}/json/close/${targetId}`); } catch {}
-}
-
-async function retryWithFreshTarget(operation, attempts = 2) {
-  let initialOutcome = null;
-  let initialError = null;
-  const targetIds = [];
-  for (let attempt = 0; attempt < attempts; attempt++) {
-    try {
-      const value = await operation(attempt);
-      return {
-        ...value,
-        outcome: value.outcome || "clicked",
-        initial_outcome: initialOutcome,
-        initial_error: initialError,
-        retried: initialOutcome !== null,
-        attempts: attempt + 1,
-        target_ids: targetIds,
-      };
-    } catch (err) {
-      initialOutcome = "timeout";
-      initialError = String(err?.message || err);
-      if (attempt + 1 >= attempts) {
-        return {
-          outcome: "timeout_after_retry",
-          initial_outcome: initialOutcome,
-          initial_error: initialError,
-          retried: true,
-          attempts: attempt + 1,
-          target_ids: targetIds,
-        };
-      }
-    }
-  }
-  throw new Error("retryWithFreshTarget sem resultado");
 }
 
 async function runSelfTest() {
@@ -462,6 +429,7 @@ try {
   const report = {
     cdp,
     url,
+    target_id: target.id,
     dryRun,
     clickMethod,
     counts: {
