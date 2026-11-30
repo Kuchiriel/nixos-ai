@@ -436,6 +436,19 @@ def main() -> int:
 
     # curva (item 3): deltas medidos por tamanho + faixa de ruido + gate
 
+
+    # SSR do machArch (2D): roda o viewer contra DOM stubado e injeta o HTML
+    import subprocess as _sp
+    mach_ssr = ''
+    try:
+        _r = _sp.run(['node', str(T / 'mach-arch-dump.js'), str(T / 'mach-arch-static.html')],
+                     capture_output=True, text=True, timeout=180)
+        _p = T / 'mach-arch-static.html'
+        if _r.returncode == 0 and _p.exists():
+            mach_ssr = _p.read_text(encoding='utf-8')
+    except Exception:
+        mach_ssr = ''
+
     js = 'window.MACH_ARCH=' + json.dumps(dados, ensure_ascii=False) + ';\n'
     # painel de lacunas (dono 29/11 ~21:40Z; dados do herald): se o
     # arquivo existir, entra inline junto; senao o painel nao renderiza.
@@ -589,9 +602,11 @@ def main() -> int:
 
     html = IDX.read_text(encoding='utf-8')
     # INLINE (padrao da casa: o server serve /lab, nao os arquivos irmaos)
-    bloco = (A_BEGIN + '\n' + ssr_cards + (ssr_cards_curva or '') + (ssr_cards_curva or '')
-             + '<div id="machArch" class="card" style="margin-top:18px"></div>\n'
-             '<script>\n' + js + '</script>\n'
+    bloco = (A_BEGIN + '\n' + ssr_cards + (ssr_cards_curva or '') + ('<div id="machArch" class="card" data-ssr="1" '
+                + 'style="margin-top:18px">' + mach_ssr + '</div>\n'
+                if mach_ssr else
+                '<div id="machArch" class="card" style="margin-top:18px"></div>\n')
+             + '<script>\n' + js + '</script>\n'
              + (('<script>\n' + gaps_js + '</script>\n') if gaps_js else '')
              + (('<script>\n' + aprend_js + '</script>\n') if aprend_js else '') +
 (('<script>\n' + vered_js + '</script>\n') if vered_js else '') +

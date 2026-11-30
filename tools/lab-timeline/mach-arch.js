@@ -16,6 +16,8 @@
   var D = window.MACH_ARCH;
   var host = document.getElementById('machArch');
   if (!D || !host) { return; }
+  // SSR: se o card veio pre-renderizado (sync), so bindar
+  if (host.getAttribute('data-ssr') === '1' && host.children.length) { return; }
 
   var COR = { bg: '#0d1117', card: '#161b22', linha: '#30363d', txt: '#e6edf3',
               sub: '#8b949e', inp: '#1f6feb', loop: '#8957e5', out: '#238636',
