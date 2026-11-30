@@ -5,7 +5,7 @@
 #   kaggle-conta kuchiriel quota -v   # roda com a conta escolhida
 #   kaggle-conta magbeatles competitions list
 # Seguranca: token fica so em ~/.kaggle (chmod 600); nunca vai para log/repo/bus.
-set -uo pipefail
+set -euo pipefail
 
 KAGGLE_BIN="${KAGGLE_BIN:-/home/nixos/kvenv/bin/kaggle}"
 STATE="/home/nixos/.kaggle/conta-ativa"
@@ -59,7 +59,7 @@ case "$TOKEN_FILE" in
 import json, sys
 print(json.load(open(sys.argv[1]))['key'])
 PY
-)"
+)" || true
     ;;
   *)
     TOKEN="$(head -1 "$TOKEN_FILE" | tr -d '\r\n')"
