@@ -352,6 +352,35 @@ def main() -> int:
     js = 'window.MACH_ARCH=' + json.dumps(dados, ensure_ascii=False) + ';\n'
     # painel de lacunas (dono 29/11 ~21:40Z; dados do herald): se o
     # arquivo existir, entra inline junto; senao o painel nao renderiza.
+
+    # aprendemos ao vivo (30/11: cartao COMEÇO sem numero digitado — fonte
+    # unica lab-facts.json; LAB_FACTS_PATH override para a prova).
+    import os as _os
+    lf = Path(_os.environ.get('LAB_FACTS_PATH',
+                              str(Path.home() / 'projects' / 'ai-mesh' / 'docs' / 'lab-facts.json')))
+    apr = {'ts': '', 'melhor': None, 'pares': []}
+    try:
+        lfd = json.loads(lf.read_text(encoding='utf-8'))
+        apr['ts'] = lfd.get('ts', '')
+        co = lfd.get('checkpoint_operacional') or {}
+        if co.get('val_loss') is not None:
+            apr['melhor'] = {'frente': co.get('frente', '?'),
+                             'val': co['val_loss'], 'acc': co.get('acc')}
+        for p in lfd.get('pares_escala', []):
+            d = p.get('delta_A_menos_B')
+            if d is None:
+                continue
+            ev = str(p.get('event', ''))
+            tam = 'd320' if 'd320' in ev else ('d1216' if 'd1216' in ev else
+                  ('d704' if 'd704' in ev else '?'))
+            seed = 's50' if 's50' in ev else ('s42' if 's42' in ev else '?')
+            apr['pares'].append({'tamanho': tam, 'seed': seed,
+                                 'delta': d, 'ts': p.get('ts', '')})
+    except Exception as e:
+        apr['erro'] = str(e)[:120]
+    aprend_js = ('window.LAB_APRENDEMOS=' + json.dumps(apr, ensure_ascii=False) + ';\n')
+    (T / 'lab-aprendemos.generated.js').write_text(aprend_js, encoding='utf-8')
+
     gp = T / 'lab-gaps.generated.js'
     gaps_js = gp.read_text(encoding='utf-8') if gp.exists() else ''
 
@@ -366,7 +395,8 @@ def main() -> int:
     # INLINE (padrao da casa: o server serve /lab, nao os arquivos irmaos)
     bloco = (A_BEGIN + '\n<div id="machArch" class="card" style="margin-top:18px"></div>\n'
              '<script>\n' + js + '</script>\n'
-             + (('<script>\n' + gaps_js + '</script>\n') if gaps_js else '') +
+             + (('<script>\n' + gaps_js + '</script>\n') if gaps_js else '')
+             + (('<script>\n' + aprend_js + '</script>\n') if aprend_js else '') +
 
              '<script>\n' + viewer + '\n</script>\n' + A_END + '\n')
     novo = re.sub(re.escape(A_BEGIN) + r'[\s\S]*?' + re.escape(A_END) + r'\n?', '', html)

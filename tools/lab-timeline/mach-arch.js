@@ -879,11 +879,7 @@ function micro() {
         + '<a href="#cenaNascer">ver o modelo nascer</a> (ele aprende token a token) · '
         + '<a href="#cenaVivo">acordar o modelo</a> (ele gera texto) · '
         + '<a href="#labGaps">lacunas</a> (o que ainda não medimos).</p>'
-        + '<p style="font-size:14px;margin:0"><b>O que aprendemos (medido hoje, em 3 '
-        + 'tamanhos de modelo):</b> não existe receita única. Modelo <b>pequeno</b> rende '
-        + 'mais com muitos passos e lote pequeno (−0,14 nat); modelo <b>grande</b> rende '
-        + 'mais com poucos passos e lote grande (+0,02 nat). O melhor modelo medido até '
-        + 'hoje vale 1,4020 (quanto menor, melhor).</p>'
+        + '<p style="font-size:14px;margin:0" id="labAprendemosPar"></p>'
         + '<p style="font-size:11px;color:#8b949e;margin:8px 0 0">'
         + 'fonte: lab-facts.json (juízo do par, 30/11) · trilha: d320/d704/d1216, '
         + 'orçamento igual de tokens nos dois lados de cada comparação</p>';
@@ -915,5 +911,47 @@ function micro() {
     } catch (e) {}
   }
   renderComeco();
+
+  /* ---- 'O que aprendemos' AO VIVO (lab-facts.json via LAB_APRENDEMOS) ---- */
+  /* Sem numero digitado: o cartao fraseia o que os dados medidos dizem. Se o   */
+  /* bloco nao existir, diz 'fonte indisponivel' — nunca inventa.              */
+  function preencherAprendemos() {
+    try {
+      var alvo = document.getElementById('labAprendemosPar');
+      if (!alvo) { return; }
+      var A = (typeof window !== 'undefined' && window.LAB_APRENDEMOS) || null;
+      if (!A || (A.erro && !A.pares)) {
+        alvo.innerHTML = '<b>O que aprendemos:</b> fonte dos números indisponível '
+          + '(bloco LAB_APRENDEMOS ausente).';
+        return;
+      }
+      var porTam = {};
+      (A.pares || []).forEach(function (p) {
+        var k = p.tamanho;
+        if (!porTam[k]) { porTam[k] = []; }
+        porTam[k].push(p);
+      });
+      var partes = [];
+      Object.keys(porTam).sort().forEach(function (tam) {
+        var lst = porTam[tam];
+        var ds = lst.map(function (p) { return p.delta; });
+        var md = ds.reduce(function (a, b) { return a + b; }, 0) / ds.length;
+        var sinal = md < 0 ? 'mais passos rende mais' : 'passos maiores rendem mais';
+        partes.push('<b>' + tam + '</b>: ' + sinal + ' (Δ ' + (md < 0 ? '−' : '+')
+          + Math.abs(md).toFixed(4).replace('.', ',') + ' nat, ' + ds.length
+          + (ds.length > 1 ? ' sementes' : ' semente') + ')');
+      });
+      var melhor = '';
+      if (A.melhor) {
+        melhor = ' Melhor modelo medido até hoje: <b>' + A.melhor.frente + '</b>, val '
+          + String(A.melhor.val).replace('.', ',') + ' (quanto menor, melhor).';
+      }
+      alvo.innerHTML = '<b>O que aprendemos (medido, 3 tamanhos):</b> não existe receita '
+        + 'única. ' + partes.join(' · ') + '.' + melhor
+        + ' <span style="color:#8b949e;font-size:11px">fonte: lab-facts.json '
+        + String(A.ts || '') + '</span>';
+    } catch (e) {}
+  }
+  preencherAprendemos();
 
 })();
