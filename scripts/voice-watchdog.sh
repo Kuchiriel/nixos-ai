@@ -127,7 +127,7 @@ if [ "$RESUME" = "1" ]; then
 fi
 
 if [ "$SELF_TEST" = "1" ]; then
-  TMP="$(mktemp -d)"
+  TMP="$(mktemp -d "${TMPDIR:-/tmp}/voice-watchdog.XXXXXX")"
   export JARVIS_STATE_DIR="$TMP/state"
   mkdir -p "$JARVIS_STATE_DIR"
   fail=0
