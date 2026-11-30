@@ -66,8 +66,8 @@ echo -e "${YELLOW}[3/4] Verificando serviços...${NC}"
 for svc in "LLM:8080" "Embed:8081" "Rerank:8082" "Qdrant:6333"; do
     name="${svc%%:*}"
     port="${svc##*:}"
-    if curl -sf "http://127.0.0.1:$port/health" >/dev/null 2>&1 || \
-       curl -sf "http://127.0.0.1:$port/healthz" >/dev/null 2>&1; then
+    if curl --connect-timeout 2 --max-time 5 -sf "http://127.0.0.1:$port/health" >/dev/null 2>&1 || \
+       curl --connect-timeout 2 --max-time 5 -sf "http://127.0.0.1:$port/healthz" >/dev/null 2>&1; then
         echo -e "  ${GREEN}✓${NC} $name (porta $port)"
     else
         echo -e "  ${RED}✗${NC} $name (porta $port) — inativo"
