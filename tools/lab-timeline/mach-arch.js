@@ -859,4 +859,61 @@ function micro() {
   }
   renderAgora();
 
+  /* ---- cartao COMECO em linguagem simples (dono 30/11: 'ta uma bosta') ---- */
+  /* Diagnostico: o lab abria com a galeria de textos e muros tecnico — o     */
+  /* dono via dado cru antes da historia. Aqui: o que eh, como olhar, o que   */
+  /* aprendemos. Nada removido: o secundario vai pra <details> abaixo.        */
+  function renderComeco() {
+    try {
+      if (document.getElementById('labComeco')) { return; }
+      var card = document.createElement('div');
+      card.id = 'labComeco';
+      card.className = 'card';
+      card.style.margin = '18px 0 10px';
+      card.innerHTML =
+        '<h2 style="margin:0 0 8px">Comece por aqui</h2>'
+        + '<p style="font-size:14px;margin:0 0 6px"><b>O que é isto:</b> um modelo de '
+        + 'linguagem sendo treinado do zero, nesta máquina. Cada bloco abaixo é um '
+        + 'experimento real, com número medido — nada aqui é simulado.</p>'
+        + '<p style="font-size:14px;margin:0 0 6px"><b>Como olhar:</b> '
+        + '<a href="#cenaNascer">ver o modelo nascer</a> (ele aprende token a token) · '
+        + '<a href="#cenaVivo">acordar o modelo</a> (ele gera texto) · '
+        + '<a href="#labGaps">lacunas</a> (o que ainda não medimos).</p>'
+        + '<p style="font-size:14px;margin:0"><b>O que aprendemos (medido hoje, em 3 '
+        + 'tamanhos de modelo):</b> não existe receita única. Modelo <b>pequeno</b> rende '
+        + 'mais com muitos passos e lote pequeno (−0,14 nat); modelo <b>grande</b> rende '
+        + 'mais com poucos passos e lote grande (+0,02 nat). O melhor modelo medido até '
+        + 'hoje vale 1,4020 (quanto menor, melhor).</p>'
+        + '<p style="font-size:11px;color:#8b949e;margin:8px 0 0">'
+        + 'fonte: lab-facts.json (juízo do par, 30/11) · trilha: d320/d704/d1216, '
+        + 'orçamento igual de tokens nos dois lados de cada comparação</p>';
+      var nav = document.getElementById('labNav');
+      if (nav && nav.parentNode) {
+        nav.parentNode.insertBefore(card, nav.nextSibling);
+      } else {
+        document.body.insertBefore(card, document.body.firstChild);
+      }
+      // secundario -> <details> (nada removido; DOM e texto intactos)
+      var sec = ['labSamples', 'labGateStatus', 'labConcordance'];
+      var host = null;
+      sec.forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && !(el.closest && el.closest('details'))) {
+          if (!host) {
+            host = document.createElement('details');
+            var sm = document.createElement('summary');
+            sm.textContent = 'Dados e amostras (30 textos, gates, concordância) — clique para ver';
+            sm.style.cssText = 'cursor:pointer;color:#8b949e;font-size:12px;padding:6px';
+            var ref = document.getElementById('labComeco');
+            (ref && ref.parentNode ? ref.parentNode : document.body)
+              .insertBefore(host, ref ? ref.nextSibling : null);
+            host.appendChild(sm);
+          }
+          host.appendChild(el);
+        }
+      });
+    } catch (e) {}
+  }
+  renderComeco();
+
 })();
