@@ -33,7 +33,7 @@
 #   voice: PAUSADO (manual:dormindo) — derrubei a pilha
 #   $ scripts/voice-watchdog.sh
 #   voice: PAUSADO (manual:dormindo)
-set -uo pipefail
+set -euo pipefail
 
 HERE="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
@@ -61,8 +61,8 @@ for a in "$@"; do
 done
 
 # O padrao entre colchetes evita que o proprio comando case com ele.
-_client_pids() { pgrep -f 'duplex-[v]oice\.py' 2>/dev/null; }
-_asrd_pids() { pgrep -f 'duplex-[a]srd\.py' 2>/dev/null; }
+_client_pids() { pgrep -f 'duplex-[v]oice\.py' 2>/dev/null || true; }
+_asrd_pids() { pgrep -f 'duplex-[a]srd\.py' 2>/dev/null || true; }
 
 paused_reason() {
   if [ -f "$VOICE_PAUSE" ]; then
@@ -132,14 +132,14 @@ if [ "$SELF_TEST" = "1" ]; then
   mkdir -p "$JARVIS_STATE_DIR"
   fail=0
   # 1) sem pauseiro: o watchdog nao pode dizer PAUSADO
-  out="$(JARVIS_STATE_DIR="$TMP/state" "$0" 2>/dev/null | head -1)"
+  out="$(JARVIS_STATE_DIR="$TMP/state" "$0" 2>/dev/null | head -1 || true)"
   case "$out" in
     *PAUSADO*) echo "FALHOU: disse PAUSADO sem pauseiro"; fail=1 ;;
     *) echo "ok: sem pauseiro, nao diz PAUSADO ($out)" ;;
   esac
   # 2) pauseiro da voz: tem de dizer PAUSADO e nao levantar nada
   printf 'manual:dormindo' > "$TMP/state/VOICE_PAUSED"
-  out="$(JARVIS_STATE_DIR="$TMP/state" "$0" --restart 2>/dev/null | head -1)"
+  out="$(JARVIS_STATE_DIR="$TMP/state" "$0" --restart 2>/dev/null | head -1 || true)"
   case "$out" in
     *PAUSADO*) echo "ok: com pauseiro da voz, disse PAUSADO" ;;
     *) echo "FALHOU: com pauseiro da voz disse: $out"; fail=1 ;;
@@ -147,7 +147,7 @@ if [ "$SELF_TEST" = "1" ]; then
   # 3) pauseiro da casa tambem pausa a voz
   rm -f "$TMP/state/VOICE_PAUSED"
   printf 'watchdog:memoria' > "$TMP/state/PAUSED"
-  out="$(JARVIS_STATE_DIR="$TMP/state" "$0" 2>/dev/null | head -1)"
+  out="$(JARVIS_STATE_DIR="$TMP/state" "$0" 2>/dev/null | head -1 || true)"
   case "$out" in
     *PAUSADO*) echo "ok: pauseiro da casa tambem pausa a voz" ;;
     *) echo "FALHOU: pauseiro da casa disse: $out"; fail=1 ;;
@@ -229,5 +229,5 @@ if [ -n "$c" ] && [ -n "$a" ]; then
   exit 0
 fi
 echo "voice: DOWN (cliente=${c:-nenhum}, asrd=${a:-nenhum}) -> levantando..."
-start_stack
+start_stack || true
 report_state
