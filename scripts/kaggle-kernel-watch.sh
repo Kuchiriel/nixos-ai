@@ -10,7 +10,7 @@
 #            --out /tmp/opencode/kernel-v2 --interval 300 --notify
 # NOTES: usa o CLI do venv /home/nixos/kvenv (se existir) senao nix nixpkgs#kaggle;
 #   SEMPRE env -u KAGGLE_API_TOKEN* (os KGAT mortos no ambiente dominam o CLI).
-set -uo pipefail
+set -euo pipefail
 
 SLUG=""; OUT=""; INTERVAL=300; NOTIFY=0; MAX_MIN=720; ONCE=0; KAGGLE_BIN="${KAGGLE_BIN:-}"
 while [[ $# -gt 0 ]]; do
@@ -71,7 +71,7 @@ start_source="watcher_start"
 status=""
 while :; do
   raw=$(kaggle_cmd kernels status "$SLUG" 2>/dev/null | tail -1)
-  status=$(printf '%s' "$raw" | grep -oE "RUNNING|COMPLETE|ERROR|QUEUED" | head -1)
+  status=$(printf '%s' "$raw" | grep -oE "RUNNING|COMPLETE|ERROR|QUEUED" | head -1 || true)
   [ -z "$status" ] && status="DESCONHECIDO"
 
   last_run=$(last_run_time)
@@ -95,7 +95,7 @@ while :; do
 
   if [[ "$status" == "COMPLETE" || "$status" == "ERROR" ]]; then
     log "baixando output -> $OUT"
-    kaggle_cmd kernels output "$SLUG" -p "$OUT" >> "$LOG" 2>&1
+    kaggle_cmd kernels output "$SLUG" -p "$OUT" >> "$LOG" 2>&1 || true
     log "status final=$status (output em $OUT)"
     if [[ "$NOTIFY" -eq 1 && -x /home/nixos/projects/team/tg.sh ]]; then
       /home/nixos/projects/team/tg.sh post "[kaggle] $SLUG -> $status (output em $OUT)" >> "$LOG" 2>&1
