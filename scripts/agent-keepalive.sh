@@ -103,7 +103,7 @@ PYEOF_BUS
 stale_s=0
 stale_s=$((STALE_MIN * 60))
 emitted=0
-bus_tmp=$(mktemp)
+bus_tmp=$(mktemp "${TMPDIR:-/tmp}/agent-keepalive.XXXXXX")
 printf '%s\n' "$bus_json" > "$bus_tmp"
 while IFS=$'\t' read -r lane last; do
   [[ -z "$lane" || "$last" == "0" ]] && continue
