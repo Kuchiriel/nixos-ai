@@ -27,7 +27,7 @@
 #   llama-swap.sh --free [--also-stt]    # larga a VRAM (mata o MTP)
 #   llama-swap.sh --start-mtp            # religa o MTP identico
 #   llama-swap.sh --wait-model bonsai    # espera o router carregar o modelo
-set -uo pipefail
+set -euo pipefail
 
 MODELS_DIR="/var/lib/ai/models"
 MTP_CMD="/home/nixos/projects/llama.cpp/build-stock/bin/llama-server"
@@ -59,7 +59,7 @@ sysctl() {
 }
 
 mtp_pid() {
-  pgrep -f "llama-server -m ${MTP_MODEL}" 2>/dev/null | head -1
+  pgrep -f "llama-server -m ${MTP_MODEL}" 2>/dev/null | head -1 || true
 }
 
 case "${1:---list}" in
