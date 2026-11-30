@@ -37,7 +37,7 @@ wait_server() {
     local max_wait=60
     local i=0
     while [ $i -lt $max_wait ]; do
-        if curl -sf http://127.0.0.1:$PORT/health >/dev/null 2>&1; then
+        if curl --connect-timeout 2 --max-time 5 -sf http://127.0.0.1:$PORT/health >/dev/null 2>&1; then
             return 0
         fi
         sleep 2
@@ -81,14 +81,14 @@ run_single_bench() {
     local io_before=$(cat /proc/$server_pid/io 2>/dev/null | grep read_bytes | awk '{print $2}' || echo "0")
 
     # Warmup: generate some tokens to fill cache
-    curl -sf http://127.0.0.1:$PORT/v1/chat/completions \
+    curl --connect-timeout 2 --max-time 30 -sf http://127.0.0.1:$PORT/v1/chat/completions \
         -H "Content-Type: application/json" \
         -d "{\"model\":\"qwen\",\"messages\":[{\"role\":\"user\",\"content\":\"Say OK\"}],\"max_tokens\":${WARMUP_TOKENS},\"temperature\":0}" \
         >/dev/null 2>&1
 
     # Actual benchmark: timed generation
     local start_ms=$(date +%s%N)
-    local response=$(curl -sf http://127.0.0.1:$PORT/v1/chat/completions \
+    local response=$(curl --connect-timeout 2 --max-time 180 -sf http://127.0.0.1:$PORT/v1/chat/completions \
         -H "Content-Type: application/json" \
         -d "{\"model\":\"qwen\",\"messages\":[{\"role\":\"user\",\"content\":\"Write a detailed analysis of the properties of prime numbers, covering distribution, theorems, and applications in cryptography.\"}],\"max_tokens\":${GEN_TOKENS},\"temperature\":0}" 2>/dev/null)
     local end_ms=$(date +%s%N)
