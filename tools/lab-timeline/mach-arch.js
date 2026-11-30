@@ -804,4 +804,59 @@ function micro() {
   }
   renderGaps();
 
+  /* ---- cartao AGORA (dono 29/11 ~01:10Z: lab intuitivo = verdade ao vivo) */
+  /* Fonte: SSE do hub (/lab/stream, evento live). NAO inventa passo/val: */
+  /* mostra so o que o stream carrega (jobs rodando/feitos + ts do evento). */
+  function renderAgora() {
+    try {
+      if (document.getElementById('labAgora')) { return; }
+      var card = document.createElement('div');
+      card.id = 'labAgora';
+      card.className = 'card';
+      card.style.marginTop = '18px';
+      card.innerHTML = '<h2 style="margin:0 0 6px">Agora</h2>'
+        + '<p style="font-size:12px;color:#8b949e;margin:0" id="labAgoraCorpo">'
+        + 'conectando ao sinal ao vivo do laboratorio...</p>';
+      var ref = document.getElementById('machArch');
+      if (ref && ref.parentNode) {
+        ref.parentNode.insertBefore(card, ref);
+      }
+      if (typeof EventSource === 'undefined') {
+        document.getElementById('labAgoraCorpo').textContent =
+          'sinal ao vivo indisponivel neste navegador';
+        return;
+      }
+      var es = new EventSource('/lab/stream');
+      es.addEventListener('live', function (ev) {
+        try {
+          var d = JSON.parse(ev.data);
+          var jobs = d.jobs || [];
+          var rodando = jobs.filter(function (j) { return j && j.done === false; });
+          var feitos = jobs.filter(function (j) { return j && j.done === true; });
+          var corpo = document.getElementById('labAgoraCorpo');
+          if (!corpo) { return; }
+          var linhas = [];
+          if (rodando.length) {
+            linhas.push('<b style="color:#3fb950">em aberto no poller</b> (treinando ou morto sem marcacao): '
+              + rodando.map(function (j) { return String(j.id); }).slice(0, 3).join(' · '));
+          } else {
+            linhas.push('<b style="color:#8b949e">nenhum treino rodando neste minuto</b>');
+          }
+          if (feitos.length) {
+            linhas.push('ultimo a fechar: <b>' + String(feitos[0].id) + '</b>');
+          }
+          linhas.push('<span style="color:#8b949e">sinal ' + String(d.ts || '') + '</span>');
+          corpo.innerHTML = linhas.join('<br>');
+        } catch (e) {}
+      });
+      es.addEventListener('error', function () {
+        var corpo = document.getElementById('labAgoraCorpo');
+        if (corpo && corpo.textContent.indexOf('indisponivel') < 0) {
+          corpo.textContent = 'sinal ao vivo oscilando — reconectando...';
+        }
+      });
+    } catch (e) {}
+  }
+  renderAgora();
+
 })();
