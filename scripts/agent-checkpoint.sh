@@ -28,7 +28,7 @@
 #   pains  = digest só no vault; a fila aponta para docs/pains/PAINS.md
 # Quem lê: `jarvis_rehydrate` (fila top + HANDOFF + memórias) e o `coord`
 # (bus GitHub + roster) — nenhum precisa do texto completo nos três lugares.
-set -uo pipefail
+set -euo pipefail
 
 PROJECTS_ROOT="${PROJECTS_ROOT:-$HOME/projects}"
 JARVIS_CLI="${JARVIS_CLI:-$(dirname "$(realpath "$0")")/jarvis-cli.sh}"
