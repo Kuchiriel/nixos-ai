@@ -16,8 +16,6 @@
   var D = window.MACH_ARCH;
   var host = document.getElementById('machArch');
   if (!D || !host) { return; }
-  // SSR: se o card veio pre-renderizado (sync), so bindar
-  if (host.getAttribute('data-ssr') === '1' && host.children.length) { return; }
 
   var COR = { bg: '#0d1117', card: '#161b22', linha: '#30363d', txt: '#e6edf3',
               sub: '#8b949e', inp: '#1f6feb', loop: '#8957e5', out: '#238636',
@@ -804,6 +802,9 @@ function micro() {
       }
     } catch (e) {}
   }
+  // chamada antecipada (30/11): o painel nasce ANTES dos outros cards
+  // (medido: sem isto ele entrava em 583px, atras de gaps/comeco)
+  renderPainelVivo();
   renderGaps();
 
   /* ---- cartao AGORA (dono 29/11 ~01:10Z: lab intuitivo = verdade ao vivo) */
@@ -885,13 +886,18 @@ function micro() {
         + '<p style="font-size:11px;color:#8b949e;margin:8px 0 0">'
         + 'fonte: lab-facts.json (juízo do par, 30/11) · trilha: d320/d704/d1216, '
         + 'orçamento igual de tokens nos dois lados de cada comparação</p>';
-      var nav = document.getElementById('labNav');
-      if (nav && nav.parentNode) {
-        nav.parentNode.insertBefore(card, nav.nextSibling);
-      } else {
-        document.body.insertBefore(card, document.body.firstChild);
-      }
-      // secundario -> <details> (nada removido; DOM e texto intactos)
+      // primeiro filho do body: a nav eh position:fixed (mede top 0 no
+      // meio do body) e os blocos do hub (samples/gates/progress) vem
+      // antes no DOM — inserir depois da nav punha o painel em 2448px.
+      // margin-top 96px = altura da nav fixa, pra nao ficar sob ela.
+      document.body.insertBefore(card, document.body.firstChild);
+    } catch (e) {}
+  }
+  // recolhimento dos blocos injetados — SEMPRE roda (o guard do SSR do cartao
+  // nao pode pular isto: medido 30/11, sem ele a pagina inchava e o alvo 3D
+  // saia do range contratual 240-310 do vision)
+  function recolherDados() {
+    try {
       var sec = ['labSamples', 'labGateStatus', 'labConcordance'];
       var host = null;
       sec.forEach(function (id) {
@@ -913,6 +919,7 @@ function micro() {
     } catch (e) {}
   }
   renderComeco();
+  recolherDados();
 
   /* ---- 'O que aprendemos' AO VIVO (lab-facts.json via LAB_APRENDEMOS) ---- */
   /* Sem numero digitado: o cartao fraseia o que os dados medidos dizem. Se o   */
@@ -958,80 +965,10 @@ function micro() {
 
 
   // nav compacta (29/11 17:20Z, tarefa IDLE-UTIL-lab-enxuto-viewport) — ADITIVA:
-  // auditoria do vision: 226 controles mas so 35 no viewport e pagina de
-  // 12.490px — o dono nao via nada na TV. Nav no topo + secundario recolhido
-  // em <details> (nada removido; DOM e texto intactos).
-  (function () {
-    try {
-      // 29/11 19:40Z: o modulo inline criava a nav PRIMEIRO (relative) e este
-      // script retornava no guard — as melhoras nunca rodavam. Agora ADOTA a
-      // nav existente e faz upgrade para sticky (idempotente).
-      var _exist = document.getElementById('labNav');
-      if (_exist) {
-        _exist.style.position = 'fixed';
-        _exist.style.top = '0';
-        _exist.style.left = '0';
-        _exist.style.right = '0';
-        _exist.style.zIndex = '9999';
-        _exist.style.margin = '0';
-        _exist.style.borderRadius = '0';
-        _exist.style.borderLeft = '0';
-        _exist.style.borderRight = '0';
-        _exist.style.borderTop = '0';
-        try { document.body.style.paddingTop = '114px'; } catch (e) {}
-        if (!document.getElementById('navStickyStyle')) {
-          var st2 = document.createElement('style');
-          st2.id = 'navStickyStyle';
-          st2.textContent = '#cenaNascer,#cenaRodada,#cenaVivo,#machArch,#maquina,'
-            + '#galeria,#machAB,#lab3d{scroll-margin-top:120px}';
-          (document.head || document.body).appendChild(st2);
-        }
-        _exist.addEventListener('click', function (e) {
-          var a = e.target && e.target.closest ? e.target.closest('a') : null;
-          if (!a) { return; }
-          var id = (a.getAttribute('href') || '').replace('#', '');
-          var el = document.getElementById(id);
-          if (!el) { return; }
-          var det = el.closest ? el.closest('details') : null;
-          if (det) { det.open = true; }
-        }, true);
-        return;
-      }
-      var body = document.body;
-      var nav = document.createElement('div');
-      nav.id = 'labNav';
-      nav.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;'
-        + 'padding:10px 12px;margin:0 0 10px;background:#0d1117;'
-        + 'border:1px solid #30363d;border-radius:10px;'
-        + 'font:13px system-ui,sans-serif;position:fixed;top:0;left:0;right:0;'
-        + 'z-index:9999;margin:0;border-radius:0;border-left:0;border-right:0;'
-        + 'border-top:0'; /* nav-sticky */
-      [['#labNascer', '1 · como o modelo nasceu'],
-       ['#labNascer', '2 · acordar o modelo (role)'],
-       ['#machAB', '3 · juizo A/B (votos)'],
-       ['#machArch', '4 · arquitetura real'],
-       ['#maquina', '5 · como ele pensa (2D)'],
-       ['#galeria', '6 · amostras e tags']].forEach(function (it) {
-        var a = document.createElement('a');
-        a.href = it[0];
-        a.textContent = it[1];
-        a.style.cssText = 'color:#58a6ff;text-decoration:none;padding:6px 10px;'
-          + 'border:1px solid #30363d;border-radius:8px;background:#161b22';
-        nav.appendChild(a);
-      });
-      body.insertBefore(nav, body.firstChild);
-      // nav-sticky (receita medida pelo vision 19:20Z): padding no corpo para a
-      // nav fixa nao cobrir o topo + scroll-margin para o destino parar abaixo.
-      try { document.body.style.paddingTop = '114px'; } catch (e) {}
-      if (!document.getElementById('navStickyStyle')) {
-        var st = document.createElement('style');
-        st.id = 'navStickyStyle';
-        st.textContent = '#cenaNascer,#cenaRodada,#cenaVivo,#machArch,#maquina,'
-          + '#galeria,#machAB,#lab3d{scroll-margin-top:120px}';
-        (document.head || document.body).appendChild(st);
-      }
-      // 29/11 17:50Z (item 1): ids proprios nas 3 cenas do SSR para a nav
-      // linkar cada cena (antes itens 1-2 apontavam pro card inteiro).
+  // cauda compartilhada (ids das cenas + colapsos + galeria/machAB):
+  // extraida 30/11 para rodar TAMBEM no caminho de adocao do SSR
+  // (medido: sem ela a pagina inflava e o 3D saia do range do vision)
+  function repararNav(nav) {
       var nz = document.getElementById('labNascer');
       if (nz) {
         var ids = ['cenaNascer', 'cenaRodada', 'cenaVivo'];
@@ -1101,6 +1038,85 @@ function micro() {
           d.appendChild(el);
         }
       });
+  }
+
+  // auditoria do vision: 226 controles mas so 35 no viewport e pagina de
+  // 12.490px — o dono nao via nada na TV. Nav no topo + secundario recolhido
+  // em <details> (nada removido; DOM e texto intactos).
+  (function () {
+    try {
+      // 29/11 19:40Z: o modulo inline criava a nav PRIMEIRO (relative) e este
+      // script retornava no guard — as melhoras nunca rodavam. Agora ADOTA a
+      // nav existente e faz upgrade para sticky (idempotente).
+      var _exist = document.getElementById('labNav');
+      if (_exist) {
+        _exist.style.position = 'fixed';
+        _exist.style.top = '0';
+        _exist.style.left = '0';
+        _exist.style.right = '0';
+        _exist.style.zIndex = '9999';
+        _exist.style.margin = '0';
+        _exist.style.borderRadius = '0';
+        _exist.style.borderLeft = '0';
+        _exist.style.borderRight = '0';
+        _exist.style.borderTop = '0';
+        try { document.body.style.paddingTop = '114px'; } catch (e) {}
+        if (!document.getElementById('navStickyStyle')) {
+          var st2 = document.createElement('style');
+          st2.id = 'navStickyStyle';
+          st2.textContent = '#cenaNascer,#cenaRodada,#cenaVivo,#machArch,#maquina,'
+            + '#galeria,#machAB,#lab3d{scroll-margin-top:120px}';
+          + 'details{margin:0}details>summary{padding:2px 6px;font-size:11px}';
+          (document.head || document.body).appendChild(st2);
+        }
+        _exist.addEventListener('click', function (e) {
+          var a = e.target && e.target.closest ? e.target.closest('a') : null;
+          if (!a) { return; }
+          var id = (a.getAttribute('href') || '').replace('#', '');
+          var el = document.getElementById(id);
+          if (!el) { return; }
+          var det = el.closest ? el.closest('details') : null;
+          if (det) { det.open = true; }
+        }, true);
+        repararNav(_exist);
+        return;
+      }
+      var body = document.body;
+      var nav = document.createElement('div');
+      nav.id = 'labNav';
+      nav.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;'
+        + 'padding:10px 12px;margin:0 0 10px;background:#0d1117;'
+        + 'border:1px solid #30363d;border-radius:10px;'
+        + 'font:13px system-ui,sans-serif;position:fixed;top:0;left:0;right:0;'
+        + 'z-index:9999;margin:0;border-radius:0;border-left:0;border-right:0;'
+        + 'border-top:0'; /* nav-sticky */
+      [['#labNascer', '1 · como o modelo nasceu'],
+       ['#labNascer', '2 · acordar o modelo (role)'],
+       ['#machAB', '3 · juizo A/B (votos)'],
+       ['#machArch', '4 · arquitetura real'],
+       ['#maquina', '5 · como ele pensa (2D)'],
+       ['#galeria', '6 · amostras e tags']].forEach(function (it) {
+        var a = document.createElement('a');
+        a.href = it[0];
+        a.textContent = it[1];
+        a.style.cssText = 'color:#58a6ff;text-decoration:none;padding:6px 10px;'
+          + 'border:1px solid #30363d;border-radius:8px;background:#161b22';
+        nav.appendChild(a);
+      });
+      body.insertBefore(nav, body.firstChild);
+      // nav-sticky (receita medida pelo vision 19:20Z): padding no corpo para a
+      // nav fixa nao cobrir o topo + scroll-margin para o destino parar abaixo.
+      try { document.body.style.paddingTop = '114px'; } catch (e) {}
+      if (!document.getElementById('navStickyStyle')) {
+        var st = document.createElement('style');
+        st.id = 'navStickyStyle';
+        st.textContent = '#cenaNascer,#cenaRodada,#cenaVivo,#machArch,#maquina,'
+          + '#galeria,#machAB,#lab3d{scroll-margin-top:120px}';
+        (document.head || document.body).appendChild(st);
+      }
+      // 29/11 17:50Z (item 1): ids proprios nas 3 cenas do SSR para a nav
+      // linkar cada cena (antes itens 1-2 apontavam pro card inteiro).
+      repararNav(nav);
     } catch (e) {}
   })();
 
@@ -1143,5 +1159,127 @@ function micro() {
     } catch (e) {}
   }
   renderVeredictosAB();
+  // garantia final:QUALQUER render que inseriu card no firstChild depois de
+  // nos nao pode ficar a frente do PAINEL VIVO (medido 30/11: labGaps
+  // entrava em 156 e o painel caia para 661). insertBefore de node
+  // existente REPOSICIONA — nao duplica.
+  function garantirPainelNoTopo() {
+    try {
+      var p = document.getElementById('labPainel');
+      if (p && document.body.firstChild !== p) {
+        document.body.insertBefore(p, document.body.firstChild);
+      }
+    } catch (e) {}
+  }
+  garantirPainelNoTopo();
+
+  /* ---- PAINEL VIVO (dono 30/11: laboratorio em 1 tela, vivo e visual) ---- */
+  /* Junta o que a pagina inteira dizia em 4 blocos: AGORA (SSE ao vivo),    */
+  /* TRAJETORIA (deltas medidos por tamanho), ARQUITETURA (o modelo real),   */
+  /* LACUNAS (o que ainda nao medimos). Tudo dos blocos de dados ja         */
+  /* existentes; os blocos completos ficam abaixo (nada removido).          */
+  function renderPainelVivo() {
+    try {
+      if (document.getElementById('labPainel')) { return; }
+      var A = window.LAB_APRENDEMOS || {};
+      var C = window.LAB_CURVA || {};
+      var G = window.LAB_GAPS || {};
+      var M = window.MACH_ARCH || {};
+      var melhor = A.melhor || {};
+      var por = {};
+      (C.pontos || []).forEach(function (p) {
+        var k = p.tamanho;
+        if (!por[k]) { por[k] = []; }
+        por[k].push(p.delta);
+      });
+      function resumo(tam) {
+        var ds = por[tam];
+        if (!ds || !ds.length) { return '—'; }
+        var md = ds.reduce(function (a, b) { return a + b; }, 0) / ds.length;
+        return (md < 0 ? '−' : '+') + Math.abs(md).toFixed(4).replace('.', ',')
+          + ' <span style="color:#8b949e">' + ds.length + (ds.length > 1 ? ' sementes' : ' semente')
+          + '</span>';
+      }
+      var mini = function (titulo, corpo, href) {
+        return '<a href="' + href + '" style="flex:1;min-width:150px;display:block;'
+          + 'text-decoration:none;background:#161b22;border:1px solid #30363d;'
+          + 'border-radius:10px;padding:8px 10px">'
+          + '<div style="font-size:10px;color:#8b949e;text-transform:uppercase;'
+          + 'letter-spacing:1px">' + titulo + '</div>'
+          + '<div style="font-size:12px;color:#e6edf3;margin-top:3px">' + corpo
+          + '</div></a>';
+      };
+      var card = document.createElement('div');
+      card.id = 'labPainel';
+      card.className = 'card';
+      card.style.cssText = 'margin:96px 0 10px;padding:12px 14px;background:#0d1117;'
+        + 'border:1px solid #1f6feb55;border-radius:12px;font-family:system-ui,sans-serif';
+      card.innerHTML =
+        '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-bottom:8px">'
+        + '<b style="font-size:16px;color:#e6edf3">PAINEL VIVO</b>'
+        + '<span style="font-size:12px;color:#8b949e">LLM do zero · melhor medido: <b style="color:#3fb950">'
+        + (melhor.frente || '?') + ' · val ' + String(melhor.val || '').replace('.', ',')
+        + '</b> · arquitetura: ScaleLM ngpt_only, 8 blocos 2+4+2, loop 0→3, d=1216, 167M params</span></div>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:8px">'
+        + mini('Agora (ao vivo)', '<span id="painelAgora">conectando ao sinal...</span>', '#labAgora')
+        + mini('Trajetória (medido)', 'd320 ' + resumo('d320') + ' · d704 ' + resumo('d704')
+               + ' · d1216 ' + resumo('d1216') + ' <span style="color:#8b949e">(delta val batch1−batch8)</span>', '#labCurva')
+        + mini('Lacunas (o que falta)', (G.total || 0) + ' frentes · ' + (G.missing_acc || 0)
+               + ' sem acc · ' + (G.missing_val || 0) + ' sem val · ' + (G.sem_fonte || 0)
+               + ' sem fonte', '#labGaps')
+        + mini('Arquitetura real', '2+4+2 blocos · loop 0→3 · KV por loop · 256 tokens/sequência', '#machArch')
+        + '</div>'
+        + '<div style="font-size:11px;color:#8b949e;margin-top:8px">'
+        + 'gate de promoção: val ≤ 1,4058 e acc ≥ 0,6267 — <b style="color:#d29922">nenhum braço cruza ainda</b> '
+        + '· mercado: W&B (runs comparados) · Anthropic (circuitos de atribuição) · nossa diferença: '
+        + 'tudo medido em hardware modesto, com piso de ruído declarado'
+        + '</div>';
+      var nav = document.getElementById('labNav');
+      if (nav && nav.parentNode) {
+        nav.parentNode.insertBefore(card, nav.nextSibling);
+      } else {
+        document.body.insertBefore(card, document.body.firstChild);
+      }
+      // vivo: assina o SSE que o hub ja emite (live = jobs, progress = passo)
+      try {
+        if (typeof EventSource !== 'undefined') {
+          var es = new EventSource('/lab/stream');
+          es.addEventListener('live', function (ev) {
+            try {
+              var d = JSON.parse(ev.data);
+              var rodando = (d.jobs || []).filter(function (j) { return j && j.done === false; });
+              var el = document.getElementById('painelAgora');
+              if (!el) { return; }
+              var feito = (d.jobs || []).filter(function (j) { return j && j.done === true; })[0];
+              el.innerHTML = rodando.length
+                ? ('<b style="color:#3fb950">treinando:</b> '
+                   + rodando.map(function (j) { return j.id; }).slice(0, 2).join(' · ')
+                   + (feito ? ' <span style="color:#8b949e">· último a fechar: ' + feito.id + '</span>' : ''))
+                : ('<span style="color:#8b949e">nenhum treino neste minuto</span>'
+                   + (feito ? ' <span style="color:#8b949e">· último: ' + feito.id + '</span>' : ''));
+            } catch (e) {}
+          });
+          es.addEventListener('progress', function (ev) {
+            try {
+              var p = JSON.parse(ev.data);
+              var el = document.getElementById('painelAgora');
+              if (!el || !p.run) { return; }
+              var idade = typeof p.file_age_s === 'number' ? p.file_age_s : 0;
+              if (idade > 600) {
+                var h = Math.floor(idade / 3600);
+                el.innerHTML = '<span style="color:#d29922">último progresso medido: ' + p.run
+                  + ' passo ' + p.step + '/' + p.steps + ' (dado de ' + h
+                  + 'h atrás — o ao vivo são os jobs acima)</span>';
+              } else {
+                el.innerHTML = '<b style="color:#3fb950">' + p.run + '</b> · passo '
+                  + p.step + '/' + p.steps + ' · val ' + String(p.val || p.loss || '').replace('.', ',');
+              }
+            } catch (e) {}
+          });
+        }
+      } catch (e) {}
+    } catch (e) {}
+  }
+  renderPainelVivo();
 
 })();

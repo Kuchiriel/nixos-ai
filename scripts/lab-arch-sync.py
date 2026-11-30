@@ -619,7 +619,13 @@ def main() -> int:
     if '</body>' not in novo:
         print('</body> não encontrado — abortando')
         return 1
-    novo = novo.replace('</body>', bloco + '</body>', 1)
+    # depois do <body> (30/11: painel no topo, nao no fim)
+    import re as _re
+    _m = _re.search(r'<body[^>]*>', novo)
+    if _m:
+        novo = novo[:_m.end()] + '\n' + bloco + novo[_m.end():]
+    else:
+        novo = novo.replace('</body>', bloco + '</body>', 1)
 
     with tempfile.NamedTemporaryFile('w', encoding='utf-8', delete=False,
                                      dir=str(T), prefix='.idx-', suffix='.tmp') as fh:
