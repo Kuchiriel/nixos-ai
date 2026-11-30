@@ -38,7 +38,7 @@
 #   [test] sem rede (unshare -n): a busca offline respondeu em 0,31 s
 #   [test] resultado traz fonte local: SIM
 #   RESULTADO: house offline OK (2 checagens, 1 teste sem rede)
-set -uo pipefail
+set -euo pipefail
 
 HERE="$(cd "$(dirname "$(realpath "$0")")" && pwd)"
 REPO="$(cd "$HERE/.." && pwd)"
