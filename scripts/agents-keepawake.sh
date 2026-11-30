@@ -12,7 +12,7 @@
 # "opencode-*") e o --why não diz "opencode".
 #
 # USO: systemd user service (nixos-ai home-manager, agents-keepawake.service)
-set -u
+set -euo pipefail
 
 while true; do
     if pgrep -u "$USER" -f '[o]pencode|[f]reebuff|[b]uffy|[d]uplex-voice' >/dev/null 2>&1; then
