@@ -10,14 +10,14 @@
 #      (nunca ficam duas janelas empilhadas).
 #
 # Uso: ver-png.sh <arquivo.png> [ttl_segundos]
-set -u
+set -euo pipefail
 IMG="${1:?uso: ver-png.sh <arquivo.png> [ttl]}"
 TTL="${2:-300}"
 [ -f "$IMG" ] || { echo "arquivo nao achado: $IMG" >&2; exit 1; }
 
 # regra 2: um viewer por vez — mata o anterior (e seu TTL-guardiao órfão)
-pkill -x imv 2>/dev/null
-pkill -f "ver-png-guardiao" 2>/dev/null
+pkill -x imv 2>/dev/null || true
+pkill -f "ver-png-guardiao" 2>/dev/null || true
 
 setsid nohup imv -f "$IMG" >/dev/null 2>&1 </dev/null &
 IMV_PID=$!
