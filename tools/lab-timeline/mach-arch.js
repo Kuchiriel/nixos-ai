@@ -1102,4 +1102,44 @@ function micro() {
     } catch (e) {}
   })();
 
+  /* ---- veredictos do juiz no painel A/B (dados FIXADOS; so render) ---- */
+  function renderVeredictosAB() {
+    try {
+      var V = (typeof window !== 'undefined' && window.LAB_AB_VEREDICTOS) || null;
+      var host = document.getElementById('machAB');
+      if (!host) { return; }
+      // (b) o painel A/B aberto por padrao — invisivel nao conta como entrega
+      var det = host.closest ? host.closest('details') : null;
+      if (det) { det.open = true; }
+      if (!V || !V.verdicts) { return; }
+      // placar/resumo no topo do painel
+      if (!document.getElementById('abVereditoResumo')) {
+        var res = document.createElement('div');
+        res.id = 'abVeredictoResumo';
+        res.style.cssText = 'font:12px system-ui,sans-serif;color:#8b949e;'
+          + 'margin:2px 0 8px';
+        var pl = [];
+        Object.keys(V.placar || {}).forEach(function (k) { pl.push(k + ': ' + V.placar[k]); });
+        res.textContent = 'vereditos do juiz (proxy, fixados em JSON — não reavaliados)'
+          + (pl.length ? ' · placar ' + pl.join(' · ') : '')
+          + (V.ressalva ? ' · ressalva: ' + V.ressalva : '');
+        host.insertBefore(res, host.firstChild);
+      }
+      // veredicto por par (ao lado dos botoes de voto)
+      host.querySelectorAll('button[data-pair]').forEach(function (b) {
+        var pid = b.getAttribute('data-pair');
+        var v = V.verdicts[pid];
+        if (!v || b.getAttribute('data-ver') === '1') { return; }
+        b.setAttribute('data-ver', '1');
+        var el = document.createElement('span');
+        el.style.cssText = 'display:block;font-size:10px;color:#79c0ff;'
+          + 'margin-top:2px';
+        el.textContent = 'juiz: ' + (v.voto || '?') +
+          (v.just ? ' — ' + v.just : '');
+        b.parentNode.insertBefore(el, b.nextSibling);
+      });
+    } catch (e) {}
+  }
+  renderVeredictosAB();
+
 })();

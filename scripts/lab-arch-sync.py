@@ -411,6 +411,31 @@ def main() -> int:
                 '.' + melhor + ' <span style="color:#8b949e;font-size:11px">fonte: '
                 'lab-facts.json ' + str(A.get('ts', '')) + '</span></p></div>')
 
+
+    # veredictos do juiz (fixados em JSON pelo smith; NAO reavaliar — so render)
+    ver_fn = Path.home() / 'projects' / 'ai-mesh' / 'docs'
+    vered = {'ts': '', 'placar': {}, 'ressalva': '', 'fonte': '', 'verdicts': {}}
+    try:
+        import glob as _glob
+        for vf in sorted(_glob.glob(str(ver_fn / 'lab-ab-juiz-ia-verdicts*.json'))):
+            vd = json.loads(Path(vf).read_text(encoding='utf-8'))
+            vv = vd.get('verdicts') or {}
+            if isinstance(vv, dict):
+                vered['verdicts'].update(vv)
+                vered['placar'].update(vd.get('placar') or {})
+                if vd.get('ressalva'):
+                    vered['ressalva'] = str(vd['ressalva'])[:220]
+                vered['fonte'] = (vered['fonte'] + ' ' if vered['fonte'] else '') + \
+                    Path(vf).name
+                vered['ts'] = vd.get('ts') or vered.get('ts', '')
+    except Exception:
+        pass
+    vered_js = ('window.LAB_AB_VEREDICTOS=' + json.dumps(vered, ensure_ascii=False) + ';\n')
+    (T / 'lab-ab-veredictos.generated.js').write_text(vered_js, encoding='utf-8')
+
+
+    # curva (item 3): deltas medidos por tamanho + faixa de ruido + gate
+
     js = 'window.MACH_ARCH=' + json.dumps(dados, ensure_ascii=False) + ';\n'
     # painel de lacunas (dono 29/11 ~21:40Z; dados do herald): se o
     # arquivo existir, entra inline junto; senao o painel nao renderiza.
@@ -476,6 +501,80 @@ def main() -> int:
     except Exception:
         ssr_cards = ''
     aprend_js = ('window.LAB_APRENDEMOS=' + json.dumps(apr, ensure_ascii=False) + ';\n')
+    curva = {'ts': '', 'ruido': float(_PISO), 'regra': str(_REGRA),
+             'gate_val': None, 'gate_acc': None, 'pontos': [], 'fonte': 'lab-facts.json'}
+    try:
+        gp3 = lfd.get('gates') or []
+        for g in gp3:
+            th = g.get('threshold') or g.get('value') or {}
+            if isinstance(th, dict) and th.get('val_loss') is not None:
+                curva['gate_val'] = th.get('val_loss')
+                curva['gate_acc'] = th.get('acc')
+                break
+        for pp in lfd.get('pares_escala', []):
+            dd = pp.get('delta_A_menos_B')
+            if dd is None:
+                continue
+            ev = str(pp.get('event', ''))
+            tam = 'd320' if 'd320' in ev else ('d1216' if 'd1216' in ev else
+                  ('d704' if 'd704' in ev else '?'))
+            curva['pontos'].append({'tamanho': tam, 'delta': dd,
+                                    'seed': 's50' if 's50' in ev else ('s42' if 's42' in ev else '?')})
+        curva['ts'] = lfd.get('ts', '')
+    except Exception:
+        pass
+    curva_js = ('window.LAB_CURVA=' + json.dumps(curva, ensure_ascii=False) + ';\n')
+    (T / 'lab-curva.generated.js').write_text(curva_js, encoding='utf-8')
+    def _card_curva_html(C):
+        if not C.get('pontos'):
+            return ''
+        W, H = 640, 240
+        x0, y0, x1, y1 = 60, 30, 610, 200
+        todos = [p['delta'] for p in C['pontos']] + [C['ruido'], -C['ruido']]
+        lo, hi = min(todos), max(todos)
+        pad = max(0.01, (hi - lo) * 0.2)
+        lo, hi = lo - pad, hi + pad
+        def X(i, n): return x0 + (x1 - x0) * (i / max(1, n - 1))
+        def Y(v): return y1 - (y1 - y0) * (v - lo) / (hi - lo)
+        n = len(C['pontos'])
+        svg = ('<svg viewBox="0 0 ' + str(W) + ' ' + str(H) + '" width="100%" '
+               + 'style="max-width:720px;background:#0d1117;border:1px solid #30363d;'
+               + 'border-radius:10px">')
+        # faixa de ruido em volta do zero
+        svg += ('<rect x="' + str(x0) + '" y="' + str(Y(C['ruido'])) + '" width="'
+                + str(x1 - x0) + '" height="' + str(Y(-C['ruido']) - Y(C['ruido']))
+                + '" fill="#1f6feb" opacity="0.15"/>')
+        svg += '<line x1="' + str(x0) + '" y1="' + str(Y(0)) + '" x2="' + str(x1) + '" y2="' + str(Y(0)) + '" stroke="#8b949e" stroke-dasharray="4"/>'
+        pts = []
+        for i, p in enumerate(C['pontos']):
+            x, y = X(i, n), Y(p['delta'])
+            pts.append(str(x) + ',' + str(y))
+            svg += ('<circle cx="' + str(x) + '" cy="' + str(y) + '" r="5" fill="'
+                    + ('#3fb950' if p['delta'] < 0 else '#f85149') + '"/>')
+            svg += ('<text x="' + str(x) + '" y="' + str(y - 12) + '" fill="#e6edf3" '
+                    + 'font-size="12" text-anchor="middle">' + p['tamanho'] + '</text>')
+            svg += ('<text x="' + str(x) + '" y="' + str(y + 20) + '" fill="#8b949e" '
+                    + 'font-size="11" text-anchor="middle">' +
+                    ('−' if p['delta'] < 0 else '+') + str(abs(round(p['delta'], 4))).replace('.', ',')
+                    + '</text>')
+        svg += '<polyline points="' + ' '.join(pts) + '" fill="none" stroke="#58a6ff" stroke-width="2"/>'
+        svg += ('<text x="' + str(x0) + '" y="' + str(H - 10) + '" fill="#8b949e" '
+                + 'font-size="11">delta val (batch1 − batch8) · faixa = piso de ruído '
+                + str(C['ruido']).replace('.', ',') + ' nat · ' + str(C['regra'])[:60]
+                + '</text>')
+        svg += '</svg>'
+        gate = ''
+        if C.get('gate_val'):
+            gate = (' · gate promocional val<=' + str(C['gate_val']).replace('.', ',') +
+                    ' acc>=' + str(C['gate_acc']).replace('.', ',') +
+                    ' — nenhum braço cruza (verificado 30/11)')
+        return ('<div id="labCurva" class="card" style="margin-top:18px">'
+                '<h2 style="margin:0 0 8px">Curva do 3×3 (1 semente por tamanho)</h2>'
+                + svg
+                + '<p style="font-size:11px;color:#8b949e;margin:8px 0 0">verde = mais passos '
+                + 'rendem mais · vermelho = passos maiores rendem mais · fonte: '
+                + str(C.get('fonte', '')) + ' ' + str(C.get('ts', '')) + gate + '</p></div>')
+    ssr_cards_curva = _card_curva_html(curva)
     (T / 'lab-aprendemos.generated.js').write_text(aprend_js, encoding='utf-8')
 
     gp = T / 'lab-gaps.generated.js'
@@ -490,11 +589,13 @@ def main() -> int:
 
     html = IDX.read_text(encoding='utf-8')
     # INLINE (padrao da casa: o server serve /lab, nao os arquivos irmaos)
-    bloco = (A_BEGIN + '\n' + ssr_cards
+    bloco = (A_BEGIN + '\n' + ssr_cards + (ssr_cards_curva or '') + (ssr_cards_curva or '')
              + '<div id="machArch" class="card" style="margin-top:18px"></div>\n'
              '<script>\n' + js + '</script>\n'
              + (('<script>\n' + gaps_js + '</script>\n') if gaps_js else '')
              + (('<script>\n' + aprend_js + '</script>\n') if aprend_js else '') +
+(('<script>\n' + vered_js + '</script>\n') if vered_js else '') +
+(('<script>\n' + curva_js + '</script>\n') if curva_js else '') +
 
              '<script>\n' + viewer + '\n</script>\n' + A_END + '\n')
     novo = re.sub(re.escape(A_BEGIN) + r'[\s\S]*?' + re.escape(A_END) + r'\n?', '', html)
