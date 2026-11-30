@@ -2,7 +2,7 @@
 # lab-arch-check — fumaça do painel mach-arch no /lab (aditivo, só lê + roda o
 # sync nos arquivos próprios). rc 0 = tudo ok; rc 1 = houve falha (diagnóstico
 # abaixo). Uso: bash ~/projects/nixos-ai/scripts/lab-arch-check.sh
-set -uo pipefail
+set -euo pipefail
 T="$HOME/projects/nixos-ai/tools/lab-timeline"
 IDX="$T/index.html"
 URL="http://127.0.0.1:8091/lab"
@@ -12,16 +12,16 @@ ok() { echo "OK    $1"; }
 bad() { echo "FALHA $1"; falhas=$((falhas + 1)); }
 
 # (1) /lab servindo 200
-code="$(curl --connect-timeout 5 --max-time 15 -s -o /dev/null -w '%{http_code}' "$URL")"
+code="$(curl --connect-timeout 5 --max-time 15 -s -o /dev/null -w '%{http_code}' "$URL" || echo 000)"
 [ "$code" = "200" ] && ok "/lab responde 200" || bad "/lab responde $code (esperado 200)"
 
 # (2) marcadores próprios, exatamente 1x cada
-b=$(grep -c "LAB_ARCH_BEGIN" "$IDX"); e=$(grep -c "LAB_ARCH_END" "$IDX")
+b=$(grep -c "LAB_ARCH_BEGIN" "$IDX" || true); e=$(grep -c "LAB_ARCH_END" "$IDX" || true)
 { [ "$b" = "1" ] && [ "$e" = "1" ]; } && ok "marcadores únicos (BEGIN=1, END=1)" \
   || bad "marcadores duplicados/ausentes (BEGIN=$b, END=$e)"
 
 # (3) window.MACH_ARCH do servido parseia via node
-curl --connect-timeout 5 --max-time 15 -s "$URL" | grep -o 'window.MACH_ARCH=.*' | head -1 | sed 's/;$//' > "$TMP"
+curl --connect-timeout 5 --max-time 15 -s "$URL" | grep -o 'window.MACH_ARCH=.*' | head -1 | sed 's/;$//' > "$TMP" || true
 if [ -s "$TMP" ]; then
   node -e '
     const fs = require("fs");
@@ -52,6 +52,7 @@ fi
 #     Verificacao em PYTHON com normalizacao NFC dos dois lados: padrão com
 #     acento em composição diferente (NFC vs NFD) casava falso no bash+grep
 #     — achado medido 28/11.
+rc_py=0
 python3 - "$URL" <<'PY'
 import subprocess, sys, unicodedata
 url = sys.argv[1]
@@ -69,7 +70,8 @@ for p in padroes:
         falhas += 1
 sys.exit(1 if falhas else 0)
 PY
-[ $? -ne 0 ] && falhas=$((falhas + 1))
+rc_py=$? || true
+[ $rc_py -ne 0 ] && falhas=$((falhas + 1))
 
 # (5) idempotência do gerador (2 runs; compara o payload estável)
 # O byte-size NÃO pode ser o critério: live-status muda durante o check
@@ -77,12 +79,10 @@ PY
 # espúria. A parte estática do painel (arquitetura, série, baseline, números)
 # precisa permanecer igual.
 s1=$(wc -c < "$IDX")
-python3 "$HOME/projects/nixos-ai/scripts/lab-arch-sync.py" >/dev/null 2>&1
-rc1=$?
+rc1=0; python3 "$HOME/projects/nixos-ai/scripts/lab-arch-sync.py" >/dev/null 2>&1 || rc1=$?
 s2=$(wc -c < "$IDX")
 cp "$IDX" "$TMP.sync2"
-python3 "$HOME/projects/nixos-ai/scripts/lab-arch-sync.py" >/dev/null 2>&1
-rc2=$?
+rc2=0; python3 "$HOME/projects/nixos-ai/scripts/lab-arch-sync.py" >/dev/null 2>&1 || rc2=$?
 s3=$(wc -c < "$IDX")
 cp "$IDX" "$TMP.sync3"
 if [ "$rc1" -eq 0 ] && [ "$rc2" -eq 0 ] \
