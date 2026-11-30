@@ -12,7 +12,7 @@ ok() { echo "OK    $1"; }
 bad() { echo "FALHA $1"; falhas=$((falhas + 1)); }
 
 # (1) /lab servindo 200
-code="$(curl -s -o /dev/null -w '%{http_code}' "$URL")"
+code="$(curl --connect-timeout 5 --max-time 15 -s -o /dev/null -w '%{http_code}' "$URL")"
 [ "$code" = "200" ] && ok "/lab responde 200" || bad "/lab responde $code (esperado 200)"
 
 # (2) marcadores próprios, exatamente 1x cada
@@ -21,7 +21,7 @@ b=$(grep -c "LAB_ARCH_BEGIN" "$IDX"); e=$(grep -c "LAB_ARCH_END" "$IDX")
   || bad "marcadores duplicados/ausentes (BEGIN=$b, END=$e)"
 
 # (3) window.MACH_ARCH do servido parseia via node
-curl -s "$URL" | grep -o 'window.MACH_ARCH=.*' | head -1 | sed 's/;$//' > "$TMP"
+curl --connect-timeout 5 --max-time 15 -s "$URL" | grep -o 'window.MACH_ARCH=.*' | head -1 | sed 's/;$//' > "$TMP"
 if [ -s "$TMP" ]; then
   node -e '
     const fs = require("fs");
