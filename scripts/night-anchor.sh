@@ -82,7 +82,7 @@ EOF
 
         # Update state
         if [[ -f "$ANCHOR_STATE" ]]; then
-            tmp=$(mktemp)
+            tmp=$(mktemp "${TMPDIR:-/tmp}/night-anchor.XXXXXX")
             jq ".last_activity = \"$(date -Iseconds)\" | .tasks_completed += 1" "$ANCHOR_STATE" > "$tmp" && mv "$tmp" "$ANCHOR_STATE"
         fi
 
