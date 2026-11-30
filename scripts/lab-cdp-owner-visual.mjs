@@ -5,7 +5,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const cdp = "http://127.0.0.1:9223";
-const url = "http://127.0.0.1:8091/lab";
+const url = process.argv[3] || "http://127.0.0.1:8091/lab/index.html";
 const outDir = process.argv[2] || "/tmp/lab-cdp-owner-visual";
 const width = 1920;
 const height = 1080;
@@ -150,7 +150,18 @@ try {
     const before = await shot(c, path.join(outDir, "90-3d-before.png"));
     const errorStart = c.events.length;
     const clicked = await clickSelector(c, "#archVer3d");
-    await new Promise((resolve) => setTimeout(resolve, 700));
+    // scroll suave pode nao terminar em 700ms; forca visibilidade deterministica
+    for (let i = 0; i < 20; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 250));
+      const top = await evaluate(c, "(()=>{const el=document.getElementById('lab3d'); if(!el) return null; const r=el.getBoundingClientRect(); if(!(r.width>0&&r.height>0)) return null; return r.top;})()");
+      if (typeof top === 'number' && top >= 240 && top <= 310) break;
+      if (typeof top === 'number') {
+        await evaluate(c, "(()=>{const el=document.getElementById('lab3d'); if(!el) return; const y=el.getBoundingClientRect().top+window.scrollY-275; window.scrollTo({top:Math.max(0,y),behavior:'instant'});})()");
+      } else if (i >= 4) {
+        await evaluate(c, "document.getElementById('lab3d')?.scrollIntoView({block:'start',behavior:'instant'})");
+      }
+    }
+    await new Promise((resolve) => setTimeout(resolve, 300));
     const after = await shot(c, path.join(outDir, "90-3d-after.png"));
     results.push({ name: "3D", href: "#lab3d", targetId: "lab3d", clicked, before, after, metrics: await evaluate(c, metricsExpr("lab3d")), consoleErrors: consoleErrors(c.events, errorStart) });
   }

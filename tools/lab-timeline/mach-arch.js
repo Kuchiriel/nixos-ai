@@ -502,12 +502,10 @@ function micro() {
             + ';font-size:12px;cursor:pointer">' + (m === 'treino' ? 'Treino' : 'Inferência')
             + '</button>';
         }).join('')
-      + (document.getElementById('lab3dCanvas')
-         ? '<button id="archVer3d" style="background:' + COR.card + ';color:'
-           + COR.res + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
-           + 'padding:4px 12px;font-size:12px;cursor:pointer" '
-           + 'title="rolar ate a maquina 3D existente do /lab">ver em 3D ↓</button>'
-         : '')
+      + '<button id="archVer3d" style="background:' + COR.card + ';color:'
+        + COR.res + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
+        + 'padding:4px 12px;font-size:12px;cursor:pointer" '
+        + 'title="rolar ate a maquina 3D existente do /lab">ver em 3D ↓</button>' 
       + '<button id="archExport" style="background:' + COR.card + ';color:'
       + COR.txt + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
       + 'padding:4px 12px;font-size:12px;cursor:pointer" '
