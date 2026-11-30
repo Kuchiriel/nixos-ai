@@ -1,0 +1,77 @@
+{
+  "_comment": "Canais que o dono segue (ground truth 16/11 + resolvidos do historico /tmp/yt_tech.json). O coletor scripts/yt-insights.py le este arquivo. RSS publico por canal (sem chave de API).",
+  "channels": [
+    {
+      "id": "UCsRvxZErBo0ByyWUX_aVuvg",
+      "name": "Codacus",
+      "topics": ["local-ai", "vram", "llama.cpp", "agents"],
+      "min_duration_s": 0
+    },
+    {
+      "id": "UCNZEktrsM5oJZ-MK4jKPMOQ",
+      "name": "The Next New Thing",
+      "topics": ["ai-tools", "open-source", "saas-alternatives"],
+      "min_duration_s": 0
+    },
+    {
+      "id": "UCgUfJoPtkt7-RiiuYh4vmGA",
+      "name": "Kai",
+      "topics": ["local-ai", "uncensored-models", "benchmarks"],
+      "min_duration_s": 0
+    },
+    {
+      "id": "UCsKoK2I0iDWtbCvRzGTnPTQ",
+      "name": "Caspersight",
+      "topics": ["ai", "tech", "tutorials"],
+      "min_duration_s": 0
+    },
+    {
+      "id": "UC2b2wgxm0vFjQfJJ0iRcFRw",
+      "name": "Zubair Trabzada | AI Workshop",
+      "topics": ["agents", "jarvis", "local-ai"],
+      "min_duration_s": 0
+    },
+    {
+      "id": "UChRFo9vcnuwvcz0DWTEaBNw",
+      "name": "Vex",
+      "topics": ["nvidia", "performance", "local-ai"],
+      "min_duration_s": 0
+    },
+    {
+      "id": "UCqwqqztCQvMchMyuCcgk22w",
+      "name": "Prabhanjana Kumar",
+      "topics": ["voice-ai", "duplex", "asr"],
+      "min_duration_s": 0
+    },
+    {
+      "id": "UCYiTNyeIeRxtcNB96jCSTSw",
+      "name": "VIDEU",
+      "topics": ["voice-ai", "architecture", "llm"],
+      "min_duration_s": 0
+    },
+    {
+      "id": "UCTHZK1x5rW-fv_VYieYhYPQ",
+      "name": "ViktorKav",
+      "topics": ["local-ai", "vram", "cloud-ai"],
+      "min_duration_s": 0
+    },
+    {
+      "id": "UC_x36zCEGilGpB1m-V4gmjg",
+      "name": "IndyDevDan",
+      "topics": ["coding-agents", "claude-code", "dev-tools"],
+      "min_duration_s": 0
+    },
+    {
+      "id": "UCnrVJrE6JLB75nU7tZZ7BSw",
+      "name": "Sascha Koenig",
+      "topics": ["opencode", "nixos", "speech-to-text", "agents"],
+      "min_duration_s": 0
+    },
+    {
+      "id": "UC-3jRroW9mxUI18glklHk8A",
+      "name": "Li Mei's Sword of Destiny",
+      "topics": ["audiobook", "fiction"],
+      "min_duration_s": 600
+    }
+  ]
+}

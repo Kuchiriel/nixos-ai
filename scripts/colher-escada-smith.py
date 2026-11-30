@@ -15,7 +15,12 @@ import sys
 from pathlib import Path
 
 PISO = 0.0012
-GATE = 0.0024
+# GATES DISTINTOS (correcao do improver 29/11 05:28Z):
+#   escada corpus: folga >= 0,02 nat (gate do experimento-escada)
+#   F210/corpus-rank: 0,0024 (2x o piso) — OUTRO experimento, nao misturar
+GATE_ESCADA = 0.02
+GATE_F210 = 0.0024
+GATE = GATE_ESCADA
 
 
 def colher(dirp: Path):
@@ -74,7 +79,7 @@ def veredito(grupos):
         saida[str(vocab)] = {
             'corporas': sorted(grupo), 'escalas': f,
             'folga_min': min((x['folga'] for x in f if x.get('folga') is not None), default=None),
-            'gate_2x_piso': GATE,
+            'gate_escada': GATE_ESCADA, 'gate_f210_corpus_rank': GATE_F210,
             'vencedor_por_escala': {str(x['d']): x.get('desafiante') for x in f},
             'escalas_acima_do_gate': passou, 'total_escalas': len(f)}
     return saida
@@ -100,6 +105,7 @@ def self_test():
         v = veredito(g)
         assert v['10000']['escalas_acima_do_gate'] == 3, v
         assert abs(v['10000']['folga_min'] - 0.173) < 0.001, v
+        assert all(e.get('gate') for e in v['10000']['escalas']), 'gate 0,02 deve passar nas 3'
     print("self-test OK: smoke ignorado, folga e gate corretos")
     return 0
 

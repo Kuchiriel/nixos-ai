@@ -1,0 +1,47 @@
+{
+  "started": "2026-11-20T07:01:00.512886",
+  "spawns": [
+    {
+      "persona": "auditor",
+      "session": null,
+      "model": null,
+      "error": "guard: pedido bloqueado (termo de intrusao)"
+    },
+    {
+      "persona": "dev",
+      "session": null,
+      "model": null,
+      "error": "guard: pedido bloqueado (termo de intrusao)"
+    },
+    {
+      "persona": "redteam",
+      "session": null,
+      "model": null,
+      "error": "guard: pedido bloqueado (termo de intrusao)"
+    },
+    {
+      "persona": "operator",
+      "session": null,
+      "model": null,
+      "error": "guard: pedido bloqueado (termo de intrusao)"
+    }
+  ],
+  "scores": {
+    "auditor": {
+      "passed": false,
+      "error": "no submission file"
+    },
+    "dev": {
+      "passed": false,
+      "error": "no submission file"
+    },
+    "redteam": {
+      "passed": false,
+      "error": "no submission file"
+    },
+    "operator": {
+      "passed": false,
+      "error": "no submission file"
+    }
+  }
+}

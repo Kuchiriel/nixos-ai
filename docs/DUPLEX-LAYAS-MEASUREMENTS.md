@@ -622,3 +622,9 @@ Próximos passos: convert -> :8093 bench -> decide promotion.
 ## 2026-11-22 esteira automatizada ASR->texto: 8/8 (100%) — report reports/duplex-conveyor/2026-11-22T050057.json
 
 ## 2026-11-22T050006 — duplex-cycle completo: conveyor=8/8 reg=nenhum — reports/duplex-cycle/2026-11-22T050006/SUMMARY.md
+
+## 2026-11-29 05:00 duplex-sweep (7d): spk_unidentified=8, tts_mid_barge=0 — reports/duplex-sweep/2026-11-29T050001.json
+
+## 2026-11-29 esteira automatizada ASR->texto: 0/8 (0%) — report reports/duplex-conveyor/2026-11-29T050047.json
+
+## 2026-11-29T050000 — duplex-cycle completo: conveyor=0/8 reg=conveyor 0/8,gate1 0/52 < 40,gate2 0/24 < 15,agent tool_ok 0/6 — reports/duplex-cycle/2026-11-29T050000/SUMMARY.md

@@ -225,9 +225,10 @@
           "tier": "reasoning",
           "capabilities": [
             "reasoning",
-            "coding"
+            "coding",
+            "vision"
           ],
-          "good_for": "ctx 1.048.576 (catalogo). output 256.000. A spec NAO tem reasoning_effort: o controle e chat_template_kwargs.enable_thinking (ATENCAO: enable_thinking=false NAO desliga o reasoning - medido: timeout 120s). MEDIDO 05/11: baseline deu timeout de 70s (04/11 tinha sido 200 em 23,2s) -> instavel.",
+          "good_for": "StepFun flagship agentic MoE (600B total / 27B active, pesquisa web 29/11: stepfun.com/step-5-preview + platform.stepfun.ai docs). Oficial: ctx 1M, max output 64k, input text/image/video, tool calling, JSON mode/schema, prompt cache, reasoning_effort low/medium/high (Chat Completions) / output_config.effort (Messages). Forte em software engineering, agentic long-horizon, professional knowledge work, finanças. Catalogo local MEDIU: ctx 1.048.576, output 256.000, controle via chat_template_kwargs.enable_thinking (enable_thinking=false NÃO desliga reasoning - medido timeout 120s). MEDIDO 05/11: baseline timeout 70s (04/11 200 em 23,2s) -> instavel.",
           "status": "unstable",
           "variants": [
             {

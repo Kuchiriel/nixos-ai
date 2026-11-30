@@ -111,7 +111,10 @@
     # cascata. ATENÇÃO: isto NÃO basta p/ o processo `jarvis` — ele roda com o
     # python3 do próprio store do pacote, que não enxerga systemPackages. O
     # PYTHONPATH efetivo do jarvis é montado em modules/ai/package.nix.
-    (python3.withPackages (ps: with ps; [ pillow pytesseract ]))
+    # (30/11, dono) numpy + fitz (PyMuPDF) no python3 do sistema: kernels Kaggle
+    # auto-contidos (alien-lr-schedule) e leitura de papers PDF precisam dos dois
+    # sem depender de venv. pymupdf e' o pacote Nix que fornece o modulo `fitz`.
+    (python3.withPackages (ps: with ps; [ pillow pytesseract numpy pymupdf ]))
     tesseract
     # Editor
     # vscodium — gerenciado por home-manager (vscode-roo.nix)

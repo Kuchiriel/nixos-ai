@@ -1,0 +1,27 @@
+{
+  "ts": "2026-11-22T05:00:11",
+  "days": 7,
+  "files": [
+    "2026-11-16.log",
+    "2026-11-17.log",
+    "2026-11-19.log",
+    "2026-11-20.log",
+    "2026-11-21.log",
+    "2026-11-22.log"
+  ],
+  "lines": 1389987,
+  "counts": {
+    "spk_unidentified": 24,
+    "tts_mid_barge": 0
+  },
+  "examples": {
+    "spk_unidentified": [
+      "[DBG 0776] ASR txt=Jarvis. ms=401 spk=? voices=0 rms=37",
+      "[DBG 16304] ASR txt=Obrigado. ms=473 spk=? voices=0 rms=66",
+      "[DBG 24909] ASR txt=Tchau. ms=322 spk=? voices=0 rms=27",
+      "[18:24:50] classify('Tchau.') = SILENCE spk=? voices=0",
+      "[DBG 26951] ASR txt=Obrigado. ms=403 spk=? voices=0 rms=41"
+    ],
+    "tts_mid_barge": []
+  }
+}

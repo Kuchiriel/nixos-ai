@@ -1,0 +1,26 @@
+{
+  "ts": "2026-11-29T05:00:01",
+  "days": 7,
+  "files": [
+    "2026-11-23.log",
+    "2026-11-24.log",
+    "2026-11-25.log",
+    "2026-11-27.log",
+    "2026-11-28.log"
+  ],
+  "lines": 455013,
+  "counts": {
+    "spk_unidentified": 8,
+    "tts_mid_barge": 0
+  },
+  "examples": {
+    "spk_unidentified": [
+      "[DBG 57398] ASR txt=Jarvis. ms=311 spk=? voices=0 rms=570",
+      "[DBG 59976] ASR txt=Não. ms=358 spk=? voices=0 rms=11155",
+      "[20:24:37] classify('Não.') = SILENCE spk=? voices=0",
+      "[DBG 61027] ASR txt=Não. ms=331 spk=? voices=0 rms=16607",
+      "[20:29:00] classify('Não.') = SILENCE spk=? voices=0"
+    ],
+    "tts_mid_barge": []
+  }
+}

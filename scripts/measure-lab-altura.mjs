@@ -2,16 +2,19 @@
 // measure-lab-altura.mjs — mede a ALTURA da pagina do /lab e a posicao das
 // 3 cenas + nav no DOM real (CDP). Uso:
 //   node scripts/measure-lab-altura.mjs --url 'http://127.0.0.1:8091/lab?cb=x'
-// Complementa o lab-cdp-buttons.mjs (que nao mede scrollHeight).
+// 29/11 19:00Z: NUNCA reusar target (medicao ia parar em documento velho) —
+// cria target novo, navega, mede e fecha no exit. Cache off.
 import { argv, stdout } from "node:process";
 
-const cdp = (argv.indexOf("--cdp") >= 0 ? argv[argv.indexOf("--cdp") + 1] : "http://127.0.0.1:9223").replace(/\/$/, "");
-const url = argv.indexOf("--url") >= 0 ? argv[argv.indexOf("--url") + 1] : "http://127.0.0.1:8091/lab";
+function arg(name, fallback) {
+  const i = argv.indexOf(name);
+  return i >= 0 && argv[i + 1] ? argv[i + 1] : fallback;
+}
+const cdp = arg("--cdp", "http://127.0.0.1:9223").replace(/\/$/, "");
+const url = arg("--url", "http://127.0.0.1:8091/lab");
+const settle = Number(arg("--settle", "7000"));
 
 async function openTarget() {
-  const list = await fetch(`${cdp}/json/list`).then((r) => r.json());
-  const existing = list.find((t) => t.type === "page" && t.url === url);
-  if (existing) return existing;
   const r = await fetch(`${cdp}/json/new?${encodeURIComponent(url)}`, { method: "PUT" });
   if (!r.ok) throw new Error(`json/new HTTP ${r.status}`);
   return await r.json();
@@ -36,11 +39,16 @@ ws.addEventListener("message", (ev) => {
     msg.error ? p.reject(new Error(msg.error.message)) : p.resolve(msg.result);
   }
 });
-await new Promise((res, rej) => { ws.addEventListener("open", res, { once: true }); ws.addEventListener("error", rej, { once: true }); });
-await send("Page.enable");
+const watchdog = setTimeout(() => {
+  console.log("MEASURE-TIMEOUT");
+  process.exit(2);
+}, 40000);
+await new Promise((res) => ws.addEventListener("open", res, { once: true }));
 await send("Runtime.enable");
-await send("Page.navigate", { url });
-await new Promise((r) => setTimeout(r, Number(argv.indexOf("--settle") >= 0 ? argv[argv.indexOf("--settle") + 1] : 4000)));
+try { await send("Network.enable"); await send("Network.setCacheDisabled", { cacheDisabled: true }); } catch (e) {}
+await send("Page.enable");
+try { await send("Page.navigate", { url }); } catch (e) {}
+await new Promise((r) => setTimeout(r, settle));
 const expr = `JSON.stringify({
   pageHeight: document.documentElement.scrollHeight,
   innerHeight: window.innerHeight,
@@ -51,4 +59,6 @@ const expr = `JSON.stringify({
 })`;
 const r = await send("Runtime.evaluate", { expression: expr, returnByValue: true });
 stdout.write(r.result.value + "\n");
+clearTimeout(watchdog);
 ws.close();
+try { await fetch(`${cdp}/json/close/${alvo.id}`); } catch (e) {}

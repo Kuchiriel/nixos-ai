@@ -32,10 +32,27 @@ def main() -> int:
         live_js = live_js.replace('/* ' + marker + ' */', '')
     status = json.loads(LIVE.read_text(encoding='utf-8')) if LIVE.exists() else {}
     live_data = 'window.LAB_LIVE=' + json.dumps(status, ensure_ascii=False) + ';\n'
+    def _clean_eos_text(t):
+        if not isinstance(t, str):
+            return t
+        for mk in ('<|endoftext|>', '<|end_of_text|>', '<|im_end|>'):
+            if mk in t:
+                t = t.split(mk)[0]
+        return t.rstrip()
+    def _clean_samples(arr):
+        out=[]
+        for x in (arr or []):
+            if isinstance(x, dict):
+                x=dict(x)
+                for k in ('text','A','B','output','completion'):
+                    if k in x: x[k]=_clean_eos_text(x[k])
+            out.append(x)
+        return out
+
     sp = H / 'work/hybrid/lab-gallery-samples.json'
     if sp.exists():
         sd = json.loads(sp.read_text(encoding='utf-8'))
-        flat = sd.get('samples', [])
+        flat = _clean_samples(sd.get('samples', []))
         live_data += 'window.LAB_SAMPLES=' + json.dumps(flat, ensure_ascii=False) + ';\n'
         live_data += ('window.LAB_REVEAL=' + json.dumps(
             [{'pair': f'real-{i}', 'A': 'F52·amostra A', 'B': 'F52·amostra B'}
@@ -48,7 +65,7 @@ def main() -> int:
             sp = H / 'work/hybrid/f170-samples.json'
         if sp.exists():
             sd = json.loads(sp.read_text(encoding='utf-8'))
-            flat = sd.get('samples') or [s for r in sd.get('runs', []) for s in r.get('samples', [])]
+            flat = _clean_samples(sd.get('samples') or [s for r in sd.get('runs', []) for s in r.get('samples', [])])
             live_data += 'window.LAB_SAMPLES=' + json.dumps(flat, ensure_ascii=False) + ';\n'
     mp = H / 'work/hybrid/f180-gallery.json'
     if mp.exists():

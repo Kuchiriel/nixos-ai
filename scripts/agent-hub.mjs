@@ -895,7 +895,19 @@ async function handler(req, res) {
         const prog = readFileSync(pf, 'utf8');
         if (prog !== lastP) {
           lastP = prog;
-          res.write('event: progress\ndata: ' + prog + '\n\n');
+          // idade do arquivo (30/11: o lab mostrava progresso velho como se
+          // fosse atual — F178 de 28/11). Consumidor decide o que fazer.
+          let stamped = prog;
+          try {
+            const st = statSync(pf);
+            const age_s = Math.max(0, Math.round((Date.now() - st.mtimeMs) / 1000));
+            stamped = prog.trim().replace(/\n?$/, '') + ',"file_age_s":' + age_s + '}';
+            // insere a chave antes do } final sem quebrar o JSON
+            const obj = JSON.parse(prog);
+            obj.file_age_s = age_s;
+            stamped = JSON.stringify(obj);
+          } catch { /* segue com o dado cru */ }
+          res.write('event: progress\ndata: ' + stamped + '\n\n');
         }
       } catch { /* nenhum treino com progresso ativo */ }
       try {

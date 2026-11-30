@@ -21,6 +21,20 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'rebuild-numpy-fitz',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/rebuild-numpy-fitz-result.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-rebuild-numpy-fitz',
+        'reason': 'rebuild NixOS com numpy+pymupdf no python3 do sistema',
+    },
+    {
+        'id': 'escala-d320-s50-a',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/escala-d320-s50-a-modelo.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-gate-3x3-semente-d320',
+        'reason': '2a semente d320 braco a 160k (fecha gate 3x3 se Delta<=-0,01)',
+    },
+    {
         'id': 'escala-d704-s50-b',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/escala-d704-s50-b-modelo.json'),
@@ -898,6 +912,12 @@ def main() -> None:
     with EVENTS.open('a', encoding='utf-8') as f:
         record(f, {'event': 'start_v3', 'ts': ts(), 'jobs': len(JOBS)})
     while True:
+        # self-watch runner (30/11 10:15Z): watcher parou as 07:28Z e nada mais
+        # acordava a sessao. Roda a cada ciclo (~60s) via SSH no celular.
+        try:
+            phone("/data/data/com.termux/files/home/bin/self-watch", "run")
+        except Exception:
+            pass
         for job in JOBS:
             if job['id'] in done:
                 continue

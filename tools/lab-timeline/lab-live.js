@@ -102,7 +102,13 @@
       es.addEventListener('progress', e => {
         try {
           const p = JSON.parse(e.data);
-          strip.textContent = `treino ${p.run} · step ${p.step}/${p.steps} · loss ${p.loss} · ${p.ts}s`;
+          let idade = '';
+          if (typeof p.file_age_s === 'number') {
+            const h = Math.floor(p.file_age_s / 3600);
+            const m = Math.round((p.file_age_s % 3600) / 60);
+            idade = h > 0 ? ` (dado de ${h}h${m}min atrás — antigo)` : ` (dado de ${m}min atrás)`;
+          }
+          strip.textContent = `treino ${p.run} · step ${p.step}/${p.steps} · loss ${p.loss}${idade}`;
         } catch (err) {}
       });
       es.addEventListener('tags', e => {

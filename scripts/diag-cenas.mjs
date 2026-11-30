@@ -32,6 +32,7 @@ async function main() {
   const wd = setTimeout(() => { console.log("DIAG-TIMEOUT"); process.exit(2); }, 25000);
   await new Promise((r) => ws.addEventListener("open", r, { once: true }));
   await send("Runtime.enable");
+  try { await send("Network.enable"); await send("Network.setCacheDisabled", { cacheDisabled: true }); } catch (e) {}
   await send("Page.enable");
   try { await send("Page.navigate", { url }); } catch (e) {}
   await new Promise((r) => setTimeout(r, 5000));
