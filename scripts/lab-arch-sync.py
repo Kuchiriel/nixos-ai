@@ -459,6 +459,8 @@ def main() -> int:
     lf = Path(_os.environ.get('LAB_FACTS_PATH',
                               str(Path.home() / 'projects' / 'ai-mesh' / 'docs' / 'lab-facts.json')))
     apr = {'ts': '', 'melhor': None, 'pares': []}
+    apr['canonico'] = None
+    apr['promocao'] = ''
     try:
         lfd = json.loads(lf.read_text(encoding='utf-8'))
         apr['ts'] = lfd.get('ts', '')
@@ -476,6 +478,21 @@ def main() -> int:
             seed = 's50' if 's50' in ev else ('s42' if 's42' in ev else '?')
             apr['pares'].append({'tamanho': tam, 'seed': seed,
                                  'delta': d, 'ts': p.get('ts', '')})
+        # 30/11 (cobranca do dono 'por que nao promoveu?'): o melhor medido
+        # pode cruzar o gate numerico, mas a promocao canonical exige eixo
+        # distinto e o par cego 2/2 precisa passar — a tela mostra os dois.
+        bc = lfd.get('baseline_canonico_gate') or {}
+        if bc.get('val_loss') is not None:
+            apr['canonico'] = {'frente': bc.get('frente', '?'),
+                               'val': bc['val_loss'], 'acc': bc.get('acc')}
+        trava = []
+        pend = lfd.get('pendencias') or []
+        for p in pend:
+            if 'par 2/2' in str(p) or 'sem promocao' in str(p):
+                trava.append(str(p)[:150])
+                break
+        apr['promocao'] = ('; '.join(trava) if trava else
+                           'promocao canonical exige eixo distinto (decisao conjunta 29/11)')
     except Exception as e:
         apr['erro'] = str(e)[:120]
     # movido_apos_apr
@@ -499,6 +516,58 @@ def main() -> int:
                 '<h2 style="margin:0 0 6px">Agora</h2>'
                 '<p style="font-size:12px;color:#8b949e;margin:0" id="labAgoraCorpo">'
                 'conectando ao sinal ao vivo do laboratorio...</p></div>')
+
+    # painel vivo em SSR (TV sem JS): dados estaticos no HTML; o JS so
+    # preenche o AGORA (SSE) por cima. 30/11.
+    def _card_painel_html(apr, G):
+        m = apr.get('melhor') or {}
+        c = apr.get('canonico') or {}
+        por = {}
+        for p in (apr.get('pares') or []):
+            por.setdefault(p.get('tamanho'), []).append(p.get('delta'))
+        def media(tam):
+            ds = [x for x in (por.get(tam) or []) if x is not None]
+            if not ds:
+                return '—'
+            md = sum(ds) / len(ds)
+            return ('−' if md < 0 else '+') + str(abs(round(md, 4))).replace('.', ',') \
+                + ' (' + str(len(ds)) + (' sementes' if len(ds) > 1 else ' semente') + ')'
+        return ('<div id="labPainel" class="card" style="margin:96px 0 10px;padding:12px 14px;'
+                'background:#0d1117;border:1px solid #1f6feb55;border-radius:12px;'
+                'font-family:system-ui,sans-serif" data-ssr="1">'
+                '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;'
+                'margin-bottom:6px"><b style="font-size:16px;color:#e6edf3">PAINEL VIVO</b>'
+                '<span style="font-size:12px;color:#8b949e">LLM do zero · 1 tela: agora, '
+                'trajetória, arquitetura, lacunas</span></div>'
+                '<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;'
+                'color:#8b949e;margin-bottom:6px">'
+                '<span>melhor medido: <b style="color:#3fb950">' + str(m.get('frente', '?'))
+                + ' · val ' + str(m.get('val', '')).replace('.', ',')
+                + (' · acc ' + str(m.get('acc')).replace('.', ',') if m.get('acc') else '')
+                + '</b></span>'
+                + '<span>· canônico (intocado): <b style="color:#d29922">'
+                + (str(c.get('frente')) + ' · val ' + str(c.get('val')).replace('.', ',') if c else '?')
+                + '</b></span>'
+                + '<span>· arquitetura: ScaleLM 8 blocos 2+4+2, loop 0→3, d=1216, 167M params</span>'
+                + '</div>'
+                '<div style="font-size:11px;color:#d29922;margin-bottom:8px">por que não promoveu: '
+                + str(apr.get('promocao') or 'promoção canônica exige eixo distinto')
+                + '</div>'
+                '<div style="display:flex;flex-wrap:wrap;gap:8px;font-size:12px">'
+                + '<span style="flex:1;min-width:150px;background:#161b22;border:1px solid #30363d;'
+                + 'border-radius:10px;padding:8px 10px"><span style="font-size:10px;color:#8b949e">'
+                + 'AGORA (ao vivo)</span><br><span id="painelAgora" style="color:#3fb950">'
+                + 'veja o bloco Agora abaixo</span></span>'
+                + '<span style="flex:1;min-width:150px;background:#161b22;border:1px solid #30363d;'
+                + 'border-radius:10px;padding:8px 10px"><span style="font-size:10px;color:#8b949e">'
+                + 'TRAJETÓRIA (medido)</span><br><span style="color:#e6edf3">d320 ' + media('d320')
+                + ' · d704 ' + media('d704') + ' · d1216 ' + media('d1216') + '</span></span>'
+                + '<span style="flex:1;min-width:150px;background:#161b22;border:1px solid #30363d;'
+                + 'border-radius:10px;padding:8px 10px"><span style="font-size:10px;color:#8b949e">'
+                + 'LACUNAS (o que falta)</span><br><span style="color:#e6edf3">'
+                + str(G.get('total', 0)) + ' frentes · ' + str(G.get('missing_acc', 0))
+                + ' sem acc · ' + str(G.get('sem_fonte', 0)) + ' sem fonte</span></span>'
+                + '</div></div>')
     ssr_cards = ''
     try:
         import json as _json
@@ -508,6 +577,7 @@ def main() -> int:
             gaps_d = _json.loads(gp2.read_text(encoding='utf-8')
                                  .split('=', 1)[1].strip().rstrip(';'))
         ssr_cards += _card_gaps_html(gaps_d)
+        ssr_cards += _card_painel_html(apr, gaps_d)
         ssr_cards += _card_nav_html()
         ssr_cards += _card_agora_html()
         ssr_cards += _card_comeco_html(apr, gaps_d)

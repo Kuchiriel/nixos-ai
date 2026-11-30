@@ -1172,6 +1172,21 @@ function micro() {
     } catch (e) {}
   }
   garantirPainelNoTopo();
+  // ambiente compartilhado (hub + agentes injetam no body): observa e
+  // reposiciona — garantia unica nao segura (medido: painel caia pra
+  // 2526px quando o hub reinseria blocos depois).
+  try {
+    if (typeof MutationObserver !== 'undefined') {
+      var _mo = new MutationObserver(function () { garantirPainelNoTopo(); });
+      _mo.observe(document.body, { childList: true });
+    }
+  } catch (e) {}
+  // rede de seguranca para ambientes sem MutationObserver
+  var _gar = 0;
+  var _gi = setInterval(function () {
+    garantirPainelNoTopo();
+    if (++_gar >= 5) { clearInterval(_gi); }
+  }, 1200);
 
   /* ---- PAINEL VIVO (dono 30/11: laboratorio em 1 tela, vivo e visual) ---- */
   /* Junta o que a pagina inteira dizia em 4 blocos: AGORA (SSE ao vivo),    */
@@ -1180,7 +1195,10 @@ function micro() {
   /* existentes; os blocos completos ficam abaixo (nada removido).          */
   function renderPainelVivo() {
     try {
-      if (document.getElementById('labPainel')) { return; }
+      // SSR: se o card veio pre-renderizado (TV sem JS), SUBSTITUI pela
+      // versao viva (com SSE) — nunca duplica, nunca abandona.
+      var _p0 = document.getElementById('labPainel');
+      if (_p0 && _p0.parentNode) { _p0.parentNode.removeChild(_p0); }
       var A = window.LAB_APRENDEMOS || {};
       var C = window.LAB_CURVA || {};
       var G = window.LAB_GAPS || {};
@@ -1215,11 +1233,19 @@ function micro() {
       card.style.cssText = 'margin:96px 0 10px;padding:12px 14px;background:#0d1117;'
         + 'border:1px solid #1f6feb55;border-radius:12px;font-family:system-ui,sans-serif';
       card.innerHTML =
-        '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-bottom:8px">'
+        '<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;margin-bottom:6px">'
         + '<b style="font-size:16px;color:#e6edf3">PAINEL VIVO</b>'
-        + '<span style="font-size:12px;color:#8b949e">LLM do zero · melhor medido: <b style="color:#3fb950">'
-        + (melhor.frente || '?') + ' · val ' + String(melhor.val || '').replace('.', ',')
-        + '</b> · arquitetura: ScaleLM ngpt_only, 8 blocos 2+4+2, loop 0→3, d=1216, 167M params</span></div>'
+        + '<span style="font-size:12px;color:#8b949e">LLM do zero · 1 tela: agora, trajetória, arquitetura, lacunas</span></div>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#8b949e;margin-bottom:6px">'
+        + '<span>melhor medido: <b style="color:#3fb950">' + (melhor.frente || '?')
+        + ' · val ' + String(melhor.val || '').replace('.', ',')
+        + (melhor.acc ? ' · acc ' + String(melhor.acc).replace('.', ',') : '') + '</b></span>'
+        + '<span>· canônico (intocado): <b style="color:#d29922">'
+        + (A.canonico ? (A.canonico.frente + ' · val ' + String(A.canonico.val).replace('.', ',')) : '?')
+        + '</b></span>'
+        + '<span>· arquitetura: ScaleLM 8 blocos 2+4+2, loop 0→3, d=1216, 167M params</span></div>'
+        + '<div style="font-size:11px;color:#d29922;margin-bottom:8px">por que não promoveu: '
+        + (A.promocao || 'promoção canônica exige eixo distinto (decisão conjunta 29/11)') + '</div>'
         + '<div style="display:flex;flex-wrap:wrap;gap:8px">'
         + mini('Agora (ao vivo)', '<span id="painelAgora">conectando ao sinal...</span>', '#labAgora')
         + mini('Trajetória (medido)', 'd320 ' + resumo('d320') + ' · d704 ' + resumo('d704')
