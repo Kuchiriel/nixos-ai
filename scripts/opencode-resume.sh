@@ -20,7 +20,7 @@
 #     mesmo wrapper (a janela sobrevive a um novo Ctrl+C);
 #   - sessão já aberta -> foca a janela existente em vez de duplicar;
 #   - `--print-only` não abre nada (só imprime o comando).
-set -uo pipefail
+set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SESSIONS_PY="$SCRIPT_DIR/opencode-sessions.py"
@@ -58,7 +58,7 @@ if [[ "$MODE" == "last" ]]; then
   if [[ -z "$SESSION_ID" ]]; then
     # sem registro do wrapper: a mais recente do banco que não esteja aberta
     SESSION_ID="$(python3 "$SESSIONS_PY" list --closed --limit 1 2>/dev/null \
-      | awk 'NR==2 {print $2}')"
+      | awk 'NR==2 {print $2}' || true)"
   fi
 fi
 
@@ -80,7 +80,7 @@ for c in clients:
     except OSError: continue
     if want in cmd:
         print(c.get("address","")); break
-' "$SESSION_ID")"
+' "$SESSION_ID" || true)"
   if [[ -n "$ADDR" ]]; then
     hyprctl dispatch focuswindow "address:$ADDR" >/dev/null 2>&1 || true
     echo "já está aberta — focada: $SESSION_ID"
