@@ -1,0 +1,296 @@
+{
+  "ok": false,
+  "baseline": "docs/lab-cdp-owner-visual-2026-11-30.json",
+  "currentManifest": "/tmp/lab-cdp-visual-regression-current-2026-11-30b/manifest.json",
+  "workDir": "/tmp/lab-cdp-visual-regression-current-2026-11-30b",
+  "destinationsChecked": 7,
+  "checks": [
+    {
+      "name": "1 · como o modelo nasceu",
+      "href": "#cenaNascer",
+      "passed": true,
+      "conditions": {
+        "present": true,
+        "clicked": true,
+        "nav_visible": true,
+        "target_visible": true,
+        "target_top_range": true,
+        "controls_visible": true,
+        "screenshot_after_gt_1kb": true,
+        "console_clean": true
+      },
+      "current": {
+        "targetTop": 120.40625,
+        "controlsVisible": 13,
+        "controlsTotal": 243,
+        "screenshotAfter": {
+          "path": "/tmp/lab-cdp-visual-regression-current-2026-11-30b/01-1-como-o-modelo-nasceu-after.png",
+          "bytes": 90889,
+          "sha256": "4f2621c993599a28e6be8ab612e2bcc633ff8547223208bede9e2e492522d678"
+        },
+        "consoleErrors": []
+      },
+      "baseline": {
+        "targetTop": 120.40625,
+        "controlsVisible": 68,
+        "controlsTotal": 240,
+        "screenshotAfter": {
+          "path": "/tmp/lab-cdp-owner-visual-2026-11-30/01-1-como-o-modelo-nasceu-after.png",
+          "bytes": 98932,
+          "sha256": "3ca708c023aa291b84c78a2ed16aad7bc659b80062559a10ce1b698729845005"
+        }
+      },
+      "delta": {
+        "targetTop": 0,
+        "controlsVisible": -55,
+        "screenshotShaChanged": true
+      }
+    },
+    {
+      "name": "2 · acordar o modelo (role)",
+      "href": "#cenaVivo",
+      "passed": true,
+      "conditions": {
+        "present": true,
+        "clicked": true,
+        "nav_visible": true,
+        "target_visible": true,
+        "target_top_range": true,
+        "controls_visible": true,
+        "screenshot_after_gt_1kb": true,
+        "console_clean": true
+      },
+      "current": {
+        "targetTop": 120.109375,
+        "controlsVisible": 17,
+        "controlsTotal": 243,
+        "screenshotAfter": {
+          "path": "/tmp/lab-cdp-visual-regression-current-2026-11-30b/02-2-acordar-o-modelo-after.png",
+          "bytes": 117752,
+          "sha256": "934303de2d1d8b719b026346e5463e263a3218935fea1ef63ba17bfa6936ee7d"
+        },
+        "consoleErrors": []
+      },
+      "baseline": {
+        "targetTop": 120.4375,
+        "controlsVisible": 17,
+        "controlsTotal": 240,
+        "screenshotAfter": {
+          "path": "/tmp/lab-cdp-owner-visual-2026-11-30/02-2-acordar-o-modelo-role-after.png",
+          "bytes": 118294,
+          "sha256": "d651c0ecb3cbda23df70a702f361c8e92bc0905aa2ace5a1271391e72abf3fb5"
+        }
+      },
+      "delta": {
+        "targetTop": -0.328125,
+        "controlsVisible": 0,
+        "screenshotShaChanged": true
+      }
+    },
+    {
+      "name": "3 · juizo A/B (votos)",
+      "href": "#machAB",
+      "passed": true,
+      "conditions": {
+        "present": true,
+        "clicked": true,
+        "nav_visible": true,
+        "target_visible": true,
+        "target_top_range": true,
+        "controls_visible": true,
+        "screenshot_after_gt_1kb": true,
+        "console_clean": true
+      },
+      "current": {
+        "targetTop": 120,
+        "controlsVisible": 29,
+        "controlsTotal": 243,
+        "screenshotAfter": {
+          "path": "/tmp/lab-cdp-visual-regression-current-2026-11-30b/03-3-juizo-a-b-votos-after.png",
+          "bytes": 185172,
+          "sha256": "4a42fc4eaf2dcee3375a15bdb69d9b71845664c4ba13a0125fded42978b94843"
+        },
+        "consoleErrors": []
+      },
+      "baseline": {
+        "targetTop": 119.828125,
+        "controlsVisible": 32,
+        "controlsTotal": 240,
+        "screenshotAfter": {
+          "path": "/tmp/lab-cdp-owner-visual-2026-11-30/03-3-juizo-a-b-votos-after.png",
+          "bytes": 156739,
+          "sha256": "bd8b154c095d15d4cdd19f261064c659e9182e6dd269452df4f9542dfd63cdae"
+        }
+      },
+      "delta": {
+        "targetTop": 0.171875,
+        "controlsVisible": -3,
+        "screenshotShaChanged": true
+      }
+    },
+    {
+      "name": "4 · arquitetura real",
+      "href": "#machArch",
+      "passed": true,
+      "conditions": {
+        "present": true,
+        "clicked": true,
+        "nav_visible": true,
+        "target_visible": true,
+        "target_top_range": true,
+        "controls_visible": true,
+        "screenshot_after_gt_1kb": true,
+        "console_clean": true
+      },
+      "current": {
+        "targetTop": 120.21875,
+        "controlsVisible": 15,
+        "controlsTotal": 243,
+        "screenshotAfter": {
+          "path": "/tmp/lab-cdp-visual-regression-current-2026-11-30b/04-4-arquitetura-real-after.png",
+          "bytes": 74707,
+          "sha256": "cca2a8ad747618171359db9e82dd6664f08046a08e12f44bb653e4982dd4b955"
+        },
+        "consoleErrors": []
+      },
+      "baseline": {
+        "targetTop": 119.546875,
+        "controlsVisible": 15,
+        "controlsTotal": 240,
+        "screenshotAfter": {
+          "path": "/tmp/lab-cdp-owner-visual-2026-11-30/04-4-arquitetura-real-after.png",
+          "bytes": 74649,
+          "sha256": "a3e7cee0c7cf2ba5e6f306a26f6230336b5defa5182eb25c78947f604a19d8f6"
+        }
+      },
+      "delta": {
+        "targetTop": 0.671875,
+        "controlsVisible": 0,
+        "screenshotShaChanged": true
+      }
+    },
+    {
+      "name": "5 · como ele pensa (2D)",
+      "href": "#maquina",
+      "passed": true,
+      "conditions": {
+        "present": true,
+        "clicked": true,
+        "nav_visible": true,
+        "target_visible": true,
+        "target_top_range": true,
+        "controls_visible": true,
+        "screenshot_after_gt_1kb": true,
+        "console_clean": true
+      },
+      "current": {
+        "targetTop": 119.765625,
+        "controlsVisible": 13,
+        "controlsTotal": 243,
+        "screenshotAfter": {
+          "path": "/tmp/lab-cdp-visual-regression-current-2026-11-30b/05-5-como-ele-pensa-2d-after.png",
+          "bytes": 220510,
+          "sha256": "ab0797ccfa4fdbc7cc1b7ea9403ffa974ddfe6d90226a640b585504858d7e45b"
+        },
+        "consoleErrors": []
+      },
+      "baseline": {
+        "targetTop": 119.59375,
+        "controlsVisible": 13,
+        "controlsTotal": 240,
+        "screenshotAfter": {
+          "path": "/tmp/lab-cdp-owner-visual-2026-11-30/05-5-como-ele-pensa-2d-after.png",
+          "bytes": 209688,
+          "sha256": "c38a95e6271e19e7bf23dd3b707e752c388f7b6fc3cd19ebd53eacebdde0a6aa"
+        }
+      },
+      "delta": {
+        "targetTop": 0.171875,
+        "controlsVisible": 0,
+        "screenshotShaChanged": true
+      }
+    },
+    {
+      "name": "6 · amostras e tags",
+      "href": "#galeria",
+      "passed": true,
+      "conditions": {
+        "present": true,
+        "clicked": true,
+        "nav_visible": true,
+        "target_visible": true,
+        "target_top_range": true,
+        "controls_visible": true,
+        "screenshot_after_gt_1kb": true,
+        "console_clean": true
+      },
+      "current": {
+        "targetTop": 120,
+        "controlsVisible": 20,
+        "controlsTotal": 243,
+        "screenshotAfter": {
+          "path": "/tmp/lab-cdp-visual-regression-current-2026-11-30b/06-6-amostras-e-tags-after.png",
+          "bytes": 161279,
+          "sha256": "cc61d4fe7d1c3f54a28b98d96b799caf7cfcb8a5da27607e61789473fdb65492"
+        },
+        "consoleErrors": []
+      },
+      "baseline": {
+        "targetTop": 119.828125,
+        "controlsVisible": 23,
+        "controlsTotal": 240,
+        "screenshotAfter": {
+          "path": "/tmp/lab-cdp-owner-visual-2026-11-30/06-6-amostras-e-tags-after.png",
+          "bytes": 144773,
+          "sha256": "2d1ccc63c342ed02392c7fc7eafa4f5aba161b89c64767e7ee827b33352112b9"
+        }
+      },
+      "delta": {
+        "targetTop": 0.171875,
+        "controlsVisible": -3,
+        "screenshotShaChanged": true
+      }
+    },
+    {
+      "name": "3D",
+      "href": "#lab3d",
+      "passed": false,
+      "conditions": {
+        "present": true,
+        "clicked": true,
+        "nav_visible": true,
+        "target_visible": true,
+        "target_top_range": false,
+        "controls_visible": true,
+        "screenshot_after_gt_1kb": true,
+        "console_clean": true
+      },
+      "current": {
+        "targetTop": 209.09375,
+        "controlsVisible": 12,
+        "controlsTotal": 243,
+        "screenshotAfter": {
+          "path": "/tmp/lab-cdp-visual-regression-current-2026-11-30b/90-3d-after.png",
+          "bytes": 143536,
+          "sha256": "786234e165554ac9e198fe09a22ea04b30bf3441c18dfeb20b82fb724defa31a"
+        },
+        "consoleErrors": []
+      },
+      "baseline": {
+        "targetTop": 271.921875,
+        "controlsVisible": 15,
+        "controlsTotal": 240,
+        "screenshotAfter": {
+          "path": "/tmp/lab-cdp-owner-visual-2026-11-30/90-3d-after.png",
+          "bytes": 148307,
+          "sha256": "55dc9c8d6dec28fb4062ede10e17ee99c75f9cb7ab10b8ea6343f722c941e44d"
+        }
+      },
+      "delta": {
+        "targetTop": -62.828125,
+        "controlsVisible": -3,
+        "screenshotShaChanged": true
+      }
+    }
+  ]
+}

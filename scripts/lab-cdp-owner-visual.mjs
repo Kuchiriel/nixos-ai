@@ -23,9 +23,10 @@ async function connect(wsUrl) {
   });
   let id = 0;
   const pending = new Map();
+  const events = [];
   ws.addEventListener("message", (ev) => {
     const msg = JSON.parse(String(ev.data));
-    if (!msg.id) return;
+    if (!msg.id) { events.push(msg); return; }
     const p = pending.get(msg.id);
     if (!p) return;
     pending.delete(msg.id);
@@ -38,11 +39,11 @@ async function connect(wsUrl) {
     const timer = setTimeout(() => {
       pending.delete(n);
       reject(new Error(`${method}: timeout`));
-    }, 30000);
+    }, 60000);
     pending.set(n, { resolve, reject, method, timer });
     ws.send(JSON.stringify({ id: n, method, params }));
   });
-  return { ws, send };
+  return { ws, send, events };
 }
 async function evaluate(c, expression) {
   const r = await c.send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
@@ -69,6 +70,21 @@ async function clickSelector(c, selector) {
   await c.send("Input.dispatchMouseEvent", { type: "mouseReleased", x: pos.x, y: pos.y, button: "left", clickCount: 1 });
   return true;
 }
+function consoleErrors(events, from = 0) {
+  const out = [];
+  for (const e of events.slice(from)) {
+    if (e.method === "Runtime.exceptionThrown") {
+      const d = e.params?.exceptionDetails ?? {};
+      out.push({ kind: "exception", text: d.exception?.description || d.text || "unknown", url: d.url || null, line: d.lineNumber ?? null });
+    } else if (e.method === "Log.entryAdded" && e.params?.entry?.level === "error") {
+      out.push({ kind: "log", text: e.params.entry.text, url: e.params.entry.url || null, source: e.params.entry.source || null });
+    } else if (e.method === "Runtime.consoleAPICalled" && e.params?.type === "error") {
+      out.push({ kind: "console", text: e.params.args?.map((a) => a.value ?? a.description ?? "").join(" ") || "console.error" });
+    }
+  }
+  return out;
+}
+
 const metricsExpr = (targetId) => `(() => {
   const target = document.getElementById(${JSON.stringify(targetId)});
   const nav = document.getElementById('labNav');
@@ -114,16 +130,17 @@ try {
 
   const navLinks = await evaluate(c, `(() => [...(document.getElementById('labNav')?.querySelectorAll('a[href^="#"]') || [])].map((a, index) => ({ index, text: a.textContent.trim(), href: a.getAttribute('href') })))()`);
   const top = await shot(c, path.join(outDir, "00-top.png"));
-  results.push({ name: "Top", href: null, before: top, after: top, metrics: await evaluate(c, metricsExpr("labNascer")) });
+  results.push({ name: "Top", href: null, before: top, after: top, metrics: await evaluate(c, metricsExpr("labNascer")), consoleErrors: consoleErrors(c.events) });
 
   for (const link of navLinks) {
     const targetId = link.href.slice(1);
     const slug = link.text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
     const before = await shot(c, path.join(outDir, `${String(link.index + 1).padStart(2, "0")}-${slug}-before.png`));
+    const errorStart = c.events.length;
     const clicked = await clickSelector(c, `a[href="${link.href}"]`);
     await new Promise((resolve) => setTimeout(resolve, 700));
     const after = await shot(c, path.join(outDir, `${String(link.index + 1).padStart(2, "0")}-${slug}-after.png`));
-    results.push({ name: link.text, href: link.href, targetId, clicked, before, after, metrics: await evaluate(c, metricsExpr(targetId)) });
+    results.push({ name: link.text, href: link.href, targetId, clicked, before, after, metrics: await evaluate(c, metricsExpr(targetId)), consoleErrors: consoleErrors(c.events, errorStart) });
   }
 
   const arch = results.find((x) => x.href === "#machArch");
@@ -131,14 +148,15 @@ try {
     await clickSelector(c, 'a[href="#machArch"]');
     await new Promise((resolve) => setTimeout(resolve, 500));
     const before = await shot(c, path.join(outDir, "90-3d-before.png"));
+    const errorStart = c.events.length;
     const clicked = await clickSelector(c, "#archVer3d");
     await new Promise((resolve) => setTimeout(resolve, 700));
     const after = await shot(c, path.join(outDir, "90-3d-after.png"));
-    results.push({ name: "3D", href: "#lab3d", targetId: "lab3d", clicked, before, after, metrics: await evaluate(c, metricsExpr("lab3d")) });
+    results.push({ name: "3D", href: "#lab3d", targetId: "lab3d", clicked, before, after, metrics: await evaluate(c, metricsExpr("lab3d")), consoleErrors: consoleErrors(c.events, errorStart) });
   }
 
   const report = {
-    ok: results.every((x) => x.clicked !== false && x.metrics?.nav?.visible && x.metrics?.target?.visible),
+    ok: results.filter((x) => x.href !== null).every((x) => x.clicked !== false && x.metrics?.nav?.visible && x.metrics?.target?.visible && (x.consoleErrors || []).length === 0),
     cdp,
     url,
     viewport: { width, height },
@@ -153,7 +171,7 @@ try {
     outDir,
     manifest,
     viewport: { width, height },
-    destinations: results.map((x) => ({ name: x.name, href: x.href, clicked: x.clicked, navVisible: x.metrics?.nav?.visible, targetVisible: x.metrics?.target?.visible, controlsVisible: x.metrics?.controlsVisible, controlsTotal: x.metrics?.controlsTotal, targetTop: x.metrics?.target?.top ?? null, pageHeight: x.metrics?.pageHeight, screenshotAfter: x.after })),
+    destinations: results.map((x) => ({ name: x.name, href: x.href, clicked: x.clicked, navVisible: x.metrics?.nav?.visible, targetVisible: x.metrics?.target?.visible, controlsVisible: x.metrics?.controlsVisible, controlsTotal: x.metrics?.controlsTotal, targetTop: x.metrics?.target?.top ?? null, pageHeight: x.metrics?.pageHeight, consoleErrors: (x.consoleErrors || []).length, screenshotAfter: x.after })),
   }, null, 2));
   process.exitCode = report.ok ? 0 : 1;
 } finally {
