@@ -18,15 +18,25 @@ import pytest
 @pytest.fixture
 def coord():
     from jarvis.core import coord as module
+    import os
+    import tempfile
+    import uuid
     # o cache do bus e global no modulo: cada teste comeca com o cache limpo
     module.invalidate_cache()
     module._CACHE.update({"state": {}, "issue": None, "updated_at": "",
                            "payloads": []})
+    # isolar cache de dedupe de post para nao interferir entre testes
+    test_dedupe = os.path.join(tempfile.gettempdir(), f"coord-post-dedupe-test-{uuid.uuid4().hex}.json")
+    os.environ["COORD_POST_DEDUPE"] = test_dedupe
+    if os.path.exists(test_dedupe):
+        os.unlink(test_dedupe)
     yield module
     module.invalidate_cache()
+    if os.path.exists(test_dedupe):
+        os.unlink(test_dedupe)
 
 
-def _payload(agent, kind="claim", files=(), ts=None, lane="infra", intent="x"):
+def _payload(agent="test-bus-parse", kind="claim", files=(), ts=None, lane="infra", intent="x"):
     return {
         "kind": kind,
         "agent": agent,
@@ -47,11 +57,11 @@ def _comment(payload):
 
 class TestParse:
     def test_extracts_coord_json(self, coord):
-        payload = _payload("a1", files=["backtest/*"])
+        payload = _payload("test-bus-parse", files=["backtest/*"])
         bodies = [_comment(payload)["body"], "sem fence", "```coord-json\nnao é json\n```"]
         out = coord.parse_payloads(bodies)
         assert len(out) == 1
-        assert out[0]["agent"] == "a1"
+        assert out[0]["agent"] == "test-bus-parse"
         assert out[0]["files"] == ["backtest/*"]
 
     def test_ignores_malformed(self, coord):
@@ -60,19 +70,19 @@ class TestParse:
 
 class TestState:
     def test_latest_message_per_agent_wins(self, coord):
-        older = _payload("a1", ts="2026-11-05T10:00:00Z", intent="antigo")
-        newer = _payload("a1", ts="2026-11-05T11:00:00Z", intent="novo")
+        older = _payload("test-state-latest", ts="2026-11-05T10:00:00Z", intent="antigo")
+        newer = _payload("test-state-latest", ts="2026-11-05T11:00:00Z", intent="novo")
         state = coord.current_state([older, newer])
-        assert list(state) == ["a1"]
-        assert state["a1"]["intent"] == "novo"
+        assert list(state) == ["test-state-latest"]
+        assert state["test-state-latest"]["intent"] == "novo"
 
     def test_done_is_not_active(self, coord):
-        state = coord.current_state([_payload("a1", kind="done")])
+        state = coord.current_state([_payload("test-state-done", kind="done")])
         assert coord.active_claims(state) == {}
 
     def test_claim_older_than_ttl_is_dead(self, coord, monkeypatch):
         monkeypatch.setenv("COORD_TTL_H", "1")
-        old = _payload("a1", ts="2026-11-05T00:00:00Z")
+        old = _payload("test-state-ttl", ts="2026-11-05T00:00:00Z")
         state = coord.current_state([old])
         assert coord.active_claims(state) == {}
 
@@ -108,17 +118,17 @@ class TestOverlap:
 class TestCollisions:
     def test_detects_scope_collision(self, coord):
         state = coord.current_state([
-            _payload("a1", files=["backtest/*"]),
-            _payload("b2", files=["backtest/make_ini.py"]),
+            _payload("test-collide-one", files=["backtest/*"]),
+            _payload("test-collide-two", files=["backtest/make_ini.py"]),
         ])
         found = coord.collisions(state)
         assert len(found) == 1
-        assert {found[0]["a"], found[0]["b"]} == {"a1", "b2"}
+        assert {found[0]["a"], found[0]["b"]} == {"test-collide-one", "test-collide-two"}
 
     def test_disjoint_scopes_do_not_collide(self, coord):
         state = coord.current_state([
-            _payload("a1", files=["backtest/*"]),
-            _payload("b2", files=["AGENTS.md"]),
+            _payload("test-disjoint-one", files=["backtest/*"]),
+            _payload("test-disjoint-two", files=["AGENTS.md"]),
         ])
         assert coord.collisions(state) == []
 
@@ -159,15 +169,22 @@ class TestBusWithFakeGh:
 
     def test_post_writes_coord_json_comment(self, coord, monkeypatch):
         posted = self._install_fake_gh(coord, monkeypatch)
-        out = coord.post(kind="claim", agent="a1", lane="infra",
-                         files="backtest/*,AGENTS.md", intent="reconciliar", pr=13)
-        assert "a1" in out
+        out = coord.post(kind="claim", agent="smith-termux-reasoning", lane="infra",
+                         files="backtest/*,AGENTS.md", intent="reconciliar", pr=13,
+                         session="ses_test123", llm_provider="nvidia", llm_model="nemotron-3-ultra", llm_variant="none", seed="abc123",
+                         force=True)
+        assert "smith-termux-reasoning" in out
         assert len(posted) == 1
         assert "```coord-json" in posted[0]["body"]
         payload = coord.parse_payloads([posted[0]["body"]])[0]
-        assert payload["agent"] == "a1"
+        assert payload["agent"] == "smith-termux-reasoning"
         assert payload["files"] == ["backtest/*", "AGENTS.md"]
         assert payload["pr"] == 13
+        assert payload["session"] == "ses_test123"
+        assert payload["llm"]["provider"] == "nvidia"
+        assert payload["llm"]["model"] == "nemotron-3-ultra"
+        assert payload["llm"]["variant"] == "none"
+        assert payload["seed"] == "abc123"
 
     def test_post_rejects_unknown_kind(self, coord, monkeypatch):
         self._install_fake_gh(coord, monkeypatch)
@@ -176,26 +193,26 @@ class TestBusWithFakeGh:
 
     def test_read_lists_agents_and_collisions(self, coord, monkeypatch):
         self._install_fake_gh(coord, monkeypatch, comments=[
-            _comment(_payload("a1", files=["backtest/*"])),
-            _comment(_payload("b2", files=["backtest/make_ini.py"])),
+            _comment(_payload("smith-termux-reasoning", files=["backtest/*"])),
+            _comment(_payload("jones-linux-debug", files=["backtest/make_ini.py"])),
         ])
         out = coord.read()
-        assert "a1" in out and "b2" in out
+        assert "smith-termux-reasoning" in out and "jones-linux-debug" in out
         assert "colis" in out.lower()
 
     def test_check_reports_collision(self, coord, monkeypatch):
         self._install_fake_gh(coord, monkeypatch, comments=[
-            _comment(_payload("b2", files=["backtest/make_ini.py"])),
+            _comment(_payload("jones-linux-debug", files=["backtest/make_ini.py"])),
         ])
-        out = coord.check(agent="a1", files="backtest/*")
+        out = coord.check(agent="smith-termux-reasoning", files="backtest/*")
         assert "colisão de claim" in out.lower()
-        assert "b2" in out
+        assert "jones-linux-debug" in out
 
     def test_check_clean_scope(self, coord, monkeypatch):
         self._install_fake_gh(coord, monkeypatch, comments=[
-            _comment(_payload("b2", files=["AGENTS.md"])),
+            _comment(_payload("jones-linux-debug", files=["AGENTS.md"])),
         ])
-        out = coord.check(agent="a1", files="backtest/*")
+        out = coord.check(agent="smith-termux-reasoning", files="backtest/*")
         assert "colisão de claim" not in out.lower()
 
 
@@ -229,7 +246,7 @@ class TestCacheAndPending:
         return calls
 
     def test_second_read_does_not_hit_github(self, coord, monkeypatch):
-        calls = self._fake_bus(coord, monkeypatch, [_payload("a1")])
+        calls = self._fake_bus(coord, monkeypatch, [_payload("test-cache-one")])
         coord.invalidate_cache()
         coord.bus_payloads()
         coord.bus_payloads()
@@ -237,7 +254,7 @@ class TestCacheAndPending:
         assert calls["n"] == 1, "cache nao evitou as chamadas ao GitHub"
 
     def test_force_bypasses_cache(self, coord, monkeypatch):
-        calls = self._fake_bus(coord, monkeypatch, [_payload("a1")])
+        calls = self._fake_bus(coord, monkeypatch, [_payload("test-cache-force")])
         coord.invalidate_cache()
         coord.bus_payloads()
         coord.bus_payloads(force=True)
@@ -245,35 +262,35 @@ class TestCacheAndPending:
 
     def test_pending_returns_only_addressed(self, coord, monkeypatch):
         self._fake_bus(coord, monkeypatch, [
-            _payload("a1", kind="msg", ts="2026-11-05T10:00:00Z") | {"to": "Onca"},
-            _payload("b2", kind="msg", ts="2026-11-05T10:01:00Z") | {"to": "Outro"},
-            _payload("c3", kind="claim", files=["docs/x.md"], ts="2026-11-05T10:02:00Z"),
+            _payload("test-pending-one", kind="msg", ts="2026-11-05T10:00:00Z") | {"to": "test-agent-one"},
+            _payload("test-pending-two", kind="msg", ts="2026-11-05T10:01:00Z") | {"to": "test-agent-two"},
+            _payload("test-pending-three", kind="claim", files=["docs/x.md"], ts="2026-11-05T10:02:00Z"),
         ])
         coord.invalidate_cache()
-        items = coord.pending(agent="Onca", codename="Onca", lane="mt5",
+        items = coord.pending(agent="test-agent-one", codename="test-agent-one", lane="mt5",
                               files="backtest/*")
         assert len(items) == 1
-        assert items[0]["agent"] == "a1"
+        assert items[0]["agent"] == "test-pending-one"
 
     def test_pending_includes_overlapping_claim(self, coord, monkeypatch):
         self._fake_bus(coord, monkeypatch, [
-            _payload("c3", kind="claim", files=["backtest/make_ini.py"],
+            _payload("test-pending-claim", kind="claim", files=["backtest/make_ini.py"],
                      ts="2026-11-05T10:02:00Z"),
         ])
         coord.invalidate_cache()
-        items = coord.pending(agent="Onca", files="backtest/*")
+        items = coord.pending(agent="test-agent-one", files="backtest/*")
         assert len(items) == 1
-        assert items[0]["agent"] == "c3"
+        assert items[0]["agent"] == "test-pending-claim"
 
     def test_pending_since_filters_old(self, coord, monkeypatch):
         self._fake_bus(coord, monkeypatch, [
-            _payload("a1", kind="msg", ts="2026-11-05T10:00:00Z") | {"to": "Onca"},
-            _payload("b2", kind="msg", ts="2026-11-05T12:00:00Z") | {"to": "Onca"},
+            _payload("test-pending-old", kind="msg", ts="2026-11-05T10:00:00Z") | {"to": "test-agent-one"},
+            _payload("test-pending-new", kind="msg", ts="2026-11-05T12:00:00Z") | {"to": "test-agent-one"},
         ])
         coord.invalidate_cache()
-        items = coord.pending(agent="Onca", since="2026-11-05T11:00:00Z")
+        items = coord.pending(agent="test-agent-one", since="2026-11-05T11:00:00Z")
         assert len(items) == 1
-        assert items[0]["agent"] == "b2"
+        assert items[0]["agent"] == "test-pending-new"
 
     def test_post_carries_to_and_invalidates_cache(self, coord, monkeypatch):
         posted = []
@@ -281,19 +298,31 @@ class TestCacheAndPending:
         def fake_gh(*args, **kwargs):
             if args[:2] == ("issue", "list"):
                 return json.dumps([{"number": 12}])
+            if args[:2] == ("issue", "create"):
+                return "https://github.com/Kuchiriel/mt5/issues/12"
             if args[0] == "api":
                 body = args[args.index("-f") + 1].split("=", 1)[1]
                 posted.append(body)
                 return "{}"
             raise AssertionError(args)
 
+        def fake_gh_json(*args, **kwargs):
+            if args[:2] == ("issue", "list"):
+                return [{"number": 12, "title": "COORD", "url": "u"}]
+            if args[:2] == ("pr", "list"):
+                return []
+            raise AssertionError(f"gh_json call inesperado: {args}")
+
         monkeypatch.setattr(coord, "gh", fake_gh)
+        monkeypatch.setattr(coord, "gh_json", fake_gh_json)
         coord.invalidate_cache()
-        coord.post(kind="msg", agent="agente-teste", to="Urubu", note="olá")
+        coord.post(kind="msg", agent="test-msg-agent", to="test-urubu", note="olá",
+                   session="ses_test", llm_provider="test", llm_model="test-model", llm_variant="none", seed="seed123",
+                   force=True)
         payload = coord.parse_payloads([posted[0]])[0]
-        assert payload["to"] == "Urubu"
+        assert payload["to"] == "test-urubu"
         assert payload["kind"] == "msg"
-        assert payload["agent"] == "agente-teste"
+        assert payload["agent"] == "test-msg-agent"
 
 
 class TestCrossMachineAndCacheCoherence:
@@ -310,7 +339,7 @@ class TestCrossMachineAndCacheCoherence:
 
     def test_state_and_payloads_are_coherent(self, coord, monkeypatch):
         """Uma leitura alimenta os dois: o payload novo tem que aparecer."""
-        payloads = [_payload("a1", ts="2026-11-05T10:00:00Z")]
+        payloads = [_payload("test-cross-one", ts="2026-11-05T10:00:00Z")]
         calls = {"n": 0}
 
         def fake_gh_json(*args, **kwargs):
@@ -330,7 +359,7 @@ class TestCrossMachineAndCacheCoherence:
         coord.bus_state()
         assert len(coord.bus_payloads()) == 1
         # chega payload novo no bus
-        payloads.append(_payload("b2", ts="2026-11-05T11:00:00Z"))
+        payloads.append(_payload("test-cross-two", ts="2026-11-05T11:00:00Z"))
         coord.invalidate_cache()
         coord.bus_state()
         got = coord.bus_payloads()
@@ -347,11 +376,11 @@ class TestCrossMachineAndCacheCoherence:
             return "coord: publicado"
 
         monkeypatch.setattr(coord_roster, "roster_agents", lambda: [
-            {"name": "Onca", "codename": "Onca", "lane": "nixos-ai/coord-mcp"},
+            {"name": "test-onca-local", "codename": "test-onca-local", "lane": "nixos-ai/coord-mcp"},
         ])
         monkeypatch.setattr(coord, "send", fake_send)
-        out = coord_roster.send_message("agente-remoto", "oi do celular")
-        assert posted["to"] == "agente-remoto"
+        out = coord_roster.send_message("test-remote-agent", "oi do celular")
+        assert posted["to"] == "test-remote-agent"
         assert "bus" in out
 
 

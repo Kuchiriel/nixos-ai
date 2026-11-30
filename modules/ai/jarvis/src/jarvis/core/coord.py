@@ -603,18 +603,41 @@ def post(
     to: str = "",
     model: str = "",
     force: bool = False,
+    # IDENTIDADE V1 (28/11/2026) — obrigatórios para a sessão
+    session: str = "",
+    llm_provider: str = "",
+    llm_model: str = "",
+    llm_variant: str = "",
+    seed: str = "",
 ) -> str:
     """Publica uma claim/status/msg no bus (append-only) e devolve o issue usado.
 
     `to` = destinatário (codinome humano, `*` = todos da lane, ou a lane);
     sempre presente no payload (mesmo vazio) — é o que permite endereçar sem
     adivinhar (formato acordado com o Urubu em 05/11/2026).
+
+    IDENTIDADE V1: `agent` DEVE ser o codinome da sessão (<acao>-<escopo>-<capacidade>
+    via `agent-codename --json`). Nomes fixos (`crouton-alpha`, `TAB`, hostname,
+    lane, codinomes antigos `Onca`/`Cervo`/etc.) são REJEITADOS.
+    `session` + `llm_provider`/`llm_model`/`llm_variant` + `seed` vão no payload
+    para desambiguação da frota.
     """
     if kind not in CLAIM_KINDS:
         raise ValueError(f"kind inválido: {kind} (use {'|'.join(CLAIM_KINDS)})")
-    _agent = agent or agent_id()
-    if _agent in {"crouton-alpha","crouton alpha","TAB","Onca","Arara","arara","termux","nitro-v15","nitro_v15"}:
+    if not agent or not agent.strip():
+        raise ValueError("identidade v1: 'agent' (codinome da sessão) é obrigatório; use agent-codename --json")
+    _agent = agent.strip()
+    # Rejeita nomes fixos proibidos (inclui codinomes antigos da frota: Onca, Cervo, Lince, etc.)
+    forbidden = {"crouton-alpha","crouton alpha","tab","onca","arara","termux","nitro-v15","nitro_v15",
+                 "cervo","tucano","lince","puma","jaguar","galo","raposa","urubu","mico","tatu",
+                 "lobo","corvo","falcao","sucuri","girafa","capivara","pinguim","camaleao",
+                 "sabia","ibis","andorinha","cegonha","ema","tartaruga","veado","quati",
+                 "bicho","gralha","pavao","maritaca"}
+    if _agent.lower() in forbidden:
         raise ValueError(f"identidade v1: '{_agent}' é nome fixo proibido; use agent-codename --json")
+    # Valida formato esperado: <acao>-<escopo>-<capacidade>
+    if not re.match(r"^[a-z]+-[a-z]+-[a-z]+$", _agent):
+        raise ValueError(f"identidade v1: codinome '{_agent}' deve seguir formato <acao>-<escopo>-<capacidade> (ex: smith-termux-reasoning)")
     payload = {
         "kind": kind,
         "agent": _agent,
@@ -628,6 +651,14 @@ def post(
         "pr": pr,
         "head": head or "",
         "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        # IDENTIDADE V1 (28/11/2026)
+        "session": session or "",
+        "llm": {
+            "provider": llm_provider or "",
+            "model": llm_model or "",
+            "variant": llm_variant or "",
+        } if (llm_provider or llm_model or llm_variant) else {},
+        "seed": seed or "",
     }
     dkey = _post_dedupe_key(payload)
     if not force and _post_is_dup(dkey):
@@ -727,8 +758,24 @@ def read() -> str:
 
 
 def check(agent: str | None = None, files: str | list[str] | None = None) -> str:
-    """Verifica colisão de escopo. Sai com texto explícito se houver."""
-    name = agent or agent_id()
+    """Verifica colisão de escopo. Sai com texto explícito se houver.
+
+    IDENTIDADE V1: `agent` DEVE ser o codinome da sessão (<acao>-<escopo>-<capacidade>).
+    Nomes fixos são rejeitados.
+    """
+    if not agent or not agent.strip():
+        raise ValueError("identidade v1: 'agent' (codinome da sessão) é obrigatório; use agent-codename --json")
+    _agent = agent.strip()
+    forbidden = {"crouton-alpha","crouton alpha","tab","onca","arara","termux","nitro-v15","nitro_v15",
+                 "cervo","tucano","lince","puma","jaguar","galo","raposa","urubu","mico","tatu",
+                 "lobo","corvo","falcao","sucuri","girafa","capivara","pinguim","camaleao",
+                 "sabia","ibis","andorinha","cegonha","ema","tartaruga","veado","quati",
+                 "bicho","gralha","pavao","maritaca"}
+    if _agent.lower() in forbidden:
+        raise ValueError(f"identidade v1: '{_agent}' é nome fixo proibido; use agent-codename --json")
+    if not re.match(r"^[a-z]+-[a-z]+-[a-z]+$", _agent):
+        raise ValueError(f"identidade v1: codinome '{_agent}' deve seguir formato <acao>-<escopo>-<capacidade> (ex: smith-termux-reasoning)")
+    name = _agent
     state, _ = bus_state()
     mine = state.get(name)
     scope = _files_of({"files": files or []})

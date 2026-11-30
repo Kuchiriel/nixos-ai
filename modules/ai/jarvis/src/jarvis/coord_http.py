@@ -91,11 +91,21 @@ def build_server():
     @mcp.tool
     def coord_post(kind: str = "claim", agent: str = "", lane: str = "",
                    files: str = "", intent: str = "", pr: int | None = None,
-                   note: str = "") -> str:
-        """Publica a claim/status desta IA no bus de coordenação."""
+                   note: str = "", model: str = "",
+                   # IDENTIDADE V1 (28/11/2026) — obrigatórios
+                   session: str = "", llm_provider: str = "", llm_model: str = "",
+                   llm_variant: str = "", seed: str = "") -> str:
+        """Publica a claim/status desta IA no bus de coordenação.
+
+        IDENTIDADE V1: `agent` DEVE ser o codinome da sessão (<acao>-<escopo>-<capacidade>
+        via `agent-codename --json`). `session` + `llm_provider`/`llm_model`/`llm_variant`
+        + `seed` vão no payload para desambiguação da frota. Nomes fixos são rejeitados.
+        """
         from jarvis.core.coord import post
         return post(kind=kind, agent=agent or None, lane=lane, files=files,
-                    intent=intent, pr=pr, note=note)
+                    intent=intent, pr=pr, note=note, model=model,
+                    session=session, llm_provider=llm_provider, llm_model=llm_model,
+                    llm_variant=llm_variant, seed=seed)
 
     @mcp.tool
     def coord_read() -> str:
@@ -105,7 +115,11 @@ def build_server():
 
     @mcp.tool
     def coord_check(agent: str = "", files: str = "") -> str:
-        """Verifica colisão de escopo com a claim de outro agente."""
+        """Verifica colisão de escopo com a claim de outro agente.
+
+        IDENTIDADE V1: `agent` DEVE ser o codinome da sessão (<acao>-<escopo>-<capacidade>).
+        Nomes fixos são rejeitados.
+        """
         from jarvis.core.coord import check
         return check(agent=agent or None, files=files)
 
