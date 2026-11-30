@@ -24,7 +24,7 @@
 #   - Só empurra o .md curado (`<id>.md`, 11 chars do id do YouTube) — não os
 #     `<id>.<lang>.md` nem os `.DIGEST.md` que o fetcher deixa do lado.
 #   - Reindexa o FTS5 do celular no fim (--no-reindex para pular).
-set -uo pipefail
+set -euo pipefail
 
 PHONE="u0_a438@100.104.175.123"
 PORT="8022"
