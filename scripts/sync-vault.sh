@@ -6,7 +6,7 @@
 # 100 copias estaleiros no vault. A copia do nixos-ai (12/11) ainda mandava
 # consultar a tabela `part` (congelada) — ler isso ja fez o `prune` apagar
 # 4 agentes VIVOS. Agora o vault recebe um PONTEIRO com sha256 do canonico.
-set -uo pipefail
+set -euo pipefail
 
 VAULT=~/vaults/projects
 SRC=~/projects/nixos-ai
@@ -53,9 +53,9 @@ write_agents_pointer "$SRC/AGENTS.md" "$VAULT/nixos-ai/AGENTS.md"
 
 # Audit reports
 mkdir -p $VAULT/nixos-ai/audits
-cp $SRC/docs/PLATFORM-AUDIT-2026-08-30.md $VAULT/nixos-ai/audits/ 2>/dev/null
-cp $SRC/docs/JARVIS-MCU-PARITY.md $VAULT/nixos-ai/audits/ 2>/dev/null
-cp $SRC/docs/MONOREPO-SCHEMA-2026.md $VAULT/nixos-ai/guides/ 2>/dev/null
+cp $SRC/docs/PLATFORM-AUDIT-2026-08-30.md $VAULT/nixos-ai/audits/ 2>/dev/null || true
+cp $SRC/docs/JARVIS-MCU-PARITY.md $VAULT/nixos-ai/audits/ 2>/dev/null || true
+mkdir -p $VAULT/nixos-ai/guides && cp $SRC/docs/MONOREPO-SCHEMA-2026.md $VAULT/nixos-ai/guides/ 2>/dev/null || true
 
 # AGENTS.md from all projects
 for dir in ~/projects/*/; do
