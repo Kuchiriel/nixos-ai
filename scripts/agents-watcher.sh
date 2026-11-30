@@ -56,7 +56,7 @@
 #   agents-watcher.sh --once        um ciclo e sai (teste manual)
 #   agents-watcher.sh --check       relatório dry-run SEM acordar ninguém
 #                                   (não consome estado, não escreve nada)
-set -u
+set -euo pipefail
 PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:$PATH"
 
 RAIZ="${AGENTS_ROOT:-$HOME/projects}"
