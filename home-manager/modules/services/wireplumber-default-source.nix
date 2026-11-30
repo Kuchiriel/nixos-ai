@@ -62,7 +62,10 @@ in
   systemd.user.services.wireplumber-default-source = {
     Unit = {
       Description = "Fixa o mic DIGITAL (Mic1) como default source do pipewire";
-      After = [ "pipewire.service" "wireplumber.service" ];
+      # (30/11) wireplumber.service e BAD no user systemd (systemctl --user
+      # list-unit-files: "bad"), e o nh falhava Activation (test) ao tentar
+      # restartar esta unit. pipewire-session-manager.service e o alvo real.
+      After = [ "pipewire.service" "pipewire-session-manager.service" ];
       Wants = [ "pipewire.service" ];
     };
     Service = {
