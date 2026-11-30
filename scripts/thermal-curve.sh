@@ -63,7 +63,7 @@ get_full_snapshot() {
 wait_server() {
     local max_wait=60 i=0
     while [ $i -lt $max_wait ]; do
-        curl -sf http://127.0.0.1:$PORT/health >/dev/null 2>&1 && return 0
+        curl --connect-timeout 2 --max-time 5 -sf http://127.0.0.1:$PORT/health >/dev/null 2>&1 && return 0
         sleep 2; i=$((i+2))
     done
     return 1
@@ -129,7 +129,7 @@ while true; do
     
     # Measure a single generation
     start_ns=$(date +%s%N)
-    response=$(curl -sf http://127.0.0.1:$PORT/v1/chat/completions \
+    response=$(curl --connect-timeout 2 --max-time 120 -sf http://127.0.0.1:$PORT/v1/chat/completions \
         -H "Content-Type: application/json" \
         -d "{\"model\":\"qwen\",\"messages\":[{\"role\":\"user\",\"content\":\"$PROMPT\"}],\"max_tokens\":100,\"temperature\":0}" 2>/dev/null)
     end_ns=$(date +%s%N)
