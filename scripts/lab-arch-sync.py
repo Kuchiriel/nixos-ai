@@ -568,6 +568,40 @@ def main() -> int:
                 + str(G.get('total', 0)) + ' frentes · ' + str(G.get('missing_acc', 0))
                 + ' sem acc · ' + str(G.get('sem_fonte', 0)) + ' sem fonte</span></span>'
                 + '</div></div>')
+
+    # lacunas preenchidas (tarefa 274: medido em disco, deducao NUNCA como
+    # medido) — card SSR proprio (o lab-gaps.generated.js e de outro sync).
+    def _card_lacunas_html(lfd):
+        alvo = None
+        for g in (lfd.get('gates') or []):
+            if str(g.get('id', '')).startswith('lacunas-juiz-'):
+                alvo = g
+                break
+        if not alvo:
+            return ''
+        itens = alvo.get('preenchidas') or []
+        if not itens:
+            return ''
+        linhas = []
+        for it in itens:
+            linhas.append('<tr><td style="padding:3px 8px;color:#79c0ff">'
+                          + str(it.get('id')) + '</td><td style="padding:3px 8px;color:#e6edf3">'
+                          + str(it.get('numero')) + '</td>'
+                          + '<td style="padding:3px 8px;color:#8b949e;font-size:10px">'
+                          + str(it.get('leitura', '')) + '</td></tr>')
+        ainda = alvo.get('ainda_sem_numero') or []
+        return ('<div id="labLacunasPre" class="card" style="margin-top:14px;background:#0d1117;'
+                'border:1px solid #30363d;border-radius:10px;font-family:system-ui,sans-serif;'
+                'padding:10px 12px"><b style="font-size:14px;color:#e6edf3">LACUNAS PREENCHIDAS'
+                '</b><span style="font-size:11px;color:#8b949e"> — números achados em disco pelo'
+                ' juiz (' + str(alvo.get('ts', ''))[:10] + '); nada deduzido virou medido</span>'
+                + '<table style="border-collapse:collapse;margin-top:6px;font-size:11px;width:100%">'
+                + ''.join(linhas) + '</table>'
+                + ('<div style="font-size:10px;color:#d29922;margin-top:6px">ainda sem número: '
+                   + ' · '.join(str(a) for a in ainda) + '</div>' if ainda else '')
+                + '</div>')
+    ssr_cards_lacunas = _card_lacunas_html(lfd)
+
     ssr_cards = ''
     try:
         import json as _json
@@ -578,6 +612,7 @@ def main() -> int:
                                  .split('=', 1)[1].strip().rstrip(';'))
         ssr_cards += _card_gaps_html(gaps_d)
         ssr_cards += _card_painel_html(apr, gaps_d)
+        ssr_cards += _card_lacunas_html(lfd)
         ssr_cards += _card_nav_html()
         ssr_cards += _card_agora_html()
         ssr_cards += _card_comeco_html(apr, gaps_d)
