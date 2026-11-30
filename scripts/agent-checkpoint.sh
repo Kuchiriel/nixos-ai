@@ -143,7 +143,7 @@ if [ -n "$QUEUE" ] && [ -f "$QUEUE" ]; then
 
 EOF
 )
-    TMP=$(mktemp)
+    TMP=$(mktemp "${TMPDIR:-/tmp}/agent-checkpoint.XXXXXX")
     # `$(...)` remove os newlines finais -> sem o \n\n a nota nova gruda na
     # anterior e o heading "## ⭐" da fila antiga vira texto de parágrafo
     # (o _rehydrate_queue então não acha o corte e serve 2 checkpoints).
