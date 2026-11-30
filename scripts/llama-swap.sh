@@ -147,7 +147,7 @@ case "${1:---list}" in
   --self-test)
     # Prova, com systemctl/curl/nohup FALSOS, que --start-mtp nao cria orfao.
     fail=0
-    TMP="$(mktemp -d)"; FAKEBIN="$TMP/bin"; mkdir -p "$FAKEBIN"
+    TMP="$(mktemp -d "${TMPDIR:-/tmp}/llama-swap.XXXXXX")"; FAKEBIN="$TMP/bin"; mkdir -p "$FAKEBIN"
     cat > "$FAKEBIN/systemctl" <<'EOS'
 #!/usr/bin/env bash
 printf 'systemctl %s\n' "$*" >> "$FAKECTL_LOG"
