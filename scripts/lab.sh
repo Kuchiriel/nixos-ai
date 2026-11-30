@@ -16,7 +16,7 @@
 #   lab.sh logs [N]          ultimas N linhas do log do loop
 #   lab.sh gpu               VRAM, quem ocupa, quem esta no ar
 #   lab.sh checkers          tabela dos 3 checkers + hashes
-set -uo pipefail
+set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 STATE="$HOME/.local/state/jarvis/nightwatch"
@@ -113,7 +113,7 @@ status() {
     if alive; then echo "loop: VIVO (pid $pid) · controle=$(cat "$CTL" 2>/dev/null || echo run)"; else echo "loop: PARADO (controle=$(cat "$CTL" 2>/dev/null || echo run))"; fi
     echo
     echo "── GPU ─────────────────────────────────────────────────────"
-    bash "$SWAP" status 2>/dev/null | sed 's/^/  /'
+    bash "$SWAP" status 2>/dev/null | sed 's/^/  /' || true
     echo
     echo "── matriz (ck=v3) ─────────────────────────────────────────"
     status_json | python3 -c '
@@ -149,7 +149,7 @@ else:
         print("    " + ic + " " + str(r["modelo"]).ljust(8) + " " + str(r.get("nivel") or "L3").ljust(3)
               + " " + str(dur).rjust(4) + "s patch=" + str(pb).rjust(5) + "B  "
               + "motivo=" + mot.ljust(13) + ck)
-'
+' || true
 }
 
 doctor() {
@@ -169,7 +169,7 @@ print(f"   {n} medicoes v3")
 if n == 0: print("   AVISO: nenhuma medicao v3 — o loop ainda nao mediu com o checker novo")
 soma = sum(m["ciclos"] for m in d["modelos"])
 if soma and abs(soma - n) > 0: print("   ERRO: contagem inconsistente")
-'
+' || true
     echo
     echo "4) hub respondendo"
     local tok; tok=$(cat "$HOME/.config/opencode/agent-hub.token" 2>/dev/null)
