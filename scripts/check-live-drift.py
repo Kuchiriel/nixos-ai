@@ -29,6 +29,15 @@ USAGE
     scripts/check-live-drift.py --json           # machine output
     scripts/check-live-drift.py --unit nv-gate.service
     scripts/check-live-drift.py --list-targets
+    scripts/check-live-drift.py --discover       # scan the whole host, no table
+    scripts/check-live-drift.py --discover --json
+
+DISCOVER MODE
+    The table above is hand-written. --discover does not need it: it lists
+    every systemd --user unit that runs a .py/.sh/.mjs/.js file, matches that
+    file against the repo by basename and sha256, and also picks up loose
+    processes (started by hand) that run a script of the repo. That answers
+    "how many services of the house run code that differs from the repo?"
 
 EXIT CODE
     0 = every target IN_SYNC (or informational only)
@@ -42,6 +51,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -218,6 +228,327 @@ def unit_deploy_path(unit: str) -> str | None:
         return None
     target = os.path.realpath(fragment)
     return target if target != fragment else None
+
+
+# ---------------------------------------------------------------- discover --
+
+SKIP_DIRS = {
+    ".git", "node_modules", "__pycache__", ".venv", "venv",
+    ".mypy_cache", ".pytest_cache", ".ruff_cache",
+    ".worktrees", "worktrees",
+}
+NIX_HASH = re.compile(r"^[0-9a-z]{32}-")
+
+
+def original_name(name: str) -> str:
+    """Strip the Nix store hash prefix: <hash>-name.py -> name.py."""
+    return NIX_HASH.sub("", name)
+
+
+def repo_basename_index() -> dict[str, list[Path]]:
+    """Map file name -> repo paths, for every code file of the repo."""
+    index: dict[str, list[Path]] = {}
+    for path in REPO_ROOT.rglob("*"):
+        if not path.is_file() or path.suffix not in CODE_SUFFIXES:
+            continue
+        if any(part in SKIP_DIRS for part in path.parts):
+            continue
+        index.setdefault(path.name, []).append(path)
+    return index
+
+
+def module_file(argv: list[str], index: dict[str, list[Path]]) -> Path | None:
+    """Resolve `python -m a.b.c` to the repo file that implements it."""
+    if "-m" not in argv:
+        return None
+    try:
+        module = argv[argv.index("-m") + 1]
+    except IndexError:
+        return None
+    parts = module.split(".")
+    candidates = index.get(parts[-1] + ".py", [])
+    for candidate in candidates:
+        relative = candidate.relative_to(REPO_ROOT).parts
+        if len(relative) >= len(parts) and relative[-len(parts):-1] == tuple(parts[:-1]):
+            return candidate
+    # the module may live in a package dir: match the dotted path anywhere
+    needle = "/".join(parts)
+    for candidate in candidates:
+        if needle in str(candidate):
+            return candidate
+    return None
+
+
+def pick_counterpart(
+    index: dict[str, list[Path]], live_path: Path
+) -> tuple[Path | None, list[Path]]:
+    """Best repo match for a live file, by name and by common path suffix."""
+    candidates = index.get(original_name(live_path.name), [])
+    if not candidates:
+        return None, []
+
+    def score(candidate: Path) -> int:
+        left = list(candidate.parts)
+        right = list(live_path.parts)
+        common = 0
+        for a, b in zip(reversed(left), reversed(right)):
+            if a == b:
+                common += 1
+            else:
+                break
+        return common
+
+    ranked = sorted(candidates, key=score, reverse=True)
+    return ranked[0], ranked
+
+
+def live_code_file(argv: list[str]) -> Path | None:
+    """The code file the process runs (skip the interpreter)."""
+    for arg in argv[1:]:
+        if arg.startswith("-"):
+            continue
+        if arg.endswith(CODE_SUFFIXES):
+            path = Path(arg)
+            if path.is_file():
+                return path
+    return None
+
+
+def list_user_units() -> list[str]:
+    out = run([
+        "systemctl", "--user", "list-units", "--all", "--type=service",
+        "--no-legend", "--no-pager",
+    ])
+    units = []
+    for line in out.splitlines():
+        parts = line.split()
+        if parts and parts[0].endswith(".service"):
+            units.append(parts[0])
+    return units
+
+
+def unit_state(unit: str, index: dict[str, list[Path]] | None = None) -> dict:
+    """Live state of one unit: pid, start, argv, live code file."""
+    pid_raw = unit_show(unit, "MainPID")
+    if not pid_raw:
+        return {"unit": unit, "pid": None, "argv": [], "live": None,
+                "start": None, "execstart": ""}
+    pid = int(pid_raw)
+    if pid <= 0:
+        return {"unit": unit, "pid": None, "argv": [], "live": None,
+                "start": None, "execstart": ""}
+    argv = proc_argv(pid)
+    live = live_code_file(argv)
+    if live is None and index is not None:
+        live = module_file(argv, index)
+    return {
+        "unit": unit,
+        "pid": pid,
+        "argv": argv,
+        "live": live,
+        "start": proc_start_epoch(pid),
+        "execstart": unit_show(unit, "ExecStart")[:200],
+    }
+
+
+def git_blob_sha_before(path: Path, start: float | None) -> str | None:
+    """sha256 of the file as committed in the last commit touching it before start.
+
+    Comparing mtime with the process start is not enough: a file can be
+    touched (or rewritten with the same content) without the live process
+    holding different code. This returns the content the process most likely
+    loaded, so the verdict can separate TOUCHED_ONLY from a real drift.
+    """
+    if start is None or not path.is_relative_to(REPO_ROOT):
+        return None
+    relative = path.relative_to(REPO_ROOT)
+    stamp = datetime.fromtimestamp(start).strftime("%Y-%m-%d %H:%M:%S")
+    rev = run([
+        "git", "-C", str(REPO_ROOT), "log", "-1", "--format=%H",
+        f"--before={stamp}", "--", str(relative),
+    ]).strip()
+    if not rev:
+        return None
+    try:
+        blob = subprocess.run(
+            ["git", "-C", str(REPO_ROOT), "show", f"{rev}:{relative}"],
+            capture_output=True, timeout=20,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None
+    if blob.returncode != 0:
+        return None
+    return hashlib.sha256(blob.stdout).hexdigest()
+
+
+def judge_live(live: Path, start: float | None, repo_path: Path | None) -> dict:
+    """Verdict for one live file against its repo counterpart."""
+    verdict = {
+        "live_path": str(live),
+        "live_sha256": sha256(live)[:16],
+        "live_size": live.stat().st_size,
+        "repo_file": str(repo_path) if repo_path else None,
+        "verdict": "NO_COUNTERPART",
+        "drift": False,
+        "evidence": [],
+    }
+    if live.is_relative_to(REPO_ROOT):
+        mtime = live.stat().st_mtime
+        verdict["repo_mtime"] = iso(mtime)
+        if start is not None and mtime > start:
+            before = git_blob_sha_before(live, start)
+            current = sha256(live)
+            if before is None:
+                verdict["verdict"] = "REPO_EDITED_AFTER_START"
+                verdict["drift"] = True
+                verdict["evidence"].append(
+                    f"{live} changed at {iso(mtime)}, process started at "
+                    f"{iso(start)}: the live process holds the OLD code"
+                )
+            elif before != current:
+                verdict["verdict"] = "REPO_EDITED_AFTER_START"
+                verdict["drift"] = True
+                verdict["evidence"].append(
+                    f"{live} changed at {iso(mtime)}, process started at "
+                    f"{iso(start)}; the content differs from the last commit "
+                    f"before the start: the live process holds the OLD code"
+                )
+            else:
+                verdict["verdict"] = "TOUCHED_ONLY"
+                verdict["evidence"].append(
+                    f"{live} was touched at {iso(mtime)} but the content is the "
+                    f"same as the last commit before the start: no code drift"
+                )
+        else:
+            verdict["verdict"] = "IN_SYNC"
+            verdict["evidence"].append(
+                f"runs the repo file, unchanged since {iso(mtime)}"
+            )
+        return verdict
+
+    if not repo_path or not repo_path.is_file():
+        verdict["evidence"].append("no counterpart in the repo")
+        return verdict
+
+    repo_hash = sha256(repo_path)
+    verdict["repo_sha256"] = repo_hash[:16]
+    verdict["repo_size"] = repo_path.stat().st_size
+    verdict["repo_mtime"] = iso(repo_path.stat().st_mtime)
+    if repo_hash == sha256(live):
+        verdict["verdict"] = "IN_SYNC"
+        verdict["evidence"].append("live store file == repo file (byte identical)")
+        return verdict
+
+    verdict["verdict"] = "STORE_OLDER"
+    verdict["drift"] = True
+    verdict["diff_lines"] = diff_line_count(live, repo_path)
+    verdict["evidence"].append(
+        f"live={live} (store) != repo={repo_path}; "
+        f"{verdict['diff_lines']} changed lines"
+    )
+    return verdict
+
+
+def discover() -> dict:
+    """Scan every user unit and every loose process for code drift."""
+    index = repo_basename_index()
+    rows: list[dict] = []
+    covered_pids: set[int] = set()
+
+    for unit in list_user_units():
+        state = unit_state(unit, index)
+        if not state["pid"]:
+            continue
+        covered_pids.add(state["pid"])
+        live = state["live"]
+        if live is None:
+            rows.append({
+                "kind": "unit", "unit": unit, "pid": state["pid"],
+                "started_at": iso(state["start"]),
+                "live_path": None, "repo_file": None,
+                "verdict": "BINARY_OR_NO_CODE", "drift": False,
+                "evidence": [f"argv: {' '.join(state['argv'])[:120]}"],
+            })
+            continue
+        counterpart, candidates = pick_counterpart(index, live)
+        row = judge_live(live, state["start"], counterpart)
+        row.update({
+            "kind": "unit", "unit": unit, "pid": state["pid"],
+            "started_at": iso(state["start"]),
+            "repo_candidates": [str(c) for c in candidates[:4]],
+        })
+        rows.append(row)
+
+    # loose processes (started by hand, not by a unit)
+    for entry in Path("/proc").iterdir():
+        if not entry.name.isdigit():
+            continue
+        pid = int(entry.name)
+        if pid == os.getpid() or pid in covered_pids:
+            continue
+        try:
+            raw = (entry / "cmdline").read_bytes().decode("utf-8", "replace")
+        except OSError:
+            continue
+        argv = [a for a in raw.split("\0") if a]
+        if not argv or "check-live-drift" in raw:
+            continue
+        live = None
+        for arg in argv:
+            if arg.endswith(CODE_SUFFIXES):
+                path = Path(arg)
+                if path.is_file():
+                    live = path
+                    break
+        if live is None or not live.is_relative_to(REPO_ROOT):
+            continue
+        start = proc_start_epoch(pid)
+        row = judge_live(live, start, live)
+        row.update({
+            "kind": "process", "unit": f"pid:{pid}", "pid": pid,
+            "started_at": iso(start),
+            "repo_candidates": [str(live)],
+        })
+        rows.append(row)
+
+    return {
+        "scanned_at": iso(datetime.now().timestamp()),
+        "units": len(list_user_units()),
+        "rows": rows,
+        "drift": [r for r in rows if r["drift"]],
+    }
+
+
+def render_discover(report: dict) -> str:
+    rows = report["rows"]
+    code_rows = [r for r in rows if r["verdict"] != "BINARY_OR_NO_CODE"]
+    noise = [r for r in rows if r["verdict"] == "BINARY_OR_NO_CODE"]
+    lines = []
+    lines.append(f"DISCOVER {report['scanned_at']}: {len(code_rows)} processos com codigo, "
+                 f"{len(report['drift'])} com drift")
+    lines.append(f"{'KIND':8} {'ALVO':26} {'VERDICT':28} {'PID':>9}  STARTED")
+    lines.append("-" * 100)
+    for r in sorted(code_rows, key=lambda x: (not x["drift"], x["kind"], x["unit"])):
+        lines.append(
+            f"{r['kind']:8} {r['unit'][:26]:26} {r['verdict']:28} "
+            f"{str(r['pid'] or '-'):>9}  {r['started_at'] or '-'}"
+        )
+    lines.append("")
+    for r in report["drift"]:
+        lines.append(f"[{r['unit']}] {r['verdict']}")
+        lines.append(f"  live : {r['live_path']}")
+        if r.get("repo_file"):
+            lines.append(f"  repo : {r['repo_file']}")
+        for note in r["evidence"]:
+            lines.append(f"  - {note}")
+        if len(r.get("repo_candidates") or []) > 1:
+            lines.append(f"  outros candidatos: {r['repo_candidates'][1:]}")
+        lines.append("")
+    lines.append(
+        f"({len(noise)} units sem codigo do repo (binarios do sistema e do "
+        f"ambiente grafico), omitidos; estao no --json)"
+    )
+    return "\n".join(lines)
 
 
 def check_target(target: dict) -> dict:
@@ -469,6 +800,11 @@ def main() -> int:
     parser.add_argument("--json", action="store_true", help="machine output")
     parser.add_argument("--unit", action="append", help="only this unit")
     parser.add_argument("--list-targets", action="store_true")
+    parser.add_argument(
+        "--discover",
+        action="store_true",
+        help="scan every user unit and loose process, no hand-written table",
+    )
     args = parser.parse_args()
 
     if args.list_targets:
@@ -479,6 +815,14 @@ def main() -> int:
     if not shutil.which("systemctl"):
         print("systemctl not found: cannot inspect systemd units", file=sys.stderr)
         return 2
+
+    if args.discover:
+        report = discover()
+        if args.json:
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+        else:
+            print(render_discover(report))
+        return 1 if report["drift"] else 0
 
     targets = TARGETS
     if args.unit:
