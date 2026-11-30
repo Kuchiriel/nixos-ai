@@ -211,7 +211,7 @@ cmd_scan_apply() {
       *) shift;;
     esac
   done
-  local tmp; tmp=$(mktemp)
+  local tmp; tmp=$(mktemp "${TMPDIR:-/tmp}/agent-pains.XXXXXX")
   cmd_scan --since-min "$since_min" --max "$max" > "$tmp"
   local n; n=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["n"])' "$tmp" 2>/dev/null || echo 0)
   if [ "$n" = "0" ]; then echo "0 erros novos"; rm -f "$tmp"; return 1; fi
