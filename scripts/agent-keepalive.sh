@@ -30,7 +30,7 @@
 #    systemd --user timer: a cada 15 min chama este script; ele detecta
 #    a lane parada e publica a msg de reemerge no bus.
 # =====================================================================
-set -uo pipefail
+set -euo pipefail
 
 # ── config (ambiente; sem path hardcoded) ─────────────────────────────
 MT5_REPO="${MT5_REPO:-$HOME/projects/mt5}"
