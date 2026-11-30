@@ -349,6 +349,68 @@ def main() -> int:
         'frente_viva': [j.get('id') for j in live.get('jobs', []) if not j.get('done')],
     }
 
+
+    # ---- SSR dos cards (30/11: TV sem JS via 2k chars; agora ve a estrutura) ----
+    # HTML pre-renderizado no sync (mesmo conteudo dos renderizadores JS; os
+    # guards por id no modulo pulam a re-renderizacao e so fazem bind).
+    def _num_br(x):
+        return str(x).replace('.', ',')
+    def _card_gaps_html(G):
+        rows = ''
+        for g in (G.get('gaps') or []):
+            nome = str(g.get('label') or g.get('id') or '')
+            falta = ' + '.join(g.get('missing') or [])
+            rows += ('<tr><td style="padding:3px 8px">' + nome +
+                     '</td><td style="padding:3px 8px;color:#8b949e">' +
+                     str(g.get('date') or '—') +
+                     '</td><td style="padding:3px 8px;color:#d29922">' +
+                     (falta or '—') + '</td></tr>')
+        return ('<div id="labGaps" class="card" style="margin-top:18px">'
+                '<h2 style="margin:0 0 6px">Lacunas da linha do tempo</h2>'
+                '<p style="font-size:12px;color:#8b949e;margin:0 0 10px">'
+                + str(G.get('total', 0)) + ' frentes medidas ate hoje · <b>' +
+                str(G.get('total', 0) - G.get('missing_acc', 0)) +
+                ' com acuracia</b> · <b>' + str(G.get('total', 0) - G.get('missing_val', 0)) +
+                ' com val</b> · <b>' + str(G.get('sem_fonte', 0)) +
+                ' sem fonte rastreavel</b>. Lacuna marcada nao eh medida zero — '
+                'eh campo que a linha do tempo ainda nao tem.</p>'
+                '<table style="border-collapse:collapse;font-size:12px;width:100%">'
+                '<tr style="color:#8b949e"><td style="padding:3px 8px">frente</td>'
+                '<td style="padding:3px 8px">data</td>'
+                '<td style="padding:3px 8px">faltando</td></tr>' + rows + '</table>'
+                '<p style="font-size:11px;color:#8b949e;margin:8px 0 0">fonte: ' +
+                str(G.get('fonte', '')) + ' · gerado ' + str(G.get('ts', '')) +
+                '</p></div>')
+    def _card_comeco_html(A, G):
+        por = {}
+        for p in (A.get('pares') or []):
+            por.setdefault(p.get('tamanho'), []).append(p)
+        partes = []
+        for tam in sorted(por):
+            ds = [x['delta'] for x in por[tam]]
+            md = sum(ds) / len(ds)
+            sinal = 'mais passos rende mais' if md < 0 else 'passos maiores rendem mais'
+            partes.append('<b>' + tam + '</b>: ' + sinal + ' (Δ ' +
+                          ('−' if md < 0 else '+') + _num_br(abs(round(md, 4))) +
+                          ' nat, ' + str(len(ds)) + (' sementes' if len(ds) > 1 else ' semente') + ')')
+        melhor = ''
+        if A.get('melhor'):
+            melhor = (' Melhor modelo medido ate hoje: <b>' + A['melhor']['frente'] +
+                      '</b>, val ' + _num_br(A['melhor']['val']) + ' (quanto menor, melhor).')
+        gaps_link = ' · <a href="#labGaps">lacunas</a> (o que ainda não medimos)'
+        return ('<div id="labComeco" class="card" style="margin:18px 0 10px">'
+                '<h2 style="margin:0 0 8px">Comece por aqui</h2>'
+                '<p style="font-size:14px;margin:0 0 6px"><b>O que é isto:</b> um modelo de '
+                'linguagem sendo treinado do zero, nesta máquina. Cada bloco abaixo é um '
+                'experimento real, com número medido — nada aqui é simulado.</p>'
+                '<p style="font-size:14px;margin:0 0 6px"><b>Como olhar:</b> '
+                '<a href="#cenaNascer">ver o modelo nascer</a> (ele aprende token a token) · '
+                '<a href="#cenaVivo">acordar o modelo</a> (ele gera texto)' + gaps_link + '.</p>'
+                '<p style="font-size:14px;margin:0" id="labAprendemosPar"><b>O que aprendemos '
+                '(medido, 3 tamanhos):</b> não existe receita única. ' + ' · '.join(partes) +
+                '.' + melhor + ' <span style="color:#8b949e;font-size:11px">fonte: '
+                'lab-facts.json ' + str(A.get('ts', '')) + '</span></p></div>')
+
     js = 'window.MACH_ARCH=' + json.dumps(dados, ensure_ascii=False) + ';\n'
     # painel de lacunas (dono 29/11 ~21:40Z; dados do herald): se o
     # arquivo existir, entra inline junto; senao o painel nao renderiza.
@@ -378,6 +440,41 @@ def main() -> int:
                                  'delta': d, 'ts': p.get('ts', '')})
     except Exception as e:
         apr['erro'] = str(e)[:120]
+    # movido_apos_apr
+    def _card_nav_html():
+        itens = [('#cenaNascer', '1 · como o modelo nasceu'),
+                 ('#cenaVivo', '2 · acordar o modelo'),
+                 ('#machAB', '3 · juizo A/B (votos)'),
+                 ('#machArch', '4 · arquitetura real'),
+                 ('#maquina', '5 · como ele pensa (2D)'),
+                 ('#galeria', '6 · amostras e tags')]
+        links = ''.join('<a href="' + h + '" style="color:#58a6ff;text-decoration:none;'
+                        'padding:6px 10px;border:1px solid #30363d;border-radius:8px;'
+                        'background:#161b22">' + tx + '</a>' for h, tx in itens)
+        return ('<div id="labNav" data-labnav="1" style="display:flex;flex-wrap:wrap;'
+                'gap:8px;align-items:center;padding:10px 12px;margin:0 0 10px;background:#0d1117;'
+                'border:1px solid #30363d;border-radius:10px;font:13px system-ui,sans-serif;'
+                'position:fixed;top:0;left:0;right:0;z-index:9999;margin:0;border-radius:0;'
+                'border-left:0;border-right:0;border-top:0">' + links + '</div>')
+    def _card_agora_html():
+        return ('<div id="labAgora" class="card" style="margin-top:18px">'
+                '<h2 style="margin:0 0 6px">Agora</h2>'
+                '<p style="font-size:12px;color:#8b949e;margin:0" id="labAgoraCorpo">'
+                'conectando ao sinal ao vivo do laboratorio...</p></div>')
+    ssr_cards = ''
+    try:
+        import json as _json
+        gaps_d = {}
+        gp2 = T / 'lab-gaps.generated.js'
+        if gp2.exists():
+            gaps_d = _json.loads(gp2.read_text(encoding='utf-8')
+                                 .split('=', 1)[1].strip().rstrip(';'))
+        ssr_cards += _card_gaps_html(gaps_d)
+        ssr_cards += _card_nav_html()
+        ssr_cards += _card_agora_html()
+        ssr_cards += _card_comeco_html(apr, gaps_d)
+    except Exception:
+        ssr_cards = ''
     aprend_js = ('window.LAB_APRENDEMOS=' + json.dumps(apr, ensure_ascii=False) + ';\n')
     (T / 'lab-aprendemos.generated.js').write_text(aprend_js, encoding='utf-8')
 
@@ -393,7 +490,8 @@ def main() -> int:
 
     html = IDX.read_text(encoding='utf-8')
     # INLINE (padrao da casa: o server serve /lab, nao os arquivos irmaos)
-    bloco = (A_BEGIN + '\n<div id="machArch" class="card" style="margin-top:18px"></div>\n'
+    bloco = (A_BEGIN + '\n' + ssr_cards
+             + '<div id="machArch" class="card" style="margin-top:18px"></div>\n'
              '<script>\n' + js + '</script>\n'
              + (('<script>\n' + gaps_js + '</script>\n') if gaps_js else '')
              + (('<script>\n' + aprend_js + '</script>\n') if aprend_js else '') +

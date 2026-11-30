@@ -954,4 +954,152 @@ function micro() {
   }
   preencherAprendemos();
 
+
+  // nav compacta (29/11 17:20Z, tarefa IDLE-UTIL-lab-enxuto-viewport) — ADITIVA:
+  // auditoria do vision: 226 controles mas so 35 no viewport e pagina de
+  // 12.490px — o dono nao via nada na TV. Nav no topo + secundario recolhido
+  // em <details> (nada removido; DOM e texto intactos).
+  (function () {
+    try {
+      // 29/11 19:40Z: o modulo inline criava a nav PRIMEIRO (relative) e este
+      // script retornava no guard — as melhoras nunca rodavam. Agora ADOTA a
+      // nav existente e faz upgrade para sticky (idempotente).
+      var _exist = document.getElementById('labNav');
+      if (_exist) {
+        _exist.style.position = 'fixed';
+        _exist.style.top = '0';
+        _exist.style.left = '0';
+        _exist.style.right = '0';
+        _exist.style.zIndex = '9999';
+        _exist.style.margin = '0';
+        _exist.style.borderRadius = '0';
+        _exist.style.borderLeft = '0';
+        _exist.style.borderRight = '0';
+        _exist.style.borderTop = '0';
+        try { document.body.style.paddingTop = '114px'; } catch (e) {}
+        if (!document.getElementById('navStickyStyle')) {
+          var st2 = document.createElement('style');
+          st2.id = 'navStickyStyle';
+          st2.textContent = '#cenaNascer,#cenaRodada,#cenaVivo,#machArch,#maquina,'
+            + '#galeria,#machAB,#lab3d{scroll-margin-top:120px}';
+          (document.head || document.body).appendChild(st2);
+        }
+        _exist.addEventListener('click', function (e) {
+          var a = e.target && e.target.closest ? e.target.closest('a') : null;
+          if (!a) { return; }
+          var id = (a.getAttribute('href') || '').replace('#', '');
+          var el = document.getElementById(id);
+          if (!el) { return; }
+          var det = el.closest ? el.closest('details') : null;
+          if (det) { det.open = true; }
+        }, true);
+        return;
+      }
+      var body = document.body;
+      var nav = document.createElement('div');
+      nav.id = 'labNav';
+      nav.style.cssText = 'display:flex;flex-wrap:wrap;gap:8px;align-items:center;'
+        + 'padding:10px 12px;margin:0 0 10px;background:#0d1117;'
+        + 'border:1px solid #30363d;border-radius:10px;'
+        + 'font:13px system-ui,sans-serif;position:fixed;top:0;left:0;right:0;'
+        + 'z-index:9999;margin:0;border-radius:0;border-left:0;border-right:0;'
+        + 'border-top:0'; /* nav-sticky */
+      [['#labNascer', '1 · como o modelo nasceu'],
+       ['#labNascer', '2 · acordar o modelo (role)'],
+       ['#machAB', '3 · juizo A/B (votos)'],
+       ['#machArch', '4 · arquitetura real'],
+       ['#maquina', '5 · como ele pensa (2D)'],
+       ['#galeria', '6 · amostras e tags']].forEach(function (it) {
+        var a = document.createElement('a');
+        a.href = it[0];
+        a.textContent = it[1];
+        a.style.cssText = 'color:#58a6ff;text-decoration:none;padding:6px 10px;'
+          + 'border:1px solid #30363d;border-radius:8px;background:#161b22';
+        nav.appendChild(a);
+      });
+      body.insertBefore(nav, body.firstChild);
+      // nav-sticky (receita medida pelo vision 19:20Z): padding no corpo para a
+      // nav fixa nao cobrir o topo + scroll-margin para o destino parar abaixo.
+      try { document.body.style.paddingTop = '114px'; } catch (e) {}
+      if (!document.getElementById('navStickyStyle')) {
+        var st = document.createElement('style');
+        st.id = 'navStickyStyle';
+        st.textContent = '#cenaNascer,#cenaRodada,#cenaVivo,#machArch,#maquina,'
+          + '#galeria,#machAB,#lab3d{scroll-margin-top:120px}';
+        (document.head || document.body).appendChild(st);
+      }
+      // 29/11 17:50Z (item 1): ids proprios nas 3 cenas do SSR para a nav
+      // linkar cada cena (antes itens 1-2 apontavam pro card inteiro).
+      var nz = document.getElementById('labNascer');
+      if (nz) {
+        var ids = ['cenaNascer', 'cenaRodada', 'cenaVivo'];
+        for (var ci = 0; ci < 3 && ci < nz.children.length; ci++) {
+          if (nz.children[ci] && !nz.children[ci].id) {
+            nz.children[ci].id = ids[ci];
+          }
+        }
+        var links = nav.querySelectorAll('a');
+        if (links[0]) { links[0].setAttribute('href', '#cenaNascer'); }
+        if (links[1]) { links[1].setAttribute('href', '#cenaVivo'); }
+      }
+      // 29/11 18:40Z (tarefa lab-altura-audit): secundario no topo inflava a
+      // pagina (medido: labSamples 1713 + labLiveHost 1632 + card legado 1000).
+      // Recolhe em <details> — NADA removido, so acessivel a 1 clique.
+      ['labSamples', 'labLiveHost'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && el.tagName !== 'DETAILS' && !(el.closest && el.closest('details'))) {
+          var d3 = document.createElement('details');
+          var s3 = document.createElement('summary');
+          s3.textContent = (id === 'labSamples' ? 'Amostras reais + tags (30 textos)' :
+                                                 'Painel ao vivo (treino/jobs)') + ' — clique para ver';
+          s3.style.cssText = 'cursor:pointer;color:#8b949e;font-size:12px;padding:6px';
+          el.parentNode.insertBefore(d3, el);
+          d3.appendChild(s3);
+          d3.appendChild(el);
+        }
+      });
+      // card legado 'Últimas medições' (tabela antiga do dashboard)
+      var cardsLeg = Array.prototype.slice.call(document.querySelectorAll('div.card'));
+      for (var li = 0; li < cardsLeg.length; li++) {
+        var cl = cardsLeg[li];
+        if (cl.closest && cl.closest('details')) { continue; }
+        var tx = (cl.innerText || '').slice(0, 60);
+        if ((tx.indexOf('Últimas medições') >= 0 || tx.indexOf('Escolha o eixo') >= 0) && cl.tagName !== 'DETAILS') {
+          var d4 = document.createElement('details');
+          var s4 = document.createElement('summary');
+          s4.textContent = (tx.indexOf('Escolha o eixo') >= 0 ? 'Escolha o eixo (painel legado)' : 'Últimas medições (tabela legada)') + ' — clique para ver';
+          s4.style.cssText = 'cursor:pointer;color:#8b949e;font-size:12px;padding:6px';
+          cl.parentNode.insertBefore(d4, cl);
+          d4.appendChild(s4);
+          d4.appendChild(cl);
+        }
+      }
+      // nav-sticky: destino dentro de <details> (galeria/machAB) precisa ser
+      // ABERTO antes do scroll do anchor, senao o alvo fica inacessivel.
+      nav.addEventListener('click', function (e) {
+        var a = e.target && e.target.closest ? e.target.closest('a') : null;
+        if (!a) { return; }
+        var id = (a.getAttribute('href') || '').replace('#', '');
+        var el = document.getElementById(id);
+        if (!el) { return; }
+        var det = el.closest ? el.closest('details') : null;
+        if (det) { det.open = true; }
+      }, true);
+      ['galeria', 'machAB'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el && el.tagName !== 'DETAILS' && !(el.closest && el.closest('details'))) {
+          var d = document.createElement('details');
+          var s = document.createElement('summary');
+          var h2 = el.querySelector ? el.querySelector('h2') : null;
+          s.textContent = (h2 && h2.textContent ? h2.textContent : id)
+            + ' — clique para ver';
+          s.style.cssText = 'cursor:pointer;color:#8b949e;font-size:12px;padding:6px';
+          el.parentNode.insertBefore(d, el);
+          d.appendChild(s);
+          d.appendChild(el);
+        }
+      });
+    } catch (e) {}
+  })();
+
 })();

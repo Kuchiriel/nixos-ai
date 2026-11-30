@@ -115,6 +115,9 @@
     # auto-contidos (alien-lr-schedule) e leitura de papers PDF precisam dos dois
     # sem depender de venv. pymupdf e' o pacote Nix que fornece o modulo `fitz`.
     (python3.withPackages (ps: with ps; [ pillow pytesseract numpy pymupdf ]))
+    # (30/11, dono) pdftotext — extrator de PDF para o RAG (doc_sanitize),
+    # independente do libstdc++ do venv lab (que quebrava import fitz).
+    poppler-utils
     tesseract
     # Editor
     # vscodium — gerenciado por home-manager (vscode-roo.nix)

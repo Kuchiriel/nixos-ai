@@ -210,6 +210,24 @@ def extract(path: str | Path) -> tuple[str, str, list[str], bool]:
     if fmt in (".html", ".htm"):
         text, notes = _strip_html(_read_text_file(p))
         return text, "html-strip-stdlib", notes, False
+    if fmt == ".pdf":
+        # (30/11, dono) pdftotext PRIMEIRO: o caminho antigo via audiobook/fitz
+        # falhava silenciosamente (ImportError -> "") quando o venv lab nao
+        # tinha libstdc++ no LD_LIBRARY_PATH — 16/16 PDFs viravam
+        # EXTRACTION_FAILURE. pdftotext (poppler-utils) e' independente do
+        # ambiente Python e sempre disponivel no systemPackages.
+        import shutil as _shutil
+        import subprocess as _sp
+        _pt = _shutil.which("pdftotext")
+        if _pt:
+            try:
+                r = _sp.run([_pt, "-layout", str(p), "-"], capture_output=True,
+                            text=True, timeout=60)
+                if r.returncode == 0 and r.stdout and r.stdout.strip():
+                    return r.stdout, "pdftotext", notes, False
+                notes.append(f"pdftotext rc={r.returncode}")
+            except Exception as e:  # noqa: BLE001 — cai no fallback abaixo
+                notes.append(f"pdftotext {type(e).__name__}")
     if fmt in (".epub", ".pdf", ".txt"):
         try:
             from jarvis.core.audiobook import extract_text as _ab_extract

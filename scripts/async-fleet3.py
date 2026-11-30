@@ -21,6 +21,29 @@ PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
     {
+        'id': 'rebuild-pdftotext',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/rebuild-pdftotext-result.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-rag-pdftotext-rebuild',
+        'reason': 'rebuild NixOS com poppler-utils (pdftotext) para RAG',
+    },
+    {
+        'id': 'alien-lr-v2-kuchiriel',
+        'kind': 'kaggle',
+        'account': 'kuchiriel',
+        'slug': 'kuchiriel/alien-lr-schedule-v2-cdma-vs-cosine',
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-kaggle-alien-v2',
+        'reason': 'kernel v2 CDMA/WSD vs cosine (modelo que aprende)',
+    },
+    {
+        'id': 'alien-lr-v2-magbeatles',
+        'kind': 'kaggle',
+        'account': 'magbeatles',
+        'slug': 'magbeatles/alien-lr-schedule-v2-cdma-vs-cosine',
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-kaggle-alien-v2',
+        'reason': 'kernel v2 CDMA/WSD vs cosine (modelo que aprende)',
+    },
+    {
         'id': 'rebuild-numpy-fitz',
         'kind': 'file',
         'path': str(HERE / 'work/hybrid/rebuild-numpy-fitz-result.json'),
@@ -928,7 +951,7 @@ def main() -> None:
                 ok = (Path(job['blocked']).exists()
                       or all(Path(p).exists() for p in job['paths']))
             if job['kind'] == 'kaggle':
-                rc, status = kaggle('kuchiriel', 'kernels', 'status', job['slug'])
+                rc, status = kaggle(job.get('account', 'kuchiriel'), 'kernels', 'status', job['slug'])
                 # Auto-anuncio: qualquer mudança de status vira evento + bus.
                 # Ninguém precisa ficar rodando `kaggle status` na mão.
                 now = time.time()
