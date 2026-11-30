@@ -3,7 +3,7 @@
 # Uso: ./scripts/ctx-usage.sh [--since "7 days ago"]
 # Métricas: reqs, média/max de tokens gerados, TG médio, erros.
 # Guia decisões de ctx/parallel com dados em vez de achismo.
-set -uo pipefail
+set -euo pipefail
 
 SINCE="${2:-7 days ago}"
 # Escopo: invocação atual do serviço (evita misturar eras Qwen/Bonsai).
@@ -15,8 +15,8 @@ else
 fi
 
 REQS=$(echo "$LOG" | grep -c "launch_slot_" || true)
-NGEN=$(echo "$LOG" | grep -oE "n_gen =[ ]+[0-9]+" | grep -oE "[0-9]+" | awk '{s+=$1; c++; if($1>m)m=$1} END {printf "n=%d media=%.0f max=%d", c+0, (c?s/c:0), m+0}')
-TG=$(echo "$LOG" | grep -oE "tg =[ ]+[0-9.]+" | grep -oE "[0-9.]+" | awk '{s+=$1; c++} END {printf "media=%.1f", (c?s/c:0)}')
+NGEN=$(echo "$LOG" | grep -oE "n_gen =[ ]+[0-9]+" | grep -oE "[0-9]+" | awk '{s+=$1; c++; if($1>m)m=$1} END {printf "n=%d media=%.0f max=%d", c+0, (c?s/c:0), m+0}') || true
+TG=$(echo "$LOG" | grep -oE "tg =[ ]+[0-9.]+" | grep -oE "[0-9.]+" | awk '{s+=$1; c++} END {printf "media=%.1f", (c?s/c:0)}') || true
 ERRS=$(echo "$LOG" | grep -ciE "error|fail|oom|cuda.*lost" || true)
 
 echo "== Uso LLM desde: $SINCE =="
