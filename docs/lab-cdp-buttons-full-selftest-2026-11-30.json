@@ -1,0 +1,94 @@
+{
+  "ok": true,
+  "cases": [
+    {
+      "name": "timeout_then_success",
+      "rc": 0,
+      "passed": true,
+      "outcome": "clicked",
+      "target_id": "fixture-timeout-target-2",
+      "initial_outcome": "timeout",
+      "initial_error": "controlled timeout",
+      "initial_details": {
+        "target_id": "fixture-timeout-target-1",
+        "screenshot": {
+          "before": 11,
+          "after": 12
+        }
+      },
+      "failures": [
+        {
+          "outcome": "timeout",
+          "error": "controlled timeout",
+          "details": {
+            "target_id": "fixture-timeout-target-1",
+            "screenshot": {
+              "before": 11,
+              "after": 12
+            }
+          }
+        }
+      ],
+      "retried": true,
+      "attempts": 2
+    },
+    {
+      "name": "missing_result_then_success",
+      "rc": 0,
+      "passed": true,
+      "outcome": "clicked",
+      "target_id": "fixture-missing-target-2",
+      "initial_outcome": "missing_result",
+      "initial_error": "missing_result",
+      "initial_details": {
+        "target_id": "fixture-missing-target-1",
+        "stderr": "fixture"
+      },
+      "failures": [
+        {
+          "outcome": "missing_result",
+          "error": "missing_result",
+          "details": {
+            "target_id": "fixture-missing-target-1",
+            "stderr": "fixture"
+          }
+        }
+      ],
+      "retried": true,
+      "attempts": 2
+    },
+    {
+      "name": "all_attempts_fail_closed",
+      "rc": 0,
+      "passed": true,
+      "outcome": "timeout_after_retry",
+      "initial_outcome": "timeout",
+      "initial_error": "controlled failure 1",
+      "initial_details": {
+        "target_id": "fixture-failed-target-1"
+      },
+      "failures": [
+        {
+          "outcome": "timeout",
+          "error": "controlled failure 1",
+          "details": {
+            "target_id": "fixture-failed-target-1"
+          }
+        },
+        {
+          "outcome": "timeout",
+          "error": "controlled failure 2",
+          "details": {
+            "target_id": "fixture-failed-target-2"
+          }
+        }
+      ],
+      "errors": [],
+      "error": "controlled failure 1",
+      "action_ms": null,
+      "responded": false,
+      "retried": true,
+      "attempts": 2
+    }
+  ]
+}

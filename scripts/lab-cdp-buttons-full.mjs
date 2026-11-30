@@ -62,6 +62,90 @@ function runChild(args) {
   });
 }
 
+async function runSelfTest() {
+  const cases = [];
+  const record = (name, passed, details = {}) => cases.push({ name, rc: passed ? 0 : 1, passed, ...details });
+
+  const timeoutIds = [];
+  const timeoutResult = await retryWithFreshTarget(async (attempt) => {
+    const targetId = `fixture-timeout-target-${attempt + 1}`;
+    timeoutIds.push(targetId);
+    if (attempt === 0) {
+      const error = new Error("controlled timeout");
+      error.outcome = "timeout";
+      error.details = { target_id: targetId, screenshot: { before: 11, after: 12 } };
+      throw error;
+    }
+    return { outcome: "clicked", target_id: targetId };
+  }, 2);
+  record(
+    "timeout_then_success",
+    timeoutResult.outcome === "clicked"
+    && timeoutResult.initial_outcome === "timeout"
+    && timeoutResult.retried === true
+    && timeoutResult.attempts === 2
+    && timeoutResult.failures?.length === 1
+    && timeoutResult.initial_details?.target_id === timeoutIds[0]
+    && timeoutIds.length === 2
+    && timeoutIds[0] !== timeoutIds[1],
+    timeoutResult,
+  );
+
+  const missingIds = [];
+  const missingResult = await retryWithFreshTarget(async (attempt) => {
+    const targetId = `fixture-missing-target-${attempt + 1}`;
+    missingIds.push(targetId);
+    if (attempt === 0) {
+      const error = new Error("missing_result");
+      error.outcome = "missing_result";
+      error.details = { target_id: targetId, stderr: "fixture" };
+      throw error;
+    }
+    return { outcome: "clicked", target_id: targetId };
+  }, 2);
+  record(
+    "missing_result_then_success",
+    missingResult.outcome === "clicked"
+    && missingResult.initial_outcome === "missing_result"
+    && missingResult.retried === true
+    && missingResult.attempts === 2
+    && missingResult.failures?.length === 1
+    && missingResult.initial_details?.target_id === missingIds[0]
+    && missingIds.length === 2
+    && missingIds[0] !== missingIds[1],
+    missingResult,
+  );
+
+  const failedIds = [];
+  const failedResult = await retryWithFreshTarget(async (attempt) => {
+    const targetId = `fixture-failed-target-${attempt + 1}`;
+    failedIds.push(targetId);
+    const error = new Error(`controlled failure ${attempt + 1}`);
+    error.outcome = "timeout";
+    error.details = { target_id: targetId };
+    throw error;
+  }, 2);
+  record(
+    "all_attempts_fail_closed",
+    failedResult.outcome === "timeout_after_retry"
+    && failedResult.initial_outcome === "timeout"
+    && failedResult.retried === true
+    && failedResult.attempts === 2
+    && failedResult.failures?.length === 2
+    && failedIds.length === 2
+    && failedIds[0] !== failedIds[1],
+    failedResult,
+  );
+
+  const result = { ok: cases.every((x) => x.passed), cases };
+  console.log(JSON.stringify(result, null, 2));
+  return result.ok ? 0 : 1;
+}
+
+if (process.argv.includes("--self-test")) {
+  process.exit(await runSelfTest());
+}
+
 await mkdir(workDir, { recursive: true });
 const dryRecord = await retryWithFreshTarget(async () => {
   await closeLabTargets();
