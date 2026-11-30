@@ -52,7 +52,7 @@
 # LOG (auditoria pós-compact): ~/projects/AGENTS-MSG.log
 # (26/11, medido) O caminho pode ser apontado por AGENTS_MSG_LOG para o
 # teste isolar o log (o default continua sendo o log da casa).
-set -eu
+set -euo pipefail
 PATH="$HOME/.nix-profile/bin:/run/current-system/sw/bin:$PATH"
 HERE="$(dirname "$(realpath "$0")")"
 ROSTER="$HERE/agent-roster.py"
