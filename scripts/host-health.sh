@@ -18,7 +18,7 @@
 #   scripts/host-health.sh --quiet    # só o veredito (exit 0/1/2)
 #
 # EXIT: 0 = OK, 1 = ATENCAO, 2 = CRITICO (--quiet)
-set -uo pipefail
+set -euo pipefail
 
 MODE="human"
 case "${1:-}" in
