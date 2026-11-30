@@ -17,12 +17,12 @@
 # USO:
 #   dungeon-lab.sh --model mtp-code      # Qwen 4B MTP perfil de coding (:8096)
 #   dungeon-lab.sh --model bonsai        # o modelo do legado (:8080)
-set -uo pipefail
+set -euo pipefail
 
 REPO=/home/nixos/projects/nixos-ai
 DEV_PY=/nix/store/jy00n3jp5xj8s40n1fbldmkcr5n7avxc-python3-3.13.15/bin/python3
 GIT_BIN=/nix/store/b1wn5clix1mz4vpfih7x9cnj9qfh7c6h-git-2.54.0/bin
-CORE_BIN=$(ls -d /nix/store/*coreutils-*/bin 2>/dev/null | head -1)
+CORE_BIN=$(ls -d /nix/store/*coreutils-*/bin 2>/dev/null | head -1 || true)
 
 MODEL=mtp-code
 BASE_URL=http://127.0.0.1:8096/v1
