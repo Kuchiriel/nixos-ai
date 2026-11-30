@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # hot-swap-model.sh — troca o modelo na porta 8096 sem desligar o hub
 # Uso: hot-swap-model.sh <mtp|bonsai>
-set -uo pipefail
+set -euo pipefail
 
 MODEL="${1:-}"
 PORT="8096"
@@ -13,7 +13,7 @@ mkdir -p "$LOG_DIR"
 kill_port() {
   local port="$1"
   local pid
-  pid=$(ss -ltnp 2>/dev/null | grep ":${port} " | grep -oE "pid=[0-9]+" | head -1 | cut -d= -f2)
+  pid=$(ss -ltnp 2>/dev/null | grep ":${port} " | grep -oE "pid=[0-9]+" | head -1 | cut -d= -f2 || true)
   if [ -n "$pid" ]; then
     echo "[hot-swap] matando processo na porta $port (pid $pid)"
     kill "$pid" 2>/dev/null || true
@@ -76,4 +76,4 @@ case "$MODEL" in
 esac
 
 echo "[hot-swap] concluído: $MODEL na porta $PORT"
-nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader 2>/dev/null
+nvidia-smi --query-gpu=memory.used,memory.total --format=csv,noheader 2>/dev/null || true
