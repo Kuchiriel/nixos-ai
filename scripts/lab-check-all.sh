@@ -12,7 +12,7 @@ falhas=0
 echo "== lab-check-all ($(date -u +%H:%M:%SZ)) =="
 
 # (1) HTTP
-code="$(curl -s -o /dev/null -w '%{http_code}' "$URL")"
+code="$(curl --connect-timeout 5 --max-time 15 -s -o /dev/null -w '%{http_code}' "$URL")"
 if [ "$code" = "200" ]; then
   echo "HTTP : /lab 200"
 else
