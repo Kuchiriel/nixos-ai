@@ -12,7 +12,7 @@ N=$(printf '%s\n' "$OUT" | grep -oE 'total promovidos: [0-9]+' | grep -oE '[0-9]
 [ "${N:-0}" -gt 0 ] || exit 0
 
 TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
-BODY=$(mktemp)
+BODY=$(mktemp "${TMPDIR:-/tmp}/fleet-watchdog.XXXXXX")
 cat > "$BODY" <<EOF
 **status** de \`fleet-watchdog\` na lane \`host/frota\` → todos
 
