@@ -2,7 +2,7 @@
 # F99: preparacao de posicao 4096. SEM treino por aqui.
 # --check  → so guard, nao executa nada
 # --test   → forward rapido em seq4096 (CPU, modelo pequeno), sem GPU
-set -uo pipefail
+set -euo pipefail
 if [ "${1:-}" = "--check" ]; then
   echo "POS4K: --check OK (sem treino, sem GPU; modo=${2:-})"
   exit 0
