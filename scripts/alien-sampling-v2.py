@@ -9,6 +9,10 @@ from pathlib import Path
 
 # Seeds dinamicos: temas NOVOS descobertos no RAG/papers (nao os 6 fixos
 # que saturaram em 4 execucoes). Cada seed puxa trechos com proveniencia.
+# (01/12) sementes NOVAS vindas do paper 2604.06169 (In-Place TTT) lido hoje —
+# as 6 antigas saturaram em 8/8 hipoteses identicas por 2 rodadas seguidas.
+NEW_SEEDS = ("in-place test-time training fast weights final projection MLP",
+             "chunk-wise weight update inference next token prediction")
 SEEDS = ("elastic latent recurrence loop index conditioning",
          "per-token halting KL convergence fixed point",
          "lossless speculative decoding draft verify",
@@ -19,12 +23,16 @@ COLLS = ("code_index", "books", "jarvis_test_frontier_2026_11")
 TECH = ("residual", "normalization", "attention", "mlp", "loop", "recurrent",
         "depth", "kv", "cache", "context", "compression", "entropy", "arithmetic",
         "quantization", "ternary", "tokenizer", "byte", "multimodal", "vision",
-        "prelude", "coda", "scaling", "exponent", "harness", "memory", "latency")
+        "prelude", "coda", "scaling", "exponent", "harness", "memory", "latency",
+        # (01/12) atomos do paper 2604.06169 (In-Place TTT) lido hoje — expande o
+        # vocabulario para gerar pares NOVOS, nao so reordenar os antigos.
+        "ttt", "fast", "projection", "chunk", "inference", "adapt", "finetune")
 
 PHRASES = ("elastic latent recurrence", "per-token halting", "fixed point",
            "lossless speculative", "multi-token", "byte-level", "educational corpus",
            "residual normalization", "massive activations", "scaling exponent",
-           "loop index", "KV cache")
+           "loop index", "KV cache", "in-place ttt", "fast weights",
+           "final projection", "chunk-wise update")
 
 def atoms(text):
     low = text.lower()
@@ -60,16 +68,39 @@ def bootstrap():
         env["PYTHONPATH"] = src + (":" + old if old else "")
         os.execve(venv, [venv] + sys.argv, env)
 
+FAILED_FILES = [
+    "/home/nixos/projects/ai-mesh/docs/alien-testados-nao-serviu.md",
+    "/home/nixos/work/hybrid/alien-testados-nao-serviu.md",
+    "/home/nixos/Books/papers/frontier-2026-11-27/alien-testados-nao-serviu.md",
+]
+
+def failed_filter():
+    """Le o registro canônico de TESTADO-NAO-SERVIU e devolve (termos, motivos, fonte)."""
+    fp = next((Path(x) for x in FAILED_FILES if Path(x).exists()), None)
+    if fp is None:
+        return [], [], None
+    txt = fp.read_text(encoding="utf-8", errors="replace").lower()
+    termos = ["cma", "curriculum", "ngpt_only", "molt-kv", "flt", "tensorio", "ternario"]
+    ativos = [t for t in termos if t in txt]
+    motivos = [l.strip()[:110] for l in txt.splitlines() if "falsificado" in l or "nao serviu" in l or "não serviu" in l][:8]
+    return ativos, motivos, str(fp)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
     ap.add_argument("--top", type=int, default=8)
+    ap.add_argument("--offset", type=int, default=0,
+                    help="rota as sementes (novidade em rodadas repetidas)")
     a = ap.parse_args()
     bootstrap()
     from jarvis.core.rag import HybridSearch
     hs = HybridSearch()
+    seeds_all = NEW_SEEDS + SEEDS
+    off = a.offset % len(seeds_all)
+    seed_list = seeds_all[off:] + seeds_all[:off]
     pool, seen = [], set()
-    for seed in SEEDS:
+    for seed in seed_list:
         for coll in COLLS:
             for h in hs.search(seed, top_k=3, collection=coll, use_rerank=False):
                 if h.path in seen: continue
@@ -104,7 +135,9 @@ def main():
         avail_score = round(sum(sc for _, sc in hits), 3)
         score = round(c["coherence"] / max(1, avail_paths), 3)
         x, y = c["ev"]
-        out.append({"id": f"dyn-{'_'.join(aa)}-{len(out)}", "atoms": c["shared"],
+        out.append({"id": f"dyn-{'_'.join(aa)}-{len(out)}-r{a.offset}",
+                    "atoms_sig": "|".join(c["shared"]),
+                    "atoms": c["shared"],
                     "coherence": c["coherence"], "availability_paths": avail_paths,
                     "availability_score_sum": avail_score,
                     "alien_score": score,
@@ -113,12 +146,41 @@ def main():
                                  "arxiv": z["arxiv"], "snippet": z["snippet"]} for z in [x, y]],
                     "promotion_gate": "PRE-REGISTRAR metrica/baseline/limite/custo antes de promover; alien_score so ordena candidatos",
                     "status": "candidate"})
+    failed, motivos, failed_src = failed_filter()
+    # (01/12) dedup por PAR DE ATOMOS contra o historico (novidade REAL, nao so ID)
+    hist_path = Path("/home/nixos/work/hybrid/alien-ids-historico.json")
+    historico = json.loads(hist_path.read_text()) if hist_path.exists() else []
+    antes = len(out)
+    out = [h for h in out if h["atoms_sig"] not in historico]
+    novidade = len(out)
+    historico += [h["atoms_sig"] for h in out]
+    hist_path.write_text(json.dumps(historico[-500:], ensure_ascii=False))
+    # hipotese que repete termo/atom/paper FALSIFICADO sem reabertura motivada = PULAR
+    def _hits_failed(h):
+        blob = " ".join([
+            h.get("hypothesis",""), " ".join(h.get("atoms",[])), h.get("atoms_sig",""),
+            " ".join(str(s.get("arxiv","")) for s in h.get("sources",[])),
+            " ".join(str(s.get("path","")) for s in h.get("sources",[])),
+        ]).lower()
+        return any(t in blob for t in failed)
+    out2 = []
+    for h in out:
+        if _hits_failed(h) and "reabertura" not in h.get("hypothesis","" ).lower():
+            continue
+        out2.append(h)
+    out = out2
     res = {"event": "alien_dynamic", "ts": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
-           "seeds": list(SEEDS), "pool": len(pool), "hypotheses": out,
+           "seeds": seed_list, "offset": a.offset, "pool": len(pool), "hypotheses": out,
+           "novidade": {"antes_dedup": antes, "novas_assinaturas": novidade,
+                        "historico_total": len(historico)},
+           "filtro_falhas": {"termos": failed, "motivos": motivos, "fonte": failed_src,
+                             "hipoteses_antes": antes, "hipoteses_depois": len(out),
+                             "puladas": antes - len(out)},
            "novos": [h["id"] for h in out if not h["id"].startswith(("kv_", "codigo_", "compressao_"))],
            "note": "idea atoms dinamicos com proveniencia; nao e' evidencia"}
     Path(a.out).write_text(json.dumps(res, indent=2, ensure_ascii=False) + "\n")
-    print(json.dumps({"pool": len(pool), "hipoteses": len(out), "out": a.out}))
+    print(json.dumps({"pool": len(pool), "hipoteses": len(out),
+                      "novas": novidade, "out": a.out}))
 
 if __name__ == "__main__":
     main()
