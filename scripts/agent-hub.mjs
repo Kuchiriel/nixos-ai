@@ -1014,6 +1014,120 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
     } catch { return send(404, 'three-inline.js ausente'); }
   }
 
+
+
+  // /lab/completo e /lab/dash: servem os arquivos reais (nao redirecionam)
+  if (req.method === 'GET' && (url.pathname === '/lab/completo' || url.pathname === '/lab/index.html')) {
+    try {
+      const full = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/index.html', 'utf8');
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store, must-revalidate', 'Pragma': 'no-cache' });
+      return res.end(full);
+    } catch { /* cai */ }
+  }
+  if (req.method === 'GET' && url.pathname === '/lab/dash') {
+    try {
+      const dash = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/lab-dashboard.html', 'utf8');
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store, must-revalidate', 'Pragma': 'no-cache' });
+      return res.end(dash);
+    } catch { /* cai */ }
+  }
+  // ===== CONSOLIDACAO (30/11 20:5xZ, dono) — um app so: o mission control =====
+  // Todas as URLs de lab do hub redirecionam para o SvelteKit (:5173/lab).
+  // /lab/pontos continua aqui (fonte de dados vivos lida dos run.logs).
+  if (req.method === 'GET' && ['/lab','/lab/','/lab/agora','/lab/lite','/lab/index.html','/hub/lab'].includes(url.pathname)) {
+    res.writeHead(302, { Location: 'http://nitro-v15.tailbcc368.ts.net:5173/lab' });
+    return res.end();
+  }
+  if (req.method === 'GET' && ['/lab-arquitetura','/lab/arquitetura','/lab/arquitetura/'].includes(url.pathname)) {
+    res.writeHead(302, { Location: 'http://nitro-v15.tailbcc368.ts.net:5173/lab-arquitetura' });
+    return res.end();
+  }
+  if (req.method === 'GET' && ['/lab/secoes','/lab/secoes/'].includes(url.pathname)) {
+    res.writeHead(302, { Location: 'http://nitro-v15.tailbcc368.ts.net:5173/lab/secoes' });
+    return res.end();
+  }
+
+  // ===== (30/11 18:2xZ, dono: dashboard real-time/interativo/mobile) =====
+  // /lab/pontos -> pontos vivos lidos dos run.logs (s42 x s51) + gate
+  if (req.method === 'GET' && url.pathname === '/lab/pontos') {
+    // async: import dinamico (hub e ESM)
+    try {
+      const fsn = await import('node:fs');
+      const fs = fsn;
+      const H = HOME + '/work/hybrid/';
+      function pontos(arq, limite) {
+        const fp = H + arq;
+        if (!fs.existsSync(fp)) return { erro: 'sem ' + arq };
+        const linhas = fs.readFileSync(fp, 'utf8').split('\n');
+        const out = [];
+        const re = /\{"step": (\d+), "phase": (\d+), "loss": ([0-9.]+), "val": ([0-9.]+), "acc": ([0-9.]+)\}/;
+        for (let i = linhas.length - 1; i >= 0 && out.length < limite; i--) {
+          const m = linhas[i].match(re);
+          if (m) out.unshift({ step: +m[1], phase: +m[2], loss: +m[3], val: +m[4], acc: +m[5] });
+        }
+        const rl = linhas.filter(l => l.startsWith('RESULT')).pop() || null;
+        return { pontos: out, result: rl ? JSON.parse(rl.slice(7)) : null,
+                 arquivo: arq, linhas: linhas.length };
+      }
+      const live = JSON.parse(fs.readFileSync(H + 'live-status.json', 'utf8'));
+      // (30/11 21:3xZ) ANTES eram 2 arquivos fixos -> treino novo (s52) nao aparecia.
+      // Agora: descobre TODOS os runs escala-*-a-run.log e devolve cada um.
+      const runs = {};
+      const dir = fs.readdirSync ? fs.readdirSync(H) : [];
+      for (const f of dir) {
+        const m = f.match(/^escala-(.+)-s(\d+)-a-run\.log$/);
+        if (!m) continue;
+        runs[f.replace('-run.log','')] = pontos(f, 60);
+      }
+      // (30/11 21:37Z) AGORA = o run VIVO (sem RESULT), nao o de maior passo.
+      // s42/s50/s51 ja tem RESULT (acabados); o s52 ainda nao -> ele é o "agora".
+      let agora = null;
+      for (const k of Object.keys(runs)) {
+        if (!runs[k].result) { agora = k; break; }
+      }
+      if (!agora) {
+        let melhor = -1;
+        for (const k of Object.keys(runs)) {
+          const ps = runs[k].pontos || [];
+          const last = ps.length ? ps[ps.length-1].step : -1;
+          if (last > melhor) { melhor = last; agora = k; }
+        }
+      }
+      const payload = {
+        ts: new Date().toISOString(),
+        runs: runs, agora: agora,
+        s42: runs['escala-1216-s42-a'] || {},
+        s51: runs['escala-1216-s51-a'] || {},
+        vivos: live.jobs.filter(j => !j.done).map(j => j.id),
+        fechados: live.jobs.filter(j => j.done).length,
+      };
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store, must-revalidate' });
+      return res.end(JSON.stringify(payload));
+    } catch (e) { return send(500, String(e)); }
+  }
+
+  // /lab/dash -> o dashboard (HTML autocontido, mobile-first, sem sidebar)
+  if (req.method === 'GET' && url.pathname === '/lab/dash') {
+    try {
+      const html = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/lab-dashboard.html', 'utf8');
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store, must-revalidate', 'Pragma': 'no-cache' });
+      return res.end(html);
+    } catch (e) { return send(404, 'lab-dashboard.html ausente'); }
+  }
+
+  // /lab/lite-tambem serve o dashboard (link curto)
+  if (req.method === 'GET' && url.pathname === '/lab/agora-dash') {
+    try {
+      const html = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/lab-dashboard.html', 'utf8');
+      res.writeHead(302, { Location: '/lab/dash' });
+      return res.end();
+    } catch (e) { /* cai */ }
+  }
+
   if (req.method === 'GET' && url.pathname === '/lab/lite') {
     try {
       const lite = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/lab-lite.html', 'utf8');
@@ -1031,7 +1145,69 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
     } catch { return send(404, 'lab lite ausente'); }
   }
 
-  if (req.method === 'GET' && (url.pathname === '/lab' || url.pathname === '/lab/' || url.pathname === '/lab/index.html' || url.pathname === '/hub/lab' || url.pathname === '/hub/lab/' || url.pathname === '/hub/lab/index.html')) {
+  // (30/11) /lab = pagina UNICA e simples (lab-agora.html), sem '/na' na frente.
+  // Dono no celular: uma URL, 2 cartoes no topo, link para o resto. A pagina
+  // antiga (index.html ~600KB) fica em /lab/completo.
+  // ===== (01/12, dono: 'as coisas do lab todas precisam viver no svektekit
+  // mission control') — /lab/lacunas: LACUNAS PREENCHIDAS pelo juiz, lidas do
+  // lab-facts (fonte unica; nada digitado).
+  if (req.method === 'GET' && ['/lab/lacunas', '/lab/lacunas/'].includes(url.pathname)) {
+    try {
+      const fs = await import('node:fs');
+      const lf = JSON.parse(fs.readFileSync(HOME + '/projects/ai-mesh/docs/lab-facts.json', 'utf8'));
+      let gate = (lf.gates || []).find(g => String(g.id || '').startsWith('lacunas-juiz-')) || null;
+      const itens = (gate && gate.preenchidas) || [];
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8',
+                           'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({
+        ts: (gate && gate.ts) || lf.ts || '',
+        total_preenchidas: itens.length,
+        ainda_sem_numero: (gate && gate.ainda_sem_numero) || [],
+        itens: itens.map(x => ({ id: x.id, numero: x.numero, leitura: x.leitura, fonte: x.fonte })),
+      }));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ erro: String(e).slice(0, 160) }));
+    }
+    return res.end();
+  }
+
+  if (req.method === 'GET' && (url.pathname === '/lab' || url.pathname === '/lab/' || url.pathname === '/lab/agora' || url.pathname === '/lab-agora.html' || url.pathname === '/hub/lab' || url.pathname === '/hub/lab/')) {
+    try {
+      const agora = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/lab-agora.html', 'utf8');
+      const aceA = String(req.headers['accept-encoding'] || '');
+      if (aceA.includes('gzip')) {
+        const gzA = gzipSync(agora);
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store, must-revalidate', 'Pragma': 'no-cache',
+          'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding' });
+        return res.end(gzA);
+      }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store, must-revalidate', 'Pragma': 'no-cache' });
+      return res.end(agora);
+    } catch { /* cai na rota antiga abaixo */ }
+  }
+
+  // /lab/completo e /lab/full: a pagina antiga completa.
+  if (req.method === 'GET' && (url.pathname === '/lab/completo' || url.pathname === '/lab/full' || url.pathname === '/lab/index.html')) {
+    try {
+      const lab = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/index.html', 'utf8');
+      const ace = String(req.headers['accept-encoding'] || '');
+      if (ace.includes('gzip')) {
+        const gz = gzipSync(lab);
+        res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': 'no-store, must-revalidate', 'Pragma': 'no-cache',
+          'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding' });
+        return res.end(gz);
+      }
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'no-store, must-revalidate', 'Pragma': 'no-cache' });
+      return res.end(lab);
+    } catch { return send(404, 'lab completo ausente'); }
+  }
+
+  if (false) {
     try {
       const lab = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/index.html', 'utf8');
       // sem cache: aba velja na TV nunca mais mostrar versao velha (28/11? nao — 29/11 02:50Z, cobrado pelo dono)
