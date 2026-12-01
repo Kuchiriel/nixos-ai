@@ -1,5 +1,8 @@
-import { handleLegacy } from '$lib/server/legacy-hub';
+import { json } from '@sveltejs/kit';
+import { labPainel } from '$lib/server/lab';
+import { hubError } from '$lib/server/fleet';
 
-export function GET({ request, url }) {
-  return handleLegacy(request, '/lab/painel' + url.search);
+export function GET() {
+  try { return json(labPainel(), { headers: { 'Cache-Control': 'no-store' } }); }
+  catch (error) { return json({ erro: hubError(error).slice(0, 160) }, { status: 500 }); }
 }

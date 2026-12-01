@@ -73,6 +73,92 @@ export function labPontos() {
   };
 }
 
+
+const FACTS = '/home/nixos/projects/ai-mesh/docs/';
+function factsJson() {
+  return JSON.parse(readFileSync(FACTS + 'lab-facts.json', 'utf8'));
+}
+
+export function labLacunas() {
+  const lf = factsJson();
+  const gate = (lf.gates || []).find((g: any) => String(g.id || '').startsWith('lacunas-juiz-')) || null;
+  const itens = gate?.preenchidas || [];
+  return {
+    ts: gate?.ts || lf.ts || '', total_preenchidas: itens.length,
+    ainda_sem_numero: gate?.ainda_sem_numero || [],
+    itens: itens.map((x: any) => ({ id: x.id, numero: x.numero, leitura: x.leitura, fonte: x.fonte })),
+  };
+}
+
+function trajectory(lf: any, tamanho: string) {
+  const ds = (lf.pares_escala || []).filter((p: any) => String(p.event || '').includes(tamanho))
+    .map((p: any) => p.delta_A_menos_B).filter((d: any) => d !== null && d !== undefined);
+  if (!ds.length) return null;
+  const media = ds.reduce((a: number, b: number) => a + b, 0) / ds.length;
+  return { media: Number(media.toFixed(4)), n: ds.length };
+}
+
+export function labPainel() {
+  const lf = factsJson();
+  const up = lf.checkpoint_operacional || {};
+  const bc = lf.baseline_canonico_gate || {};
+  let trava = 'promocao canonical exige eixo distinto (decisao conjunta 29/11)';
+  for (const p of lf.pendencias || []) {
+    if (/par 2\/2 falhou|sem promocao/i.test(String(p))) { trava = String(p).slice(0, 150); break; }
+  }
+  let jobs: any[] = [];
+  try {
+    const ls = JSON.parse(readFileSync(HYBRID + 'live-status.json', 'utf8'));
+    jobs = (ls.jobs || []).map((j: any) => ({ id: j.id, done: j.done === true }));
+  } catch { /* auxiliar; o vivo real vem de labPontos */ }
+  return {
+    ts: lf.ts || '',
+    melhor: up.val_loss !== undefined ? { frente: up.frente, val: up.val_loss, acc: up.acc } : null,
+    canonico: bc.val_loss !== undefined ? { frente: bc.frente, val: bc.val_loss, acc: bc.acc } : null,
+    trava,
+    trajetoria: { d320: trajectory(lf, 'd320'), d704: trajectory(lf, 'd704'), d1216: trajectory(lf, 'd1216') },
+    piso_ruido: 0.0012, gate_promocional: { val: 1.4058, acc: 0.6267 }, jobs,
+    vivos: labPontos().vivos,
+  };
+}
+
+export function labCurva() {
+  const lf = factsJson();
+  const pontos: any[] = [];
+  for (const p of lf.pares_escala || []) {
+    const ev = String(p.event || '');
+    const tamanho = ev.includes('d1216') ? 'd1216' : ev.includes('d320') ? 'd320' : ev.includes('d704') ? 'd704' : '?';
+    const delta = p.delta_A_menos_B;
+    if (delta === undefined || delta === null) continue;
+    const seed = ev.includes('s50') ? 's50' : ev.includes('s42') ? 's42' : '?';
+    pontos.push({ tamanho, seed, delta, ts: p.ts || '', evento: p.event || '' });
+  }
+  return {
+    ts: lf.ts || '', pontos, piso_ruido: 0.0012,
+    gate_promocional: { val: 1.4058, acc: 0.6267, cruzado: false },
+    leitura: 'delta val batch1 - batch8 · verde = mais passos rendem mais · vermelho = passos maiores rendem mais',
+  };
+}
+
+export function labVeredictos() {
+  const arquivos = readdirSync(FACTS).filter(f => /^lab-ab-juiz-ia-verdicts.*\.json$/.test(f)).sort();
+  let juiz = '', ressalva = '', fonte = '';
+  let placar: Record<string, any> = {};
+  const pares: any[] = [];
+  for (const arquivo of arquivos) {
+    const d = JSON.parse(readFileSync(FACTS + arquivo, 'utf8'));
+    if (d.juiz) juiz = d.juiz;
+    if (d.ressalva) ressalva = String(d.ressalva).slice(0, 300);
+    if (d.placar) placar = Object.assign(placar, d.placar);
+    fonte = fonte ? fonte + ' + ' + arquivo : arquivo;
+    for (const k of Object.keys(d.verdicts || {})) {
+      if (pares.some(p => p.par === k)) continue;
+      pares.push({ par: k, voto: d.verdicts[k].voto || '?', just: d.verdicts[k].just || '' });
+    }
+  }
+  return { ts: new Date().toISOString(), juiz, ressalva, placar, fonte, total: pares.length, pares };
+}
+
 export function labFile(name: string): string {
   const allowed = new Set(['index.html', 'lab-agora.html', 'lab-dashboard.html']);
   if (!allowed.has(name)) throw new Error('arquivo de lab não permitido');
