@@ -1255,6 +1255,44 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
     return res.end();
   }
 
+  // ===== (01/12, dono: lab no mission control) — /lab/veredictos: veredictos
+  // do juiz por par, dos JSONs FIXADOS (sem reavaliar). Fonte unica.
+  if (req.method === 'GET' && ['/lab/veredictos', '/lab/veredictos/'].includes(url.pathname)) {
+    try {
+      const fs = await import('node:fs');
+      const dir = HOME + '/projects/ai-mesh/docs/';
+      const arquivos = fs.readdirSync(dir).filter(f => /^lab-ab-juiz-ia-verdicts.*\.json$/.test(f)).sort();
+      let juiz = '', ressalva = '', placar = {}, criterios = {}, fonte = '';
+      const pares = [];
+      for (const a of arquivos) {
+        let d;
+        try { d = JSON.parse(fs.readFileSync(dir + a, 'utf8')); } catch { continue; }
+        if (d.juiz) juiz = d.juiz;
+        if (d.ressalva) ressalva = String(d.ressalva).slice(0, 300);
+        if (d.placar) placar = Object.assign(placar, d.placar);
+        if (d.criterios) criterios = d.criterios;
+        fonte = fonte ? fonte + ' + ' + a : a;
+        const v = d.verdicts || {};
+        for (const k of Object.keys(v)) {
+          if (pares.some(p => p.par === k)) continue;
+          pares.push({ par: k, voto: v[k] && v[k].voto, just: v[k] && v[k].just, fonte: a });
+        }
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8',
+                           'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({
+        ts: new Date().toISOString(),
+        juiz, ressalva, placar, criterios, fonte,
+        total: pares.length,
+        pares: pares.map(p => ({ par: p.par, voto: p.voto || '?', just: p.just || '', fonte: p.fonte })),
+      }));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ erro: String(e).slice(0, 160) }));
+    }
+    return res.end();
+  }
+
   if (req.method === 'GET' && (url.pathname === '/lab' || url.pathname === '/lab/' || url.pathname === '/lab/agora' || url.pathname === '/lab-agora.html' || url.pathname === '/hub/lab' || url.pathname === '/hub/lab/')) {
     try {
       const agora = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/lab-agora.html', 'utf8');
@@ -1987,10 +2025,17 @@ const PORT = Number(process.env.PORT || 8091);
 // padrao agora e' loopback; para usar na tailnet de novo, e' preciso
 // BIND=:: de proposito (e o token continua obrigatorio).
 const BIND = process.env.BIND || '127.0.0.1';
-createServer((req, res) => handler(req, res).catch(e => { console.error('[hub]', e); res.writeHead(500, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: String(e) })); })).listen(PORT, BIND, () => console.log('[agent-hub] listening on ' + BIND + ':' + PORT));
+const hubServer = createServer((req, res) => handler(req, res).catch(e => { console.error('[hub]', e); res.writeHead(500, { 'Content-Type': 'application/json' }); res.end(JSON.stringify({ error: String(e) })); }));
+// O mesmo handler roda standalone (8091 legado) OU embutido no SvelteKit.
+// No modo embarcado nenhuma porta extra e aberta: o Vite e o unico servidor.
+if (process.env.AGENT_HUB_EMBED !== '1') {
+  hubServer.listen(PORT, BIND, () => console.log('[agent-hub] listening on ' + BIND + ':' + PORT));
+}
 // (16/11) O poller de eventos roda sempre (mesmo sem nenhum cliente SSE):
 // assim o primeiro a abrir o painel ja ve o historico recente e nao um
 // painel vazio ate a proxima mudanca.
 setTimeout(pollAll, 1500);
 setInterval(pollAll, 4000);
 console.log('[agent-hub] event poller on');
+
+export { handler };
