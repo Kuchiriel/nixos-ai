@@ -20,6 +20,7 @@ import json
 import re
 import shutil
 import subprocess
+import time
 import sys
 import tempfile
 from datetime import datetime, timezone
@@ -122,9 +123,36 @@ def _serie_full():
 
 
 
+def _frentes_vivas() -> list[str]:
+    """Runs locais abertos e recentes; live-status pode estar velho."""
+    processos = set()
+    for proc in Path('/proc').iterdir():
+        if not proc.name.isdigit():
+            continue
+        try:
+            import re as _re
+            cmd = (proc / 'cmdline').read_bytes().replace(b'\0', b' ').decode(errors='ignore')
+            m = _re.search(r'train-(escala-[^\s]+?)\.py', cmd)
+            if m:
+                processos.add(m.group(1))
+        except (OSError, PermissionError):
+            pass
+    out = []
+    for log in B.glob('escala-*-run.log'):
+        try:
+            txt = log.read_text(encoding='utf-8', errors='ignore')
+            nome = log.name.removesuffix('-run.log')
+            if nome in processos and 'RESULT ' not in txt and time.time() - log.stat().st_mtime < 6 * 3600:
+                out.append(nome)
+        except OSError:
+            pass
+    return sorted(out)
+
+
 def _micro() -> dict:
     """Micro-evolucao: ultima linha de passo do run.log mais recente + GPU."""
-    logs = sorted(B.glob('f2*-run.log'), key=lambda f: f.stat().st_mtime, reverse=True)
+    logs = sorted(list(B.glob('f2*-run.log')) + list(B.glob('escala-*-run.log')),
+                  key=lambda f: f.stat().st_mtime, reverse=True)
     out = {}
     if logs:
         log = logs[0]
@@ -145,6 +173,14 @@ def _micro() -> dict:
         import datetime as _dt
         out = {'log': log.name, 'log_mtime': _dt.datetime.fromtimestamp(
             log.stat().st_mtime).strftime('%H:%M:%S')}
+        for ln in linhas:
+            if ln.startswith('{') and 'corpus150-init' in ln:
+                try:
+                    init = json.loads(ln)
+                    if isinstance(init.get('steps'), list):
+                        out['steps'] = sum(int(x) for x in init['steps'])
+                except Exception:
+                    pass
         passos = [ln for ln in linhas if ln.startswith('{') and '"step"' in ln]
         if passos:
             try:
@@ -175,7 +211,7 @@ def _micro() -> dict:
                            timeout=10)
         mib = int(str(r.stdout).strip().split()[0]) if r.returncode == 0 else 0
         out['gpu_mib'] = mib
-        out['treino_ativo'] = mib > 1500
+        out['treino_ativo'] = bool(_frentes_vivas())
     except Exception:
         pass
     return out
@@ -346,7 +382,7 @@ def main() -> int:
         'ruido': _PISO,
         'regra_ruido': _REGRA,
         'gate_atual': gate_atual,
-        'frente_viva': [j.get('id') for j in live.get('jobs', []) if not j.get('done')],
+        'frente_viva': _frentes_vivas(),
     }
 
 
@@ -437,6 +473,9 @@ def main() -> int:
     # curva (item 3): deltas medidos por tamanho + faixa de ruido + gate
 
 
+    js = 'window.MACH_ARCH=' + json.dumps(dados, ensure_ascii=False) + ';\n'
+    (T / 'mach-arch.generated.js').write_text(js, encoding='utf-8')
+
     # SSR do machArch (2D): roda o viewer contra DOM stubado e injeta o HTML
     import subprocess as _sp
     mach_ssr = ''
@@ -449,7 +488,6 @@ def main() -> int:
     except Exception:
         mach_ssr = ''
 
-    js = 'window.MACH_ARCH=' + json.dumps(dados, ensure_ascii=False) + ';\n'
     # painel de lacunas (dono 29/11 ~21:40Z; dados do herald): se o
     # arquivo existir, entra inline junto; senao o painel nao renderiza.
 
@@ -698,7 +736,6 @@ def main() -> int:
     gp = T / 'lab-gaps.generated.js'
     gaps_js = gp.read_text(encoding='utf-8') if gp.exists() else ''
 
-    (T / 'mach-arch.generated.js').write_text(js, encoding='utf-8')
     viewer = (T / 'mach-arch.js').read_text(encoding='utf-8')
     for nome, corpo in (('mach-arch.generated.js', js), ('mach-arch.js', viewer)):
         if '</script' in corpo.lower():
@@ -746,6 +783,15 @@ def main() -> int:
                                          % datetime.now().strftime('%H%M%S'))
     shutil.copy2(IDX, bak)
     shutil.move(tmp, IDX)
+    # Mesma fonte canônica alimenta o SvelteKit (sem iframe e sem copia manual).
+    SV = H / 'projects/nixos-ai/modules/ai/jarvis/src/jarvis/webui/frontend/static/lab-legacy'
+    SV.mkdir(parents=True, exist_ok=True)
+    for nome in ('mach-arch.generated.js', 'mach-arch.js', 'mach-arch-static.html',
+                 'mach-stages.generated.js', 'machine3d-data.js', 'machine3d.js',
+                 'three-inline.js'):
+        src = T / nome
+        if src.exists():
+            shutil.copy2(src, SV / nome)
     print(f'index.html atualizado ({len(novo)} bytes; bak {bak}); '
           f'baseline={base_nome} val={num(base.get("val_loss"))}, '
           f'{len(medidos)} números, {len(serie)} na série')

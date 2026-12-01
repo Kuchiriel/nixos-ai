@@ -1,4 +1,4 @@
-import { writable, derived } from 'svelte/store';
+import { writable, derived, get } from 'svelte/store';
 import {
   fetchStatus,
   fetchCommands,
@@ -153,7 +153,7 @@ export function connectRealtime() {
             event: data.topic,
             priority: data.data?.severity ?? 'info',
             text: data.data?.title ?? data.topic,
-            focused: focus.get().focused,
+            focused: get(focus).focused,
             ts: Date.now(),
           }
         }));

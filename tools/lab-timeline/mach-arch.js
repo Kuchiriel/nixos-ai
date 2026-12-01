@@ -229,8 +229,8 @@ function dashProgresso() {
     var m = D.micro || {};
     var step = m.step;
     if (!step) { return ''; }
-    var totalRodada = 20000;
-    var pct = Math.min(100, Math.round(step / totalRodada * 100));
+    var totalRodada = Number(m.steps || 0);
+    var pct = totalRodada > 0 ? Math.min(100, Math.round(step / totalRodada * 100)) : null;
     function med(k) {
       var x = D.medidos && D.medidos[k];
       return x ? (x.v !== undefined ? x.v : x) : '';
@@ -242,20 +242,19 @@ function dashProgresso() {
       + 'PROGRESSO DO TREINO</span>'
       + '<span style="font:600 20px ui-monospace,monospace;color:'
       + (m.treino_ativo ? COR.acc : COR.sub) + '">' + esc(step)
-      + '<span style="font-size:12px;color:' + COR.sub + '"> / ' + totalRodada + ' passos</span></span>'
+      + '<span style="font-size:12px;color:' + COR.sub + '">' + (totalRodada > 0 ? (' / ' + totalRodada + ' passos') : ' passos') + '</span></span>'
       + '<span style="font:600 20px ui-monospace,monospace;color:' + COR.head + '">'
-      + esc(med('val_loss')) + '<span style="font-size:11px;color:' + COR.sub + '"> val</span></span>'
+      + esc(m.val ?? '—') + '<span style="font-size:11px;color:' + COR.sub + '"> val</span></span>'
       + '<span style="font:600 20px ui-monospace,monospace;color:' + COR.a + '">'
-      + esc(med('acc')) + '<span style="font-size:11px;color:' + COR.sub + '"> acc</span></span>'
-      + '<span style="color:' + COR.sub + ';font-size:12px">' + esc(med('tokens vistos'))
-      + ' tokens vistos</span></div>'
+      + esc(m.acc ?? '—') + '<span style="font-size:11px;color:' + COR.sub + '"> acc</span></span>'
+      + '</div>'
       + '<div style="margin-top:8px;height:14px;background:' + COR.card
       + ';border-radius:7px;overflow:hidden;border:1px solid ' + COR.linha + '">'
       + '<div style="height:100%;width:' + pct + '%;background:linear-gradient(90deg,'
       + COR.inp + ',' + COR.acc + ');border-radius:6px;transition:width 1.5s ease;'
       + 'background-size:200% 100%;animation:archFlui 3s linear infinite"></div></div>'
       + '<div style="display:flex;justify-content:space-between;margin-top:3px;'
-      + 'font-size:10px;color:' + COR.sub + '"><span>' + pct + '% da rodada</span>'
+      + 'font-size:10px;color:' + COR.sub + '"><span>' + (pct === null ? 'total não declarado no log' : (pct + '% da rodada')) + '</span>'
       + tokensBar()
       + '<span>fonte: ' + esc(m.log || '') + ' (' + esc(m.log_mtime || '') + ')</span></div>'
       + '</div>';
@@ -490,7 +489,7 @@ function micro() {
   }
   function render() {
     host.innerHTML = dashProgresso() + semaforo() +
-      + '<details style="margin-top:10px"><summary style="cursor:pointer;'
+      '<details style="margin-top:10px"><summary style="cursor:pointer;'
       + 'color:#8b949e;font-size:12px;padding:4px 0">Arquitetura real — '
       + esc(D.titulo) + ' · diagrama 2D, série e gate (clique para abrir)</summary>'
       + '<div style="display:flex;gap:8px;margin:10px 0;align-items:center;flex-wrap:wrap">'
@@ -594,6 +593,7 @@ function micro() {
   // animado, util; remover o que nao e visual). Feito por JS no meu bloco:
   // REORDENA e SIMPLIFICA sem apagar nada (reversivel, nao quebra script).
   function labInfantil() {
+    if (typeof window !== 'undefined' && window.LAB_SVELTE_ARCH) { return; }
     try {
       var body = document.body;
       var ordem = ['labNascer', 'machArch', 'maquina', 'lab3d', 'galeria', 'machAB'];
@@ -764,6 +764,7 @@ function micro() {
   /* Lacuna marcada != medida zero: eh campo que a linha do tempo ainda */
   /* nao tem. Fonte: lab-stage-gap-map-2026-11-29 (herald-termux-vision). */
   function renderGaps() {
+    if (typeof window !== 'undefined' && window.LAB_SVELTE_ARCH) { return; }
     try {
       var G = (typeof window !== 'undefined' && window.LAB_GAPS) || null;
       if (!G) { return; }
@@ -809,6 +810,7 @@ function micro() {
   /* Fonte: SSE do hub (/lab/stream, evento live). NAO inventa passo/val: */
   /* mostra so o que o stream carrega (jobs rodando/feitos + ts do evento). */
   function renderAgora() {
+    if (typeof window !== 'undefined' && window.LAB_SVELTE_ARCH) { return; }
     try {
       if (document.getElementById('labAgora')) { return; }
       var card = document.createElement('div');
@@ -865,6 +867,7 @@ function micro() {
   /* dono via dado cru antes da historia. Aqui: o que eh, como olhar, o que   */
   /* aprendemos. Nada removido: o secundario vai pra <details> abaixo.        */
   function renderComeco() {
+    if (typeof window !== 'undefined' && window.LAB_SVELTE_ARCH) { return; }
     try {
       if (document.getElementById('labComeco')) { return; }
       var card = document.createElement('div');
@@ -895,6 +898,7 @@ function micro() {
   // nao pode pular isto: medido 30/11, sem ele a pagina inchava e o alvo 3D
   // saia do range contratual 240-310 do vision)
   function recolherDados() {
+    if (typeof window !== 'undefined' && window.LAB_SVELTE_ARCH) { return; }
     try {
       var sec = ['labSamples', 'labGateStatus', 'labConcordance'];
       var host = null;
@@ -923,6 +927,7 @@ function micro() {
   /* Sem numero digitado: o cartao fraseia o que os dados medidos dizem. Se o   */
   /* bloco nao existir, diz 'fonte indisponivel' — nunca inventa.              */
   function preencherAprendemos() {
+    if (typeof window !== 'undefined' && window.LAB_SVELTE_ARCH) { return; }
     try {
       var alvo = document.getElementById('labAprendemosPar');
       if (!alvo) { return; }
@@ -967,6 +972,7 @@ function micro() {
   // extraida 30/11 para rodar TAMBEM no caminho de adocao do SSR
   // (medido: sem ela a pagina inflava e o 3D saia do range do vision)
   function repararNav(nav) {
+    if (typeof window !== 'undefined' && window.LAB_SVELTE_ARCH) { return; }
       var nz = document.getElementById('labNascer');
       if (nz) {
         var ids = ['cenaNascer', 'cenaRodada', 'cenaVivo'];
@@ -1042,6 +1048,7 @@ function micro() {
   // 12.490px — o dono nao via nada na TV. Nav no topo + secundario recolhido
   // em <details> (nada removido; DOM e texto intactos).
   (function () {
+    if (typeof window !== 'undefined' && window.LAB_SVELTE_ARCH) { return; }
     try {
       // 29/11 19:40Z: o modulo inline criava a nav PRIMEIRO (relative) e este
       // script retornava no guard — as melhoras nunca rodavam. Agora ADOTA a
@@ -1120,6 +1127,7 @@ function micro() {
 
   /* ---- veredictos do juiz no painel A/B (dados FIXADOS; so render) ---- */
   function renderVeredictosAB() {
+    if (typeof window !== 'undefined' && window.LAB_SVELTE_ARCH) { return; }
     try {
       var V = (typeof window !== 'undefined' && window.LAB_AB_VEREDICTOS) || null;
       var host = document.getElementById('machAB');
@@ -1162,6 +1170,7 @@ function micro() {
   // entrava em 156 e o painel caia para 661). insertBefore de node
   // existente REPOSICIONA — nao duplica.
   function garantirPainelNoTopo() {
+    if (typeof window !== 'undefined' && window.LAB_SVELTE_ARCH) { return; }
     try {
       var p = document.getElementById('labPainel');
       if (p && document.body.firstChild !== p) {
@@ -1192,6 +1201,7 @@ function micro() {
   /* LACUNAS (o que ainda nao medimos). Tudo dos blocos de dados ja         */
   /* existentes; os blocos completos ficam abaixo (nada removido).          */
   function renderPainelVivo() {
+    if (typeof window !== 'undefined' && window.LAB_SVELTE_ARCH) { return; }
     try {
       // SSR: se o card veio pre-renderizado (TV sem JS), SUBSTITUI pela
       // versao viva (com SSE) — nunca duplica, nunca abandona.

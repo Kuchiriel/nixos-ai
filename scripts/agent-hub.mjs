@@ -1051,6 +1051,21 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
 
   // ===== (30/11 18:2xZ, dono: dashboard real-time/interativo/mobile) =====
   // /lab/pontos -> pontos vivos lidos dos run.logs (s42 x s51) + gate
+  function processosEscalaHub() {
+    const out = new Set();
+    try {
+      for (const pid of readdirSync('/proc')) {
+        if (!/^\d+$/.test(pid)) continue;
+        try {
+          const cmd = readFileSync('/proc/' + pid + '/cmdline', 'utf8').replace(/\0/g, ' ');
+          const m = cmd.match(/train-(escala-[^\s]+?)\.py/);
+          if (m) out.add(m[1]);
+        } catch { /* processo some */ }
+      }
+    } catch { /* /proc indisponivel */ }
+    return out;
+  }
+
   if (req.method === 'GET' && url.pathname === '/lab/pontos') {
     // async: import dinamico (hub e ESM)
     try {
@@ -1077,7 +1092,7 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
       const runs = {};
       const dir = fs.readdirSync ? fs.readdirSync(H) : [];
       for (const f of dir) {
-        const m = f.match(/^escala-(.+)-s(\d+)-a-run\.log$/);
+        const m = f.match(/^escala-.+-run\.log$/);
         if (!m) continue;
         runs[f.replace('-run.log','')] = pontos(f, 60);
       }
@@ -1088,7 +1103,9 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
       const abertos = Object.keys(runs).filter(k => !runs[k].result).sort(porRecente);
       const agoraTs = Date.now() / 1000;
       const recentes = abertos.filter(k => agoraTs - (runs[k].mtime || 0) < 6 * 3600);
-      agora = recentes[0] || null;
+      const processos = processosEscalaHub();
+      const vivos = recentes.filter(k => processos.has(k)).sort(porRecente);
+      agora = vivos[0] || recentes[0] || null;
       if (!agora) {
         const fechadosRecentes = Object.keys(runs).sort(porRecente);
         agora = fechadosRecentes[0] || null;
@@ -1098,8 +1115,8 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
         runs: runs, agora: agora,
         s42: runs['escala-1216-s42-a'] || {},
         s51: runs['escala-1216-s51-a'] || {},
-        vivos: recentes,
-        vivos_fonte: 'run.logs sem RESULT e mtime < 6h',
+        vivos,
+        vivos_fonte: '/proc train-escala-*.py + run.log sem RESULT',
         fechados: live.jobs.filter(j => j.done).length,
       };
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8',
@@ -1355,6 +1372,11 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
     if (!prev) return send(404, JSON.stringify({ ok:false, error:'not found' }), 'application/json');
     const t = taskPush({ ...prev, ...body, id: prev.id });
     return send(200, JSON.stringify({ ok:true, task: t }), 'application/json');
+  }
+  // Historico simples para o painel legado (a UI chama /api/events antes do SSE).
+  if (req.method === 'GET' && url.pathname === '/api/events') {
+    if (!authorized(req)) return send(401, JSON.stringify({ error: 'token required (x-agent-hub-token)' }), 'application/json');
+    return send(200, JSON.stringify({ events: EVBUF.slice(-120).reverse(), ts: Date.now() }), 'application/json');
   }
   if (req.method === 'GET' && url.pathname === '/api/events/stream') {
     const t = url.searchParams.get('token') || '';

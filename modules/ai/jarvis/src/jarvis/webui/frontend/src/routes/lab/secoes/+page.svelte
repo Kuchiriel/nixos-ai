@@ -14,7 +14,7 @@
   <h1>lab completo — seções</h1>
   <p>O arquivo original continua preservado; os atalhos principais também têm views nativas e leves.</p>
   <nav><a href="/lab">lab agora</a><a href="/lab-arquitetura">arquitetura 2D/3D</a><a href="/lab/completo">lab legado completo</a></nav>
-  <div class="atalhos"><a href="/lab-painel">painel vivo</a><a href="/lab-curva">curva 3×3</a><a href="/lab-lacunas">lacunas</a><a href="/lab-veredictos">veredictos A/B</a></div>
+  <div class="atalhos"><a href="/lab/painel">painel · dados</a><a href="/lab/curva">curva · dados</a><a href="/lab/lacunas">lacunas · dados</a><a href="/lab-veredictos">veredictos A/B</a></div>
   <div class="lista">
     {#each secoes as s}
       <a class="item" href={'/lab/completo' + (anchors[s.nome] ? '#' + anchors[s.nome] : '')}>
