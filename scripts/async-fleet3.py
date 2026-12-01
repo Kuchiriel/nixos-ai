@@ -13,13 +13,32 @@ from pathlib import Path
 
 HERE = Path('/home/nixos')
 EVENTS = HERE / 'work/hybrid/async-events.jsonl'
-PHONE = 'u0_a438@100.104.175.123'  # PC->celular no tailnet funciona (assimetria: celular->PC caiu)
+# (01/12 10:21Z) IPv4 do celular MORTO (ssh connection refused, medido). Só IPv6 responde — TODO phone() depende disso para injetar wake.
+PHONE = 'u0_a438@fd7a:115c:a1e0::7f01:64bd'
 AW = '/data/data/com.termux/files/home/bin/auto-wake'
 BUS = '/data/data/com.termux/files/home/bin/bus-post'
 DIRECT = '/data/data/com.termux/files/home/bin/direct-msg'
 PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
+
+    # >>> WF_S53_JOBS_BEGIN (weaver-termux-codegen) >>>
+    # s53 REAL (seed 53) — a "s53" anterior era uma REPLICA do s52
+    # (trainer byte-identico, SEED=52, medido 01/12 12:0xZ; a replica foi
+    # parada e o log dela preservado como evidencia).
+    # Prova de que este e' outra semente: primeiro ponto (step 8000)
+    # val 2,5241 contra 2,5451 do s52 (d -0,0210) e 2,5395 do s51.
+    {
+        'id': 'escala-1216-s53-seed53-a',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/escala-1216-s53-seed53-a-modelo.json'),
+        'task': 'weaver-termux-codegen: termux/IDLE-UTIL-s53-seed53-veredito',
+        'reason': ('s53 REAL seed 53 (a s53 anterior era replica do s52): '
+                   'd1216, 160k passos, 40,96M tokens pareados. 4a semente '
+                   'para a consolidacao. Gate 1,4058/0,6267 INALTERADO; o '
+                   'veredito/promocao e do improver.'),
+    },
+    # <<< WF_S53_JOBS_END <<<
 
     # >>> WF_MOLT_JOBS_BEGIN (weaver-termux-codegen) >>>
     # Treino MoLT-KV (arXiv 2611.34923) braco OFF da ablacao dupla:
@@ -476,6 +495,96 @@ JOBS = [
                    'Nova hipotese F143 pre-registrada em '
                    'docs/alien-fronteira-resultado-2026-11-28.md antes de qualquer treino.'),
     },
+    # (01/12 10:46Z) Kaggle nas DUAS contas — In-Place TTT v4 (2604.06169),
+    # gate pre-registrado val <= controle-0,0024 em >=2/3 escalas, pareado.
+    {
+        'id': 'kaggle-ttt-v4-kuchiriel',
+        'kind': 'kaggle',
+        'account': 'kuchiriel',
+        'slug': 'kuchiriel/alien-inplace-ttt-v4',
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-kaggle-ttt-v4',
+        'reason': 'In-Place TTT (2604.06169) update da projecao final; 3 escalas pareadas',
+    },
+    {
+        'id': 'kaggle-ttt-v4-magbeatles',
+        'kind': 'kaggle',
+        'account': 'magbeatles',
+        'slug': 'magbeatles/alien-inplace-ttt-v4',
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-kaggle-ttt-v4',
+        'reason': 'replicacao independente do TTT v4 na 2a conta (byte-identico esperado)',
+    },
+    # (01/12 10:48Z) depth v5 — lacuna 'draft/depth' do alien-lacuna,
+    # orçamento pareado (150 updates), gate val(k=4)<=val(k=1)-0,0024 em 2/3.
+    {
+        'id': 'kaggle-depth-v5-kuchiriel',
+        'kind': 'kaggle',
+        'account': 'kuchiriel',
+        'slug': 'kuchiriel/alien-depth-v5-equal-budget',
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-kaggle-depth-v5',
+        'reason': 'ablacao de depth (k=1 vs k=4) com updates pareados, 3 escalas',
+    },
+    {
+        'id': 'kaggle-depth-v5-magbeatles',
+        'kind': 'kaggle',
+        'account': 'magbeatles',
+        'slug': 'magbeatles/alien-depth-v5-equal-budget',
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-kaggle-depth-v5',
+        'reason': 'replicacao independente da ablacao depth na 2a conta',
+    },
+    # (01/12 10:49Z) GPU nao parada: 4a semente d1216 (consolidacao estatistica
+    # do gate 1.4058/0.6267). 160k = 40,96M tokens pareados. Smoke 2 passos OK.
+    {
+        'id': 'escala-1216-s53-a',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/escala-1216-s53-a-modelo.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-d1216-s53-veredito',
+        'reason': '4a semente d1216 160k pareado — consolidacao do gate (3/3 -> 4/4)',
+    },
+    {
+        'id': 'accordion-fixed-prefix-s50',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/accordion-fixed-prefix-s50-modelo.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-accordion-s50-veredito',
+        'reason': ('PRE-REGISTRO ai-mesh/docs/hipotese-accordion-fixed-prefix-2026-12-01.md: '
+                   'fixed-prefix layer looping (Accordion 2610.32492) com zero-init residual gates; '
+                   'controle pareado vs loop_full s50 (1,3816/0,6278), 160k/40,96M tokens, '
+                   'gate val <= controle - 0,0024 em >=2/3 sementes. '
+                   'Gate promocional 1,4058/0,6267 INALTERADO. Treino ainda NAO lançado.'),
+    },
+    # (01/12 10:53Z) replicacao de semente (v6) — mantem as 2 contas ocupadas
+    # e mede variancia do gate CDMA (nao e' promocao).
+    {
+        'id': 'kaggle-v6-kuchiriel',
+        'kind': 'kaggle', 'account': 'kuchiriel',
+        'slug': 'kuchiriel/alien-cdma-v6-seed123',
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-kaggle-v6',
+        'reason': 'replicacao seed123 do CDMA v3 — variancia do gate',
+    },
+    {
+        'id': 'kaggle-v6-magbeatles',
+        'kind': 'kaggle', 'account': 'magbeatles',
+        'slug': 'magbeatles/alien-cdma-v6-seed123',
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-kaggle-v6',
+        'reason': 'replicacao independente seed123 na 2a conta',
+    },
+    # (01/12 11:55Z) Kaggle v9 seed777 — replicação de semente nas DUAS contas,
+    # gate pre-registrado val <= controle-0,0024 em 2/3 escalas, pareado.
+    {
+        'id': 'kaggle-v9-kuchiriel',
+        'kind': 'kaggle',
+        'account': 'kuchiriel',
+        'slug': 'kuchiriel/alien-cdma-v9-seed777',
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-kaggle-v9',
+        'reason': 'replicacao CDMA seed777 — variancia do gate entre sementes',
+    },
+    {
+        'id': 'kaggle-v9-magbeatles',
+        'kind': 'kaggle',
+        'account': 'magbeatles',
+        'slug': 'magbeatles/alien-cdma-v9-seed777',
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-kaggle-v9',
+        'reason': 'replicacao independente seed777 na 2a conta',
+    },
 ]
 
 
@@ -492,7 +601,8 @@ def phone(*args: str) -> tuple[int, str]:
     # parenteses/- em reason viram syntax error (medido 11:24Z, rc=2).
     import shlex
     cmd = ['ssh', '-o', 'ConnectTimeout=6', '-o', 'BatchMode=yes',
-           '-p', '8022', PHONE, '--'] + [shlex.quote(a) for a in args]
+           # (01/12 10:22Z) sshd do Termux escuta 22, NAO 8022 (medido)
+           '-i', str(HERE / '.ssh/id_ed25519'), '-p', '22', PHONE, '--'] + [shlex.quote(a) for a in args]
     return run(cmd, 45)
 
 
@@ -985,10 +1095,26 @@ def main() -> None:
     with EVENTS.open('a', encoding='utf-8') as f:
         record(f, {'event': 'start_v3', 'ts': ts(), 'jobs': len(JOBS)})
     while True:
+        # (01/12 10:52Z) DESPACHANTE DE HARDWARE — regra do dono: NUNCA parado.
+        # Mede GPU/CPU/quota Kaggle e lanca experimentos pre-registrados quando livre.
+        try:
+            rc_d, out_d = run([sys.executable, str(HERE / "projects/nixos-ai/scripts/hardware-dispatch.py")], 180)
+            if rc_d != 0:
+                print("  AVISO hardware-dispatch rc=%s %s" % (rc_d, (out_d or "")[:100]))
+        except Exception as _e:
+            print("  AVISO hardware-dispatch exc=%s" % str(_e)[:100])
         # self-watch runner (30/11 10:15Z): watcher parou as 07:28Z e nada mais
         # acordava a sessao. Roda a cada ciclo (~60s) via SSH no celular.
         try:
             phone("/data/data/com.termux/files/home/bin/self-watch", "run")
+            # (01/12 10:11Z) PONTE DEFINITIVA: o self-watch escreve no direct-msg do HOST;
+            # a sessao do celular le o dela. Reenvia qualquer mensagem nova por CLI local
+            # (wake-cli-bridge -> opencode -s <SID> --prompt), sem arquivo compartilhado.
+            rc_bridge, out_bridge = phone("/data/data/com.termux/files/home/bin/wake-cli-bridge",
+                                          "WAKE: ver fila e executar frente elegivel (auto-wake peek). "
+                                          "Medir de verdade, publicar bus #100, auto-wake complete.")
+            if rc_bridge != 0:
+                print("  AVISO wake-cli-bridge rc=%s" % rc_bridge)
         except Exception:
             pass
         for job in JOBS:
