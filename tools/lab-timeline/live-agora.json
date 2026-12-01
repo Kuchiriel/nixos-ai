@@ -1,0 +1,325 @@
+{
+  "ts": "2026-11-30T15:17:05Z",
+  "epoch": 1796051825,
+  "jobs": [
+    {
+      "id": "escala-d704-s50-b",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "escala-d704-s50-a",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "escala-1216-s42-b",
+      "done": false,
+      "kaggle": "",
+      "file": false
+    },
+    {
+      "id": "escala-1216-s42-a",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "escala-d704-s42-b",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "escala-d704-s42-a",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "escala-d320-s42-b",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "escala-d320-s42-a",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "batch8-correcao-20k",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "h2-cronograma-20k",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "corpus150-controle-remap",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "corpus150-simplestories",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "escada-controle-4p7m",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "escada-fineweb-4p7m",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "escada-controle-32768",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "escada-fineweb",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "escada-controle",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "escada-simple",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F206c-par-controle",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F206-modelo-continuo",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F205-modelo-continuo",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F204-modelo-continuo",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F203-modelo-continuo",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F202-modelo-continuo",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F201-modelo-continuo",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F143-kaggle-fix",
+      "done": true,
+      "kaggle": "",
+      "file": null
+    },
+    {
+      "id": "F144-kaggle-fix",
+      "done": true,
+      "kaggle": "",
+      "file": null
+    },
+    {
+      "id": "F200-promocao-incremental",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F199-melhor-medido",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F198b-seed43",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F198-modelo-108k",
+      "done": false,
+      "kaggle": "",
+      "file": false
+    },
+    {
+      "id": "F197-modelo-104k",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F196-modelo-real-lr1e5",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F195-modelo-real",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F190-atencao-profundidade",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F143-local",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F144-local",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F172-tag-revelacao",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F171-quant-tag-cega",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F170-humano-tags",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F169-janelas-distribuidas",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F168-dedup-variantes",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F167-escala-parametros",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F166-corpus-mais-passos",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F160-posicao4096",
+      "done": true,
+      "kaggle": "",
+      "file": null
+    },
+    {
+      "id": "F144-robustez",
+      "done": true,
+      "kaggle": "",
+      "file": null
+    },
+    {
+      "id": "F143-calibracao-v2",
+      "done": true,
+      "kaggle": "",
+      "file": null
+    },
+    {
+      "id": "F156-elastic",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "F154-H1",
+      "done": true,
+      "kaggle": "",
+      "file": true
+    },
+    {
+      "id": "KAGGLE-BETA-ANCHOR",
+      "done": true,
+      "kaggle": "",
+      "file": null
+    }
+  ],
+  "local": {
+    "f166": true,
+    "f167": {
+      "step": null,
+      "loss": null,
+      "seed": 43,
+      "d": 1216
+    },
+    "f168": {
+      "step": null,
+      "loss": null,
+      "seed": null,
+      "d": null
+    },
+    "f160": {
+      "tail": "F160 ALL_DONE 2026-11-28T14:32:15Z"
+    }
+  },
+  "queue": "/home/nixos/work/hybrid/async-events.jsonl"
+}
