@@ -22,18 +22,19 @@ MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode 
 JOBS = [
 
     # >>> WF_MOLT_JOBS_BEGIN (weaver-termux-codegen) >>>
-    # Treino MoLT-KV (arXiv 2611.34923) braco ON da ablacao dupla.
-    # Registrado por script (nao editado a mao) para o numero medido chegar
-    # ao bus quando o treino fechar.
+    # Treino MoLT-KV (arXiv 2611.34923) braco OFF da ablacao dupla:
+    # MESMOS loops do braco ON, sem a leitura da KV-memoria cross-loop.
+    # Isola se o que falta no ON e' o REUSO ou o proprio embedding restart.
     {
-        'id': 'molt-kv-d1216-s50-on',
+        'id': 'molt-kv-d1216-s50-off',
         'kind': 'file',
-        'path': str(HERE / 'work/hybrid/molt-kv-d1216-s50-on-modelo.json'),
-        'task': 'weaver-termux-codegen: termux/IDLE-UTIL-molt-kv-on-veredito',
-        'reason': ('MoLT-KV braco ON (ablacao dupla): d1216 seed 50, 160k passos, '
-                   '40,96M tokens pareados, loop forcing + KV-memoria de prefixo '
-                   'estrito (j<t). Gate 1,4058/0,6267 INALTERADO. Prova do '
-                   'mecanismo: smoke 8/8 e params 166974112 = 166974112.'),
+        'path': str(HERE / 'work/hybrid/molt-kv-d1216-s50-off-modelo.json'),
+        'task': 'weaver-termux-codegen: termux/IDLE-UTIL-molt-kv-off-veredito',
+        'reason': ('MoLT-KV braco OFF (ablacao dupla): d1216 seed 50, 160k passos, '
+                   '40,96M tokens pareados, embedding restart + loop forcing SEM '
+                   'reuso da KV-memoria. Gate 1,4058/0,6267 INALTERADO. O braco '
+                   'ON reprovou (val 1,7790 vs controle 1,3816, delta +0,3974); '
+                   'este braco isola reuso-de-restart.'),
     },
     # <<< WF_MOLT_JOBS_END <<<
 
