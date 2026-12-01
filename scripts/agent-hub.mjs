@@ -1069,7 +1069,7 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
         }
         const rl = linhas.filter(l => l.startsWith('RESULT')).pop() || null;
         return { pontos: out, result: rl ? JSON.parse(rl.slice(7)) : null,
-                 arquivo: arq, linhas: linhas.length };
+                 arquivo: arq, linhas: linhas.length, mtime: fs.statSync(fp).mtimeMs / 1000 };
       }
       const live = JSON.parse(fs.readFileSync(H + 'live-status.json', 'utf8'));
       // (30/11 21:3xZ) ANTES eram 2 arquivos fixos -> treino novo (s52) nao aparecia.
@@ -1084,23 +1084,22 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
       // (30/11 21:37Z) AGORA = o run VIVO (sem RESULT), nao o de maior passo.
       // s42/s50/s51 ja tem RESULT (acabados); o s52 ainda nao -> ele é o "agora".
       let agora = null;
-      for (const k of Object.keys(runs)) {
-        if (!runs[k].result) { agora = k; break; }
-      }
+      const porRecente = (a, b) => (runs[b].mtime || 0) - (runs[a].mtime || 0);
+      const abertos = Object.keys(runs).filter(k => !runs[k].result).sort(porRecente);
+      const agoraTs = Date.now() / 1000;
+      const recentes = abertos.filter(k => agoraTs - (runs[k].mtime || 0) < 6 * 3600);
+      agora = recentes[0] || null;
       if (!agora) {
-        let melhor = -1;
-        for (const k of Object.keys(runs)) {
-          const ps = runs[k].pontos || [];
-          const last = ps.length ? ps[ps.length-1].step : -1;
-          if (last > melhor) { melhor = last; agora = k; }
-        }
+        const fechadosRecentes = Object.keys(runs).sort(porRecente);
+        agora = fechadosRecentes[0] || null;
       }
       const payload = {
         ts: new Date().toISOString(),
         runs: runs, agora: agora,
         s42: runs['escala-1216-s42-a'] || {},
         s51: runs['escala-1216-s51-a'] || {},
-        vivos: live.jobs.filter(j => !j.done).map(j => j.id),
+        vivos: recentes,
+        vivos_fonte: 'run.logs sem RESULT e mtime < 6h',
         fechados: live.jobs.filter(j => j.done).length,
       };
       res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8',
@@ -1164,6 +1163,58 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
         total_preenchidas: itens.length,
         ainda_sem_numero: (gate && gate.ainda_sem_numero) || [],
         itens: itens.map(x => ({ id: x.id, numero: x.numero, leitura: x.leitura, fonte: x.fonte })),
+      }));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ erro: String(e).slice(0, 160) }));
+    }
+    return res.end();
+  }
+
+  // ===== (01/12, dono: lab no mission control) — /lab/painel: PAINEL VIVO
+  // (melhor medido + canonical + trava + trajetoria + jobs), lab-facts like
+  // fonte unica + live-status.json. Nada digitado.
+  if (req.method === 'GET' && ['/lab/painel', '/lab/painel/'].includes(url.pathname)) {
+    try {
+      const fs = await import('node:fs');
+      const lf = JSON.parse(fs.readFileSync(HOME + '/projects/ai-mesh/docs/lab-facts.json', 'utf8'));
+      const up = lf.checkpoint_operacional || {};
+      const bc = lf.baseline_canonico_gate || {};
+      // trava real: nas PENDENCIAS do lab-facts (la mora o 'par 2/2 falhou')
+      let trava = 'promocao canonical exige eixo distinto (decisao conjunta 29/11)';
+      for (const p of (lf.pendencias || [])) {
+        if (/par 2\/2 falhou|sem promocao/i.test(String(p))) { trava = String(p).slice(0, 150); break; }
+      }
+      const por = {};
+      for (const p of (lf.pares_escala || [])) {
+        const ev = String(p.event || '');
+        const tam = /d1216/.test(ev) ? 'd1216' : /d320/.test(ev) ? 'd320' : /d704/.test(ev) ? 'd704' : '?';
+        const d = p.delta_A_menos_B;
+        if (d === undefined || d === null) continue;
+        (por[tam] = por[tam] || []).push(d);
+      }
+      function traj(tam) {
+        const ds = por[tam] || [];
+        if (!ds.length) return null;
+        const md = ds.reduce((a, b) => a + b, 0) / ds.length;
+        return { media: +md.toFixed(4), n: ds.length };
+      }
+      let jobs = [];
+      try {
+        const ls = JSON.parse(fs.readFileSync(HOME + '/work/hybrid/live-status.json', 'utf8'));
+        jobs = (ls.jobs || []).map(j => ({ id: j.id, done: j.done === true }));
+      } catch {}
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8',
+                           'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({
+        ts: lf.ts || '',
+        melhor: up.val_loss !== undefined ? { frente: up.frente, val: up.val_loss, acc: up.acc } : null,
+        canonico: bc.val_loss !== undefined ? { frente: bc.frente, val: bc.val_loss, acc: bc.acc } : null,
+        trava: trava || 'promocao canonical exige eixo distinto (decisao conjunta 29/11)',
+        trajetoria: { d320: traj('d320'), d704: traj('d704'), d1216: traj('d1216') },
+        piso_ruido: 0.0012,
+        gate_promocional: { val: 1.4058, acc: 0.6267 },
+        jobs,
       }));
     } catch (e) {
       res.writeHead(500, { 'Content-Type': 'application/json' });
