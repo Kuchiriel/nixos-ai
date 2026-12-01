@@ -1,4 +1,3 @@
-import os
 #!/usr/bin/env python3
 """fleet-endpoint-sweep.py — use every configured LLM endpoint overnight.
 
