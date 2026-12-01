@@ -20,6 +20,55 @@ DIRECT = '/data/data/com.termux/files/home/bin/direct-msg'
 PRIN = 'improver-termux-fast@termux:ses_e52816aa7ffe4zi1iV7cJ8mvtc'
 MY_SID = 'ses_e52816aa7ffe4zi1iV7cJ8mvtc'  # sessionID explicito (codinome pode duplicar)
 JOBS = [
+
+    # >>> WF_MOLT_JOBS_BEGIN (weaver-termux-codegen) >>>
+    # Treino MoLT-KV (arXiv 2611.34923) braco ON da ablacao dupla.
+    # Registrado por script (nao editado a mao) para o numero medido chegar
+    # ao bus quando o treino fechar.
+    {
+        'id': 'molt-kv-d1216-s50-on',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/molt-kv-d1216-s50-on-modelo.json'),
+        'task': 'weaver-termux-codegen: termux/IDLE-UTIL-molt-kv-on-veredito',
+        'reason': ('MoLT-KV braco ON (ablacao dupla): d1216 seed 50, 160k passos, '
+                   '40,96M tokens pareados, loop forcing + KV-memoria de prefixo '
+                   'estrito (j<t). Gate 1,4058/0,6267 INALTERADO. Prova do '
+                   'mecanismo: smoke 8/8 e params 166974112 = 166974112.'),
+    },
+    # <<< WF_MOLT_JOBS_END <<<
+
+    {
+        'id': 'escala-1216-s51-a',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/escala-1216-s51-a-modelo.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-d1216-s51-veredito',
+        'reason': '2a semente d1216 (fecha 2/2 do gate primario 1.4058/0.6267)',
+    },
+
+    {
+        'id': 'alien-flt-magbeatles',
+        'kind': 'kaggle',
+        'account': 'magbeatles',
+        'slug': 'magbeatles/alien-flt-vs-lt-loop-seis-iteracoes',
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-kaggle-flt',
+        'reason': 'kernel FLT vs LT (arXiv 2605.18797) 6 loops',
+    },
+
+    {
+        'id': 'alien-cma-magbeatles',
+        'kind': 'kaggle',
+        'account': 'magbeatles',
+        'slug': 'magbeatles/alien-cma-puro-checkpoint-averaging',
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-kaggle-cma',
+        'reason': 'kernel CMA (PuRo-2B 2608.27370) — equal-weight avg vs final',
+    },
+    {
+        'id': 'escala-1216-s50-a',
+        'kind': 'file',
+        'path': str(HERE / 'work/hybrid/escala-1216-s50-a-modelo.json'),
+        'task': 'improver-termux-fast: termux/IDLE-UTIL-d1216-s50-launch',
+        'reason': '2a semente d1216 (decide se crossover de escala e lei); 160k/40,96M pareados',
+    },
     {
         'id': 'rebuild-pdftotext',
         'kind': 'file',
