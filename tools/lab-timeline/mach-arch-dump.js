@@ -45,6 +45,7 @@ global.document = {
   documentElement: byId('html')
 };
 global.window = global;
+global.LAB_SVELTE_ARCH = 1;
 global.getComputedStyle = function () { return { position: '' }; };
 global.EventSource = function () {
   return { addEventListener: function () {}, close: function () {} };

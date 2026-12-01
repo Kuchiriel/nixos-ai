@@ -5,6 +5,15 @@
   let erro = $state<string | null>(data.erro);
   let detalhe = $state<any>(null);
 
+  function irPara3D() {
+    const alvo = document.getElementById('lab3d');
+    if (!alvo) return;
+    const container = document.querySelector('main.content');
+    if (!container) return;
+    const y = container.scrollTop + alvo.getBoundingClientRect().top - 260;
+    container.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  }
+
   async function executar(src: string, transform?: (s: string) => string) {
     const r = await fetch(src, { cache: 'no-store' });
     if (!r.ok) throw new Error(`${src}: HTTP ${r.status}`);
@@ -53,7 +62,10 @@
   </section>
 
   <section class="card" id="lab3d">
-    <h2>Máquina 3D — arraste, aproxime e toque numa peça</h2>
+    <div class="lab3d-head">
+      <h2>Máquina 3D — arraste, aproxime e toque numa peça</h2>
+      <button id="archVer3d" class="ver3d" type="button" onclick={irPara3D}>ver em 3D ↓</button>
+    </div>
     <p class="sub">A mesma cena e as correções do lab completo, agora dentro do SvelteKit. Sem WebGL, o 2D acima continua íntegro.</p>
     <div class="controle">
       <input id="lab3dStage" type="range" min="0" max="7" value="7" step="1" aria-label="Etapa do modelo 3D" />
@@ -80,6 +92,8 @@
   nav { display:flex; gap:12px; align-items:center; flex-wrap:wrap; } nav a { color:#5cb3ff; font-size:11px; }
   .card { background:#0d1117; border:1px solid #30363d; border-radius:14px; padding:14px; margin-top:12px; overflow:hidden; }
   .sub { color:#8b949e; font-size:11px; line-height:1.5; }
+  .lab3d-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
+  .ver3d { background:#1b2230; color:#5cb3ff; border:1px solid #30363d; border-radius:8px; padding:6px 11px; font-size:11px; cursor:pointer; }
   .controle { display:flex; gap:10px; align-items:center; margin:12px 0; }
   .controle input { flex:1; min-width:180px; }
   #lab3dCanvas { height:430px; max-width:100%; overflow:hidden; background:#0d1117; border:1px solid #30363d; border-radius:8px; margin-bottom:10px; }

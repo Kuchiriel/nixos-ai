@@ -501,10 +501,10 @@ function micro() {
             + ';font-size:12px;cursor:pointer">' + (m === 'treino' ? 'Treino' : 'Inferência')
             + '</button>';
         }).join('')
-      + '<button id="archVer3d" style="background:' + COR.card + ';color:'
+      + (window.LAB_SVELTE_ARCH ? '' : '<button id="archVer3d" style="background:' + COR.card + ';color:'
         + COR.res + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
         + 'padding:4px 12px;font-size:12px;cursor:pointer" '
-        + 'title="rolar ate a maquina 3D existente do /lab">ver em 3D ↓</button>' 
+        + 'title="rolar ate a maquina 3D existente do /lab">ver em 3D ↓</button>') 
       + '<button id="archExport" style="background:' + COR.card + ';color:'
       + COR.txt + ';border:1px solid ' + COR.linha + ';border-radius:6px;'
       + 'padding:4px 12px;font-size:12px;cursor:pointer" '
@@ -548,10 +548,13 @@ function micro() {
       });
     });
     var b3 = document.getElementById('archVer3d');
-    if (b3) {
+    if (b3 && !window.LAB_SVELTE_ARCH) {
       b3.addEventListener('click', function () {
-        var alvo = document.getElementById('lab3dCanvas');
-        if (alvo && alvo.scrollIntoView) {
+        var alvo = document.getElementById('lab3d');
+        if (alvo && window.LAB_SVELTE_ARCH) {
+          var y = window.scrollY + alvo.getBoundingClientRect().top - 260;
+          window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+        } else if (alvo && alvo.scrollIntoView) {
           alvo.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }
       });
