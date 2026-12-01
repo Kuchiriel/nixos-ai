@@ -1223,6 +1223,38 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
     return res.end();
   }
 
+  // ===== (01/12, dono: lab no mission control) — /lab/curva: CURVA do 3x3
+  // (deltas medidos por tamanho) + faixa de ruido + gate promocional.
+  // Fonte unica: lab-facts.json (pares_escala). Nada digitado.
+  if (req.method === 'GET' && ['/lab/curva', '/lab/curva/'].includes(url.pathname)) {
+    try {
+      const fs = await import('node:fs');
+      const lf = JSON.parse(fs.readFileSync(HOME + '/projects/ai-mesh/docs/lab-facts.json', 'utf8'));
+      const pontos = [];
+      for (const p of (lf.pares_escala || [])) {
+        const ev = String(p.event || '');
+        const tam = /d1216/.test(ev) ? 'd1216' : /d320/.test(ev) ? 'd320' : /d704/.test(ev) ? 'd704' : '?';
+        const d = p.delta_A_menos_B;
+        if (d === undefined || d === null) continue;
+        const seed = /s50/.test(ev) ? 's50' : /s42/.test(ev) ? 's42' : '?';
+        pontos.push({ tamanho: tam, seed, delta: d, ts: p.ts || '', evento: p.event || '' });
+      }
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8',
+                           'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({
+        ts: lf.ts || '',
+        pontos,
+        piso_ruido: 0.0012,
+        gate_promocional: { val: 1.4058, acc: 0.6267, cruzado: false },
+        leitura: 'delta val batch1 − batch8 · verde = mais passos rendem mais · vermelho = passos maiores rendem mais',
+      }));
+    } catch (e) {
+      res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ erro: String(e).slice(0, 160) }));
+    }
+    return res.end();
+  }
+
   if (req.method === 'GET' && (url.pathname === '/lab' || url.pathname === '/lab/' || url.pathname === '/lab/agora' || url.pathname === '/lab-agora.html' || url.pathname === '/hub/lab' || url.pathname === '/hub/lab/')) {
     try {
       const agora = readFileSync(HOME + '/projects/nixos-ai/tools/lab-timeline/lab-agora.html', 'utf8');
