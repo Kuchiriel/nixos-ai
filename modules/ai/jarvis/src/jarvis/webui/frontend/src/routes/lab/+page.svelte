@@ -12,14 +12,19 @@
   let serie = $state('agora');
   let tip = $state<P | null>(null);
   let erro = $state<string | null>(data.erro || null);
+  let research = $state<any>(data.research || null);
 
   onMount(() => {
     let vivo = true;
     async function puxar() {
       try {
-        const r = await fetch('/api/lab/pontos?t=' + Date.now(), { cache: 'no-store' });
+        const [r, rr] = await Promise.all([
+          fetch('/api/lab/pontos?t=' + Date.now(), { cache: 'no-store' }),
+          fetch('/api/lab/research?t=' + Date.now(), { cache: 'no-store' }),
+        ]);
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const d = await r.json();
+        research = await rr.json();
         if (!vivo) return;
         runs = d.runs || {};
         agora = d.agora || null;
@@ -95,6 +100,26 @@
     </section>
   </div>
 
+  {#if research}
+    <section class="card">
+      <div class="rotulo">PESQUISA AGORA · JSONs/run.logs reais</div>
+      <div class="research-grid">
+        {#if research.molt}
+          <article><h3>MoLT s51-off</h3><p>passo <b>{research.molt.step.toLocaleString('pt-BR')}</b>/{research.molt.total_steps.toLocaleString('pt-BR')} · val <b>{research.molt.val}</b> · acc <b>{research.molt.acc}</b></p><p>controle s50 {research.molt.control_val}/{research.molt.control_acc} → Δ <b>{research.molt.delta_val >= 0 ? '+' : ''}{research.molt.delta_val}</b> val / {research.molt.delta_acc} acc</p><small>{research.molt.run}</small></article>
+        {/if}
+        {#if research.elr}
+          <article><h3>ELR · Elastic Latent Recurrence</h3><p>{research.elr.status} · +{research.elr.delta_params_pct}% params · zero-init {research.elr.zero_init ? 'confirmado' : 'falhou'}</p><p>val k1 <b>{research.elr.val_k1}</b> · val k4 <b>{research.elr.val_k4}</b> · {research.elr.steps} passos mixed-depth</p><small>base hash igual ao controle: {research.elr.base_hash_equal ? 'sim' : 'não'}</small></article>
+        {/if}
+        {#if research.halting}
+          <article><h3>Halting por Δ de logits</h3><p>threshold {research.halting.threshold} → <b>{research.halting.loops_executed_pct_mean}%</b> dos loops (3/4) em todos os chunks</p>{#if research.halting.first}<p>offset 0: val <b>{research.halting.first.val_loss.toFixed(4)}</b> · acc <b>{research.halting.first.acc.toFixed(4)}</b></p>{/if}<small>halting-smoke-threshold-0.3.json</small></article>
+        {/if}
+        {#if research.untiedB}
+          <article><h3>Untied B · compute fixo</h3><p>{research.untiedB.status} · {research.untiedB.blocks} blocos · <b>+{research.untiedB.delta_params_pct}% params</b></p><p>val finito: {JSON.stringify(research.untiedB.losses)}</p><small>bracoB-smoke-result.json · 11 aplicações/token</small></article>
+        {/if}
+      </div>
+    </section>
+  {/if}
+
   <div class="tabs">
     <button class="tab" class:on={serie === 'agora'} onclick={() => serie = 'agora'}>AGORA</button>
     {#each runKeys as k}
@@ -139,6 +164,12 @@
   .tabs { display:flex; gap:6px; flex-wrap:wrap; margin-top:12px; }
   .tab { padding:7px 11px; border-radius:10px; background:#1b2230; font-size:11px; font-weight:700; color:#8b98ab; border:1px solid #232c3b; min-height:34px; }
   .tab.on { color:#06121f; background:#5cb3ff; border-color:#5cb3ff; }
+  .research-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; margin-top:10px; }
+  .research-grid article { background:#0d1117; border:1px solid #232c3b; border-radius:11px; padding:10px; min-width:0; }
+  .research-grid h3 { font-size:12px; color:#5cb3ff; margin:0 0 6px; }
+  .research-grid p { font-size:11px; line-height:1.45; margin:3px 0; }
+  .research-grid small { color:#6f7d90; font-size:9px; overflow-wrap:anywhere; }
+  @media (max-width:640px) { .research-grid { grid-template-columns:1fr; } }
   .aviso { background:#2b2111; color:#f0c36d; border:1px solid #6b531c; padding:9px; border-radius:10px; font-size:11px; }
   .tooltip { background:#1b2230; border:1px solid #5cb3ff; border-radius:10px; padding:8px; margin-top:8px; font-size:11px; }
   @media (max-width:640px) { .grid2 { grid-template-columns:1fr; } .grande { font-size:19px; } }

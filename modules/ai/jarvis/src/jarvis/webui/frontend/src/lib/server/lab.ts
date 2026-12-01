@@ -79,6 +79,67 @@ function factsJson() {
   return JSON.parse(readFileSync(FACTS + 'lab-facts.json', 'utf8'));
 }
 
+
+function jsonIfExists(path: string): any {
+  try { return JSON.parse(readFileSync(path, 'utf8')); } catch { return null; }
+}
+
+function lastStep(file: string): any {
+  try {
+    const lines = readFileSync(HYBRID + file, 'utf8').split('\n');
+    for (let i = lines.length - 1; i >= 0; i--) {
+      if (!lines[i].startsWith('{') || !lines[i].includes('"step"')) continue;
+      const p = JSON.parse(lines[i]);
+      if (typeof p.step === 'number') return p;
+    }
+  } catch { /* log parcial */ }
+  return null;
+}
+
+function stepAt(file: string, step: number): any {
+  try {
+    for (const line of readFileSync(HYBRID + file, 'utf8').split('\n')) {
+      if (!line.startsWith('{')) continue;
+      const p = JSON.parse(line);
+      if (p.step === step) return p;
+    }
+  } catch { /* sem ponto */ }
+  return null;
+}
+
+export function labResearch() {
+  const run = 'molt-kv-d1216-s51-off-run.log';
+  const last = lastStep(run);
+  const control = last ? stepAt('escala-1216-s50-a-run.log', last.step) : null;
+  const elr = jsonIfExists('/tmp/elr.json');
+  const halting = jsonIfExists(HYBRID + 'halting-smoke-threshold-0.3.json');
+  const untiedB = jsonIfExists(HYBRID + 'bracoB-smoke-result.json');
+  return {
+    ts: new Date().toISOString(),
+    molt: last ? {
+      run: run.replace('-run.log', ''), step: last.step, total_steps: 160000,
+      val: last.val, acc: last.acc, control_val: control?.val ?? null, control_acc: control?.acc ?? null,
+      delta_val: control ? Number((last.val - control.val).toFixed(4)) : null,
+      delta_acc: control ? Number((last.acc - control.acc).toFixed(4)) : null,
+      result: jsonIfExists(HYBRID + 'molt-kv-d1216-s51-off-modelo.json'),
+    } : null,
+    elr: elr ? {
+      status: elr.status, params_elr: elr.params_elr, delta_params_pct: elr.delta_params_pct,
+      val_k1: elr.val_k1_one_loop, val_k4: elr.val_k4_fundo,
+      zero_init: elr.cond_zero_init_confirmado, base_hash_equal: elr.base_hash_igual_ao_controle,
+      steps: elr.steps,
+    } : null,
+    halting: halting ? {
+      threshold: halting.threshold, loops_executed_pct_mean: halting.loops_executed_pct_mean,
+      halted: halting.rows?.every((r: any) => r.halted), first: halting.rows?.[0] || null,
+    } : null,
+    untiedB: untiedB ? {
+      status: untiedB.status, params: untiedB.params_bracoB, delta_params_pct: untiedB.delta_params_pct,
+      blocks: untiedB.blocos_bracoB, losses: untiedB.losses,
+    } : null,
+  };
+}
+
 export function labLacunas() {
   const lf = factsJson();
   const gate = (lf.gates || []).find((g: any) => String(g.id || '').startsWith('lacunas-juiz-')) || null;
