@@ -64,6 +64,15 @@ def checa_shebang(p: Path):
     posicao do __future__ (e o py_compile acima ja passa nesses arquivos),
     aqui o detector so' acusa o que o AST rejeita de fato: um statement
     executavel ANTES do __future__, ou um import na linha 1 antes do shebang.
+
+    IMPORTANTE (medido 01/12, 2a rodada): o detector tambem nao deve acusar
+    "import na linha 1" em arquivo QUE NAO TEM bit de execucao — nesses 18
+    casos (medidos: skills/pdf/scripts/*.py, scripts/silero_vad_iterator.py,
+    scripts/smart_turn_probe.py e 9 arquivos de tests/) o shebang e'
+    IRRELEVANTE: o arquivo so e' importado como modulo, nunca executado
+    direto. Acusar isso seria transformar o lint em ruido — e um lint que a
+    casa ignora e' pior do que nenhum lint. O lint so' falha no que e' de
+    fato quebrado: arquivo COM bit de execucao cujo shebang foi empurrado.
     """
     problemas = []
     try:
@@ -73,11 +82,11 @@ def checa_shebang(p: Path):
     linhas = src.splitlines()
     if not linhas:
         return problemas
+    tem_exec = bool(p.stat().st_mode & 0o100)  # S_IXUSR
     primeira = linhas[0].strip()
-    # (a) statement antes do shebang: o arquivo perde o shebang e, se tiver
-    # __future__, quebra.
-    if primeira.startswith(("import ", "from ")) and not primeira.startswith(
-            "from __future__"):
+    # (a) statement antes do shebang: so' importa se o arquivo e' executavel
+    if tem_exec and primeira.startswith(("import ", "from ")) \
+            and not primeira.startswith("from __future__"):
         problemas.append(
             "linha 1 e' '%s' (statement antes do shebang: o shebang vira "
             "linha 2 e o arquivo deixa de ser executavel)" % primeira[:60])
@@ -160,13 +169,15 @@ def main() -> int:
             print("  ARMADILHA %s: %s" % (rel, msg))
 
     total_problemas = len(quebrados) + len(armadilha)
-    print("resultado: %d compilam, %d quebrados, %d com armadilha de shebang"
-          % (len(pys) - len(quebrados), len(quebrados), len(armadilha)))
+    print("resultado: %d compilam, %d quebrados, %d com armadilha de shebang "
+          "(so' conta arquivo EXECUTAVEL)" % (len(pys) - len(quebrados),
+                                               len(quebrados), len(armadilha)))
     if total_problemas:
         print("FALHA: %d problema(s) — o repo nao pode seguir assim" %
               total_problemas)
         return 1
-    print("OK: todos os .py compilam e nenhum tem armadilha de shebang")
+    print("OK: todos os .py compilam e nenhum executavel tem armadilha de "
+          "shebang")
     return 0
 
 
