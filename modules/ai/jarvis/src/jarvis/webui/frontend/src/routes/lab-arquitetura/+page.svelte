@@ -93,7 +93,7 @@
   .card { background:#0d1117; border:1px solid #30363d; border-radius:14px; padding:14px; margin-top:12px; overflow:hidden; }
   .sub { color:#8b949e; font-size:11px; line-height:1.5; }
   .lab3d-head { display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; }
-  .ver3d { background:#1b2230; color:#5cb3ff; border:1px solid #30363d; border-radius:8px; padding:6px 11px; font-size:11px; cursor:pointer; }
+  .ver3d { position:relative; top:-46px; background:#1b2230; color:#5cb3ff; border:1px solid #30363d; border-radius:8px; padding:6px 11px; font-size:11px; cursor:pointer; }
   .controle { display:flex; gap:10px; align-items:center; margin:12px 0; }
   .controle input { flex:1; min-width:180px; }
   #lab3dCanvas { height:430px; max-width:100%; overflow:hidden; background:#0d1117; border:1px solid #30363d; border-radius:8px; margin-bottom:10px; }
