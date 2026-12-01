@@ -31,6 +31,7 @@ USAGE
     scripts/check-live-drift.py --list-targets
     scripts/check-live-drift.py --discover       # scan the whole host, no table
     scripts/check-live-drift.py --discover --json
+    scripts/check-live-drift.py --opencode       # plugins + config of opencode
 
 DISCOVER MODE
     The table above is hand-written. --discover does not need it: it lists
@@ -38,6 +39,14 @@ DISCOVER MODE
     file against the repo by basename and sha256, and also picks up loose
     processes (started by hand) that run a script of the repo. That answers
     "how many services of the house run code that differs from the repo?"
+
+OPENCODE MODE
+    The code opencode runs is not in the argv of the process: it is the
+    plugins (symlinks into the repo or into the store) and the config file.
+    --opencode lists the loadable plugins, compares each one with the repo
+    (sha256), reads the opencode log to find when each plugin was actually
+    loaded by the live process, and flags a plugin whose file changed after
+    that load: the live session keeps the old code until "opencode reload".
 
 EXIT CODE
     0 = every target IN_SYNC (or informational only)
@@ -55,7 +64,7 @@ import re
 import shutil
 import subprocess
 import sys
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -519,6 +528,176 @@ def discover() -> dict:
     }
 
 
+# --------------------------------------------------------------- opencode --
+
+LOADABLE_SUFFIXES = (".js", ".ts", ".mjs")
+PLUGIN_DIRS = [
+    (Path.home() / ".config/opencode/plugins",
+     REPO_ROOT / "home-manager/files/opencode/plugins"),
+    (Path.home() / "projects/.opencode/plugins",
+     REPO_ROOT.parent / ".opencode/plugins"),
+]
+OPENCODE_LOG = Path.home() / ".local/share/opencode/log/opencode.log"
+OPENCODE_CONFIG = Path.home() / ".config/opencode/opencode.json"
+
+
+def opencode_load_events(after_epoch: float | None) -> dict[str, str]:
+    """plugin path -> first load timestamp (UTC ISO) after the process start.
+
+    The opencode log is the only evidence of what the live process actually
+    loaded: the plugins are not in the argv.
+    """
+    events: dict[str, str] = {}
+    if not OPENCODE_LOG.exists():
+        return events
+    threshold = ""
+    if after_epoch is not None:
+        threshold = datetime.fromtimestamp(
+            after_epoch, timezone.utc
+        ).strftime("%Y-%m-%dT%H:%M:%S")
+    raw = OPENCODE_LOG.read_bytes()[-8_000_000:].decode("utf-8", "replace")
+    for line in raw.splitlines():
+        if 'msg="loading plugin"' not in line:
+            continue
+        stamp = line.split("timestamp=", 1)[-1].split(" ", 1)[0]
+        if threshold and stamp < threshold:
+            continue
+        match = re.search(r"id=(\S+)", line)
+        if match and match.group(1) not in events:
+            events[match.group(1)] = stamp
+    return events
+
+
+def audit_opencode() -> dict:
+    """Plugins and config of the live opencode, against the repo."""
+    pid_raw = unit_show("opencode-serve.service", "MainPID")
+    pid = int(pid_raw) if pid_raw.isdigit() else 0
+    start = proc_start_epoch(pid) if pid else None
+    loads = opencode_load_events(start)
+
+    rows: list[dict] = []
+    for plugin_dir, repo_dir in PLUGIN_DIRS:
+        if not plugin_dir.is_dir():
+            continue
+        for entry in sorted(plugin_dir.iterdir()):
+            if not entry.is_file() or entry.suffix not in LOADABLE_SUFFIXES:
+                continue
+            target = entry.resolve()
+            repo_file = repo_dir / entry.name
+            row = {
+                "plugin": str(entry),
+                "target": str(target),
+                "origin": ("store" if str(target).startswith("/nix/store")
+                           else "repo" if str(target).startswith(str(REPO_ROOT))
+                           else "other"),
+                "repo_file": str(repo_file) if repo_file.exists() else None,
+                "mtime": iso(target.stat().st_mtime),
+                "loaded_at": loads.get(str(entry)),
+                "verdict": "IN_SYNC",
+                "drift": False,
+                "evidence": [],
+            }
+            if repo_file.exists():
+                live_hash = sha256(target)
+                repo_hash = sha256(repo_file)
+                row["live_sha256"] = live_hash[:16]
+                row["repo_sha256"] = repo_hash[:16]
+                if live_hash != repo_hash:
+                    row["verdict"] = "STORE_OLDER"
+                    row["drift"] = True
+                    row["evidence"].append(
+                        f"live sha {live_hash[:12]} != repo sha {repo_hash[:12]}: "
+                        f"deploy pendente"
+                    )
+            loaded_at = row["loaded_at"]
+            if loaded_at and target.stat().st_mtime > start if start else False:
+                row["verdict"] = "LOADED_OLD"
+                row["drift"] = True
+                row["evidence"].append(
+                    f"o arquivo mudou depois do carregamento ({row['mtime']}): "
+                    f"a sessao viva roda a versao antiga ate 'opencode reload'"
+                )
+            elif not loaded_at:
+                row["verdict"] = "NOT_LOADED"
+                row["evidence"].append(
+                    "nao aparece no log como carregado neste boot do opencode"
+                )
+            else:
+                row["evidence"].append(
+                    f"carregado em {loaded_at}, arquivo sem mudanca depois"
+                )
+            rows.append(row)
+
+    config_row = {
+        "config": str(OPENCODE_CONFIG),
+        "is_symlink": OPENCODE_CONFIG.is_symlink(),
+        "target": os.path.realpath(OPENCODE_CONFIG) if OPENCODE_CONFIG.exists() else None,
+        "mtime": iso(OPENCODE_CONFIG.stat().st_mtime) if OPENCODE_CONFIG.exists() else None,
+        "verdict": "IN_SYNC",
+        "drift": False,
+        "evidence": [],
+    }
+    if OPENCODE_CONFIG.exists():
+        if OPENCODE_CONFIG.is_symlink():
+            config_row["evidence"].append(
+                f"symlink para {config_row['target']}: a config segue o build"
+            )
+        else:
+            config_row["verdict"] = "CONFIG_EDITED_AFTER_START"
+            config_row["drift"] = True
+            config_row["evidence"].append(
+                "ARQUIVO REGULAR: um ajuste manual aqui some no proximo build"
+            )
+        if start is not None and OPENCODE_CONFIG.stat().st_mtime > start:
+            config_row["verdict"] = "CONFIG_EDITED_AFTER_START"
+            config_row["drift"] = True
+            config_row["evidence"].append(
+                f"a config mudou as {config_row['mtime']} e o processo subiu "
+                f"as {iso(start)}: o vivo leu a versao antiga"
+            )
+    return {
+        "scanned_at": iso(datetime.now().timestamp()),
+        "pid": pid,
+        "started_at": iso(start),
+        "plugins": rows,
+        "config": config_row,
+        "drift": [r for r in rows if r["drift"]]
+        + ([config_row] if config_row["drift"] else []),
+    }
+
+
+def render_opencode(report: dict) -> str:
+    lines = []
+    lines.append(f"OPENCODE {report['scanned_at']}: PID {report['pid']} "
+                 f"(inicio {report['started_at']}), "
+                 f"{len(report['plugins'])} plugins carregaveis, "
+                 f"{len(report['drift'])} com drift")
+    lines.append(f"{'PLUGIN':46} {'VERDICT':14} {'ORIGEM':7} CARREGADO")
+    lines.append("-" * 100)
+    for r in sorted(report["plugins"], key=lambda x: (not x["drift"], x["plugin"])):
+        lines.append(
+            f"{Path(r['plugin']).name[:46]:46} {r['verdict']:14} "
+            f"{r['origin']:7} {r['loaded_at'] or '(nao carregado)'}"
+        )
+    lines.append("")
+    for r in report["plugins"]:
+        if not r["drift"]:
+            continue
+        lines.append(f"[{r['plugin']}] {r['verdict']}")
+        lines.append(f"  target: {r['target']}")
+        if r.get("repo_file"):
+            lines.append(f"  repo  : {r['repo_file']}")
+        for note in r["evidence"]:
+            lines.append(f"  - {note}")
+        lines.append("")
+    cfg = report["config"]
+    lines.append(f"[config] {cfg['verdict']}")
+    lines.append(f"  {cfg['config']} -> {cfg['target']}")
+    for note in cfg["evidence"]:
+        lines.append(f"  - {note}")
+    return "\n".join(lines)
+
+
 def render_discover(report: dict) -> str:
     rows = report["rows"]
     code_rows = [r for r in rows if r["verdict"] != "BINARY_OR_NO_CODE"]
@@ -672,21 +851,32 @@ def check_target(target: dict) -> dict:
         env = proc_environ(pid)
         pythonpath = env.get("PYTHONPATH", "")
         result["pythonpath"] = pythonpath
+        # The verdict follows the module the process actually imported. The
+        # whole package tree is only context: a file of another module that
+        # changed after the start says nothing about this process.
+        index = repo_basename_index()
+        imported = module_file(argv, index)
         tree = REPO_ROOT / target["repo_tree"]
         newest_path, newest_mtime = newest_in_tree(tree)
         result["newest_repo_file"] = str(newest_path) if newest_path else None
         result["newest_repo_mtime"] = iso(newest_mtime)
-        if newest_mtime and start is not None and newest_mtime > start:
-            result["verdict"] = "REPO_EDITED_AFTER_START"
-            result["drift"] = True
+        if imported is None:
+            result["verdict"] = "NO_COUNTERPART"
             result["evidence"].append(
-                f"{newest_path} changed at {iso(newest_mtime)}, process started "
-                f"at {iso(start)}: the live process holds the OLD code"
+                f"could not resolve the module of argv: {argv[:3]}"
             )
-        else:
-            result["verdict"] = "IN_SYNC"
+            return result
+        result["imported_file"] = str(imported)
+        result["live_sha256"] = sha256(imported)[:16]
+        judged = judge_live(imported, start, imported)
+        result["verdict"] = judged["verdict"]
+        result["drift"] = judged["drift"]
+        result["evidence"].extend(judged["evidence"])
+        if newest_mtime and start is not None and newest_mtime > start:
             result["evidence"].append(
-                f"no file of {target['repo_tree']} changed after {iso(start)}"
+                f"other file of {target['repo_tree']} changed after the start: "
+                f"{newest_path} ({iso(newest_mtime)}); it only matters if this "
+                f"process imports it later (lazy import)"
             )
         if repo_file and repo_file.is_file():
             result["repo_sha256"] = sha256(repo_file)[:16]
@@ -805,6 +995,11 @@ def main() -> int:
         action="store_true",
         help="scan every user unit and loose process, no hand-written table",
     )
+    parser.add_argument(
+        "--opencode",
+        action="store_true",
+        help="audit the plugins and the config the live opencode loaded",
+    )
     args = parser.parse_args()
 
     if args.list_targets:
@@ -822,6 +1017,14 @@ def main() -> int:
             print(json.dumps(report, indent=2, ensure_ascii=False))
         else:
             print(render_discover(report))
+        return 1 if report["drift"] else 0
+
+    if args.opencode:
+        report = audit_opencode()
+        if args.json:
+            print(json.dumps(report, indent=2, ensure_ascii=False))
+        else:
+            print(render_opencode(report))
         return 1 if report["drift"] else 0
 
     targets = TARGETS
