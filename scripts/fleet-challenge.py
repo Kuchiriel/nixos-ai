@@ -1,4 +1,3 @@
-import os
 #!/usr/bin/env python3
 """Fleet capability: blind USDT-like challenge runner, scorer and status.
 
