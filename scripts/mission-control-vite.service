@@ -1,0 +1,19 @@
+[Unit]
+Description=Mission Control SvelteKit (Lab + Agents + legacy APIs) on :5173
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/nixos/projects/nixos-ai/modules/ai/jarvis/src/jarvis/webui/frontend
+Environment=NODE_ENV=production
+Environment=AGENTS_OC_URL=http://100.121.100.103:4599/
+Environment=PATH=/etc/profiles/per-user/nixos/bin:/run/current-system/sw/bin:/usr/bin:/bin
+ExecStart=/etc/profiles/per-user/nixos/bin/npm run preview -- --port 5173 --host ::
+ExecStartPost=/home/nixos/projects/nixos-ai/scripts/mission-control-health.sh
+Restart=on-failure
+RestartSec=3
+KillSignal=SIGTERM
+SyslogIdentifier=mission-control-vite
+
+[Install]
+WantedBy=default.target
