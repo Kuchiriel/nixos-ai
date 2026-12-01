@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { loadAll, loadFocus, loadNotificationStatus, focus, notificationStatus } from '$lib/stores/jarvis';
-  import { fetchFocusStatus, fetchNotificationStatus, fetchServices, fetchCommands } from '$lib/api/client';
+  import { fetchStatus, fetchFocusStatus, fetchNotificationStatus, fetchServices, fetchCommands } from '$lib/api/client';
 
   let systemStatus: any = $state(null);
   let focusState: any = $state({ focused: false });

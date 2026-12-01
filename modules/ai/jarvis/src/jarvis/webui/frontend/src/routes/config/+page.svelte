@@ -54,7 +54,8 @@
     <h2>Services</h2>
     <div class="info-grid">
       {#each Object.entries(config.services) as [name, cfg]}
-      <div class="row"><span class="label">{name}</span><span class="value">{cfg.url || '—'}</span></div>
+      {@const c = cfg as any}
+      <div class="row"><span class="label">{name}</span><span class="value">{c.url || '—'}</span></div>
       {/each}
     </div>
   </section>

@@ -1172,15 +1172,12 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
   }
 
   // ===== (01/12, dono: lab no mission control) — /lab/painel: PAINEL VIVO
-  // (melhor medido + canonical + trava + trajetoria + jobs), lab-facts like
-  // fonte unica + live-status.json. Nada digitado.
   if (req.method === 'GET' && ['/lab/painel', '/lab/painel/'].includes(url.pathname)) {
     try {
       const fs = await import('node:fs');
       const lf = JSON.parse(fs.readFileSync(HOME + '/projects/ai-mesh/docs/lab-facts.json', 'utf8'));
       const up = lf.checkpoint_operacional || {};
       const bc = lf.baseline_canonico_gate || {};
-      // trava real: nas PENDENCIAS do lab-facts (la mora o 'par 2/2 falhou')
       let trava = 'promocao canonical exige eixo distinto (decisao conjunta 29/11)';
       for (const p of (lf.pendencias || [])) {
         if (/par 2\/2 falhou|sem promocao/i.test(String(p))) { trava = String(p).slice(0, 150); break; }
@@ -1193,39 +1190,23 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
         if (d === undefined || d === null) continue;
         (por[tam] = por[tam] || []).push(d);
       }
-      function traj(tam) {
-        const ds = por[tam] || [];
-        if (!ds.length) return null;
-        const md = ds.reduce((a, b) => a + b, 0) / ds.length;
-        return { media: +md.toFixed(4), n: ds.length };
-      }
+      function traj(tam) { const ds = por[tam] || []; if (!ds.length) return null;
+        const md = ds.reduce((a, b) => a + b, 0) / ds.length; return { media: +md.toFixed(4), n: ds.length }; }
       let jobs = [];
-      try {
-        const ls = JSON.parse(fs.readFileSync(HOME + '/work/hybrid/live-status.json', 'utf8'));
-        jobs = (ls.jobs || []).map(j => ({ id: j.id, done: j.done === true }));
-      } catch {}
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8',
-                           'Cache-Control': 'no-store' });
-      res.end(JSON.stringify({
-        ts: lf.ts || '',
+      try { const ls = JSON.parse(fs.readFileSync(HOME + '/work/hybrid/live-status.json', 'utf8'));
+            jobs = (ls.jobs || []).map(j => ({ id: j.id, done: j.done === true })); } catch {}
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ ts: lf.ts || '',
         melhor: up.val_loss !== undefined ? { frente: up.frente, val: up.val_loss, acc: up.acc } : null,
         canonico: bc.val_loss !== undefined ? { frente: bc.frente, val: bc.val_loss, acc: bc.acc } : null,
-        trava: trava || 'promocao canonical exige eixo distinto (decisao conjunta 29/11)',
-        trajetoria: { d320: traj('d320'), d704: traj('d704'), d1216: traj('d1216') },
-        piso_ruido: 0.0012,
-        gate_promocional: { val: 1.4058, acc: 0.6267 },
-        jobs,
-      }));
-    } catch (e) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ erro: String(e).slice(0, 160) }));
-    }
+        trava, trajetoria: { d320: traj('d320'), d704: traj('d704'), d1216: traj('d1216') },
+        piso_ruido: 0.0012, gate_promocional: { val: 1.4058, acc: 0.6267 }, jobs }));
+    } catch (e) { res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ erro: String(e).slice(0, 160) })); }
     return res.end();
   }
 
-  // ===== (01/12, dono: lab no mission control) — /lab/curva: CURVA do 3x3
-  // (deltas medidos por tamanho) + faixa de ruido + gate promocional.
-  // Fonte unica: lab-facts.json (pares_escala). Nada digitado.
+  // ===== (01/12, dono: lab no mission control) — /lab/curva
   if (req.method === 'GET' && ['/lab/curva', '/lab/curva/'].includes(url.pathname)) {
     try {
       const fs = await import('node:fs');
@@ -1239,57 +1220,39 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
         const seed = /s50/.test(ev) ? 's50' : /s42/.test(ev) ? 's42' : '?';
         pontos.push({ tamanho: tam, seed, delta: d, ts: p.ts || '', evento: p.event || '' });
       }
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8',
-                           'Cache-Control': 'no-store' });
-      res.end(JSON.stringify({
-        ts: lf.ts || '',
-        pontos,
-        piso_ruido: 0.0012,
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ ts: lf.ts || '', pontos, piso_ruido: 0.0012,
         gate_promocional: { val: 1.4058, acc: 0.6267, cruzado: false },
-        leitura: 'delta val batch1 − batch8 · verde = mais passos rendem mais · vermelho = passos maiores rendem mais',
-      }));
-    } catch (e) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ erro: String(e).slice(0, 160) }));
-    }
+        leitura: 'delta val batch1 - batch8 · verde = mais passos rendem mais · vermelho = passos maiores rendem mais' }));
+    } catch (e) { res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ erro: String(e).slice(0, 160) })); }
     return res.end();
   }
 
-  // ===== (01/12, dono: lab no mission control) — /lab/veredictos: veredictos
-  // do juiz por par, dos JSONs FIXADOS (sem reavaliar). Fonte unica.
+  // ===== (01/12, dono: lab no mission control) — /lab/veredictos (JSONs fixados)
   if (req.method === 'GET' && ['/lab/veredictos', '/lab/veredictos/'].includes(url.pathname)) {
     try {
       const fs = await import('node:fs');
       const dir = HOME + '/projects/ai-mesh/docs/';
       const arquivos = fs.readdirSync(dir).filter(f => /^lab-ab-juiz-ia-verdicts.*\.json$/.test(f)).sort();
-      let juiz = '', ressalva = '', placar = {}, criterios = {}, fonte = '';
+      let juiz = '', ressalva = '', placar = {}, fonte = '';
       const pares = [];
       for (const a of arquivos) {
-        let d;
-        try { d = JSON.parse(fs.readFileSync(dir + a, 'utf8')); } catch { continue; }
+        const d = JSON.parse(fs.readFileSync(dir + a, 'utf8'));
         if (d.juiz) juiz = d.juiz;
         if (d.ressalva) ressalva = String(d.ressalva).slice(0, 300);
         if (d.placar) placar = Object.assign(placar, d.placar);
-        if (d.criterios) criterios = d.criterios;
         fonte = fonte ? fonte + ' + ' + a : a;
-        const v = d.verdicts || {};
-        for (const k of Object.keys(v)) {
+        for (const k of Object.keys(d.verdicts || {})) {
           if (pares.some(p => p.par === k)) continue;
-          pares.push({ par: k, voto: v[k] && v[k].voto, just: v[k] && v[k].just, fonte: a });
+          pares.push({ par: k, voto: d.verdicts[k].voto || '?', just: d.verdicts[k].just || '' });
         }
       }
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8',
-                           'Cache-Control': 'no-store' });
-      res.end(JSON.stringify({
-        ts: new Date().toISOString(),
-        juiz, ressalva, placar, criterios, fonte,
-        total: pares.length,
-        pares: pares.map(p => ({ par: p.par, voto: p.voto || '?', just: p.just || '', fonte: p.fonte })),
-      }));
-    } catch (e) {
-      res.writeHead(500, { 'Content-Type': 'application/json' });
-      res.end(JSON.stringify({ erro: String(e).slice(0, 160) }));
-    }
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify({ ts: new Date().toISOString(), juiz, ressalva, placar, fonte,
+        total: pares.length, pares }));
+    } catch (e) { res.writeHead(500, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ erro: String(e).slice(0, 160) })); }
     return res.end();
   }
 
