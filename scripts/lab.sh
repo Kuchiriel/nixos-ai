@@ -173,7 +173,7 @@ if soma and abs(soma - n) > 0: print("   ERRO: contagem inconsistente")
     echo
     echo "4) hub respondendo"
     local tok; tok=$(cat "$HOME/.config/opencode/agent-hub.token" 2>/dev/null)
-    if curl -s -m 5 -o /dev/null -w "%{http_code}" -H "x-agent-hub-token: $tok" http://127.0.0.1:8091/api/ab/live | grep -q 200; then
+    if curl -s -m 5 -o /dev/null -w "%{http_code}" -H "x-agent-hub-token: $tok" http://127.0.0.1:5173/api/ab/live | grep -q 200; then
         echo "   OK /api/ab/live 200"
     else
         echo "   AVISO hub nao respondeu (systemctl --user restart agent-hub.service)"

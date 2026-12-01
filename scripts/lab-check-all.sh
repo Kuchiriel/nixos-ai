@@ -6,7 +6,7 @@
 # Uso: bash ~/projects/nixos-ai/scripts/lab-check-all.sh
 set -euo pipefail
 S="$HOME/projects/nixos-ai/scripts"
-URL="http://127.0.0.1:8091/lab"
+URL="http://127.0.0.1:5173/lab"
 falhas=0
 
 echo "== lab-check-all ($(date -u +%H:%M:%SZ)) =="
@@ -43,3 +43,19 @@ if [ "$falhas" -gt 0 ]; then
   echo "RESULTADO: $falhas validador(es) falhando"; exit 1
 fi
 echo "RESULTADO: 3/3 validadores OK"; exit 0
+# (4) SSR + assets (01/12: o lab vive no vite; validar sem JS e com assets reais)
+if [ "${LAB_CHECK_SSR:-1}" = "1" ]; then
+  html="$(curl --connect-timeout 5 --max-time 20 -s "$URL" || true)"
+  if printf '%s' "$html" | grep -qE 'Laboratório|Comece|lab-|<div id=.app'; then
+    echo "SSR  : /lab HTML com conteudo sem JS"
+  else
+    echo "SSR  : FALHA (HTML sem marcador)"; falhas=$((falhas + 1))
+  fi
+  ok=0
+  for a in $(printf '%s' "$html" | grep -oE '(src|href)="/[^"]+\.(js|css)"' | sed -E 's/.*"(.*)"/\1/' | sort -u | head -6); do
+    c=$(curl --connect-timeout 5 --max-time 15 -s -o /dev/null -w '%{http_code}' "http://127.0.0.1:5173$a")
+    [ "$c" = "200" ] && ok=$((ok + 1))
+  done
+  echo "ASSETS: $ok/6 (200)"
+  [ "$ok" -lt 4 ] && falhas=$((falhas + 1))
+fi
