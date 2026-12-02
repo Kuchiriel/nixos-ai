@@ -62,7 +62,19 @@ def active_sessions():
 
 def idle_sessions():
     try:
-        raw = urllib.request.urlopen("http://127.0.0.1:8091/api/agents", timeout=10).read()
+        # MEDIDO 02/12: a porta :8091 (agent-hub standalone) esta MORTA desde a
+# migracao para o Vite 5173 (0 listeners; as rotas da 8091 davam 000).
+# A rota viva e' /api/agents no 5173 (medido 200). O base vem do
+# agent-config (fonte unica).
+        import sys as _sys, os as _os
+        _REPO = _os.path.expanduser("~/projects/nixos-ai")
+        _sys.path.insert(0, _REPO + "/scripts")
+        try:
+            from agent_config import carregar as _cfg
+            _hub = _cfg().url("agent_hub")
+        except Exception:
+            _hub = "http://127.0.0.1:5173"
+        raw = urllib.request.urlopen(_hub + "/api/agents", timeout=10).read()
         d = json.loads(raw)
         return {a.get("session") for a in d.get("agents", []) if a.get("status") == "idle"}
     except Exception:

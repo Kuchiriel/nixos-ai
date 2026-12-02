@@ -22,7 +22,21 @@ from pathlib import Path
 
 HOME = Path.home()
 REPO = HOME / "projects/nixos-ai"
-HUB = "http://127.0.0.1:8091"
+# MEDIDO 02/12: a porta :8091 (agent-hub standalone) esta MORTA desde a
+# migracao do mission control para o Vite 5173 (0 listeners; as rotas da
+# 8091 davam 000). No Vite as rotas do hub vivem em /legacy/api/* (as
+# /api/* do Vite sao as nativas do SvelteKit: /api/transcript e
+# /api/wake dao 404). A base vem do agent-config (fonte unica) e o
+# prefixo de rota depende da base.
+import sys as _sys
+_sys.path.insert(0, str(REPO / "scripts"))
+try:
+    from agent_config import carregar as _cfg
+    _BASE = _cfg().url("agent_hub")
+except Exception:
+    _BASE = "http://127.0.0.1:5173"
+HUB = _BASE
+ROUTE_PREFIX = "/legacy/api" if ":5173" in _BASE else "/api"
 TOKEN = (HOME / ".config/opencode/agent-hub.token").read_text().strip()
 STATE = HOME / ".local/state/jarvis/fleet-endpoint-sweep"
 DAY = datetime.now().strftime("%Y-%m-%d")
@@ -131,7 +145,7 @@ def consolidate_log(manifest: dict) -> Path:
         sid = e.get("session")
         if not sid:
             continue
-        d = api(f"/api/transcript?session={sid}")
+        d = api(f"{ROUTE_PREFIX}/transcript?session={sid}")
         lines = d.get("lines", [])
         if not lines:
             continue
@@ -142,7 +156,7 @@ def consolidate_log(manifest: dict) -> Path:
     # Descobrir pelo /api/agents evita que o log diario perca conversas.
     day_start = int(datetime.now().replace(hour=0, minute=0, second=0,
                                           microsecond=0).timestamp() * 1000)
-    agents = api("/api/agents").get("agents") or []
+    agents = api(f"{ROUTE_PREFIX}/agents").get("agents") or []
     if isinstance(agents, dict):
         agents = [a for group in agents.values() for a in group]
     for a in agents:
@@ -153,7 +167,7 @@ def consolidate_log(manifest: dict) -> Path:
         m = re.match(r"ses_spawn(\d+)", sid)
         if not m or int(m.group(1)) < day_start:
             continue
-        d = api(f"/api/transcript?session={sid}")
+        d = api(f"{ROUTE_PREFIX}/transcript?session={sid}")
         lines = d.get("lines", [])
         if not lines:
             continue
@@ -195,7 +209,7 @@ def main() -> int:
     done = set()
     if not args.force:
         done = {e.get("provider") for e in manifest.get("spawns", []) if e.get("ok", True)}
-    models = api("/api/models")
+    models = api(f"{ROUTE_PREFIX}/models")
     providers = models.get("providers", [])
     if args.only:
         wanted = {x.strip() for x in args.only.split(",") if x.strip()}
