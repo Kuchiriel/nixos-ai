@@ -499,6 +499,8 @@ def main() -> int:
     apr = {'ts': '', 'melhor': None, 'pares': []}
     apr['canonico'] = None
     apr['promocao'] = ''
+    lfd = {}  # (02/12) inicializado ANTES do try: era atribuido so dentro,
+              # e usado fora (L641) -> UnboundLocalError quando o ramo falha
     try:
         lfd = json.loads(lf.read_text(encoding='utf-8'))
         apr['ts'] = lfd.get('ts', '')
@@ -610,6 +612,8 @@ def main() -> int:
     # lacunas preenchidas (tarefa 274: medido em disco, deducao NUNCA como
     # medido) — card SSR proprio (o lab-gaps.generated.js e de outro sync).
     def _card_lacunas_html(lfd):
+        if not lfd:
+            return ''  # lab-facts ausente: card vazio, sync nao quebra
         alvo = None
         for g in (lfd.get('gates') or []):
             if str(g.get('id', '')).startswith('lacunas-juiz-'):
