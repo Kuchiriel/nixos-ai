@@ -13,7 +13,7 @@ const urlArg = arg("--url", "");
 // migracao do mission control para o Vite 5173 (0 listeners; as rotas da
 // 8091 davam 000). A rota do lab no Vite e' http://127.0.0.1:5173/lab
 // (medido 200). O argumento da CLI continua mandando.
-const routes = urlArg ? [urlArg] : [arg("--route-a", "http://127.0.0.1:5173/lab"), arg("--route-b", "http://127.0.0.1:8091/lab/index.html")];
+const routes = urlArg ? [urlArg] : [arg("--route-a", "http://127.0.0.1:5173/lab"), arg("--route-b", "http://127.0.0.1:5173/lab/index.html")];
 const settleMs = Number(arg("--settle-ms", "4000"));
 const clickSelector = arg("--click-selector", 'a[href="#archVer3d"], [data-target="archVer3d"], #navArchVer3d');
 const selfTest = has("--self-test");
