@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 // diag-navstate.mjs — estilo/posicao REAL da #labNav no /lab (CDP).
-const url = process.argv[2] || "http://127.0.0.1:8091/lab?cb=navstate2";
+// MEDIDO 02/12: a porta :8091 (agent-hub standalone) esta MORTA desde a
+// migracao do mission control para o Vite 5173 (0 listeners; as rotas da
+// 8091 davam 000). A rota do lab no Vite e' http://127.0.0.1:5173/lab
+// (medido 200). O argumento da CLI continua mandando.
+const url = process.argv[2] || "http://127.0.0.1:5173/lab?cb=navstate2";
 const cdp = "http://127.0.0.1:9223";
 async function main() {
   const list = await fetch(cdp + "/json/list").then((r) => r.json());

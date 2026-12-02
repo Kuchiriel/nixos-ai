@@ -10,7 +10,11 @@ function arg(name, fallback) {
   return i >= 0 && argv[i + 1] ? argv[i + 1] : fallback;
 }
 const cdp = arg("--cdp", "http://127.0.0.1:9223").replace(/\/$/, "");
-const url = arg("--url", "http://127.0.0.1:8091/lab");
+// MEDIDO 02/12: a porta :8091 (agent-hub standalone) esta MORTA desde a
+// migracao do mission control para o Vite 5173 (0 listeners; as rotas da
+// 8091 davam 000). A rota do lab no Vite e' http://127.0.0.1:5173/lab
+// (medido 200). O argumento da CLI continua mandando.
+const url = arg("--url", "http://127.0.0.1:5173/lab");
 const beforePath = arg("--out-before", "/tmp/lab-viewport-before.png");
 const afterPath = arg("--out-after", "/tmp/lab-viewport-after.png");
 const targets = ["cenaNascer", "cenaVivo", "machAB", "machArch", "maquina", "galeria"];

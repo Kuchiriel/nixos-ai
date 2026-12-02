@@ -5,7 +5,11 @@ import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
 const cdp = "http://127.0.0.1:9223";
-const url = process.argv[3] || "http://127.0.0.1:8091/lab/index.html";
+// MEDIDO 02/12: a porta :8091 (agent-hub standalone) esta MORTA desde a
+// migracao do mission control para o Vite 5173 (0 listeners; as rotas da
+// 8091 davam 000). A rota do lab no Vite e' http://127.0.0.1:5173/lab
+// (medido 200). O argumento da CLI continua mandando.
+const url = process.argv[3] || "http://127.0.0.1:5173/lab/index.html";
 const outDir = process.argv[2] || "/tmp/lab-cdp-owner-visual";
 const width = 1920;
 const height = 1080;
