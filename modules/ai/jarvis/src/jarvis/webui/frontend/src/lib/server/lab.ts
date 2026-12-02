@@ -192,7 +192,17 @@ export function labCurva() {
     const delta = p.delta_A_menos_B;
     if (delta === undefined || delta === null) continue;
     const seed = ev.includes('s50') ? 's50' : ev.includes('s42') ? 's42' : '?';
-    pontos.push({ tamanho, seed, delta, ts: p.ts || '', evento: p.event || '' });
+    pontos.push({ tamanho, seed, delta, ts: p.ts || '', evento: p.event || '', consolidado: false });
+  }
+  // Consolidações multi-semente em lf.gates: o estado atual, não só o par antigo.
+  const incluidos = new Set(pontos.map(p => p.evento));
+  for (const g of lf.gates || []) {
+    const id = String(g.id || '');
+    if (!id.includes('d1216') || !id.includes('consolid')) continue;
+    const delta = g.delta_medio_vs_B ?? g.value?.delta_medio_vs_B;
+    if (delta === undefined || delta === null || incluidos.has(id)) continue;
+    pontos.push({ tamanho: 'd1216', seed: 'consolidado-4', delta, ts: g.ts || lf.ts || '', evento: id, consolidado: true });
+    incluidos.add(id);
   }
   return {
     ts: lf.ts || '', pontos, piso_ruido: 0.0012,
