@@ -1237,7 +1237,29 @@ if (req.method === 'GET' && url.pathname.indexOf('..') < 0) {
         const seed = /s50/.test(ev) ? 's50' : /s42/.test(ev) ? 's42' : '?';
         pontos.push({ tamanho: tam, seed, delta: d, ts: p.ts || '', evento: p.event || '' });
       }
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+            // gates com consolidacao multi-semente (s52/s53/juizo-4sementes): a curva
+      // precisa do estado ATUAL, nao so do primeiro par por tamanho
+      for (const g of (lf.gates || [])) {
+        // (02/12) schema-tolerant: as consolidacoes (juizo-4sementes etc.) guardam
+        // os campos no TOPO do gate (value:null) — ler topo E value.
+        const v = g.value || g;
+        const d = v.delta_medio !== undefined ? v.delta_medio
+                 : (v.delta_medio_vs_B !== undefined ? v.delta_medio_vs_B : v.delta);
+        if (d === undefined || d === null) continue;
+        const id = String(g.id || '');
+        let tam = '?';
+        if (/d1216|1216/.test(id)) tam = 'd1216';
+        else if (/d704|704/.test(id)) tam = 'd704';
+        else if (/d320|320/.test(id)) tam = 'd320';
+        let seed = '?';
+        if (/s52/.test(id)) seed = 's52';
+        else if (/s53/.test(id)) seed = 's53';
+        else if (/s50/.test(id)) seed = 's50';
+        else if (/4sementes|consolidada/.test(id)) seed = '4 sementes';
+        pontos.push({ tamanho: tam, seed: seed, delta: Math.round(d * 10000) / 10000,
+                      ts: g.ts || '', evento: id, consolidado: true });
+      }
+res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify({ ts: lf.ts || '', pontos, piso_ruido: 0.0012,
         gate_promocional: { val: 1.4058, acc: 0.6267, cruzado: false },
         leitura: 'delta val batch1 - batch8 · verde = mais passos rendem mais · vermelho = passos maiores rendem mais' }));
