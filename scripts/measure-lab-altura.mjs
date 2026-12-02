@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // measure-lab-altura.mjs — mede a ALTURA da pagina do /lab e a posicao das
 // 3 cenas + nav no DOM real (CDP). Uso:
-//   node scripts/measure-lab-altura.mjs --url 'http://127.0.0.1:8091/lab?cb=x'
+//   node scripts/measure-lab-altura.mjs --url 'http://127.0.0.1:5173/lab?cb=x'
+// MEDIDO 02/12: a :8091 esta MORTA (Vite 5173); exemplo atualizado.
 // 29/11 19:00Z: NUNCA reusar target (medicao ia parar em documento velho) —
 // cria target novo, navega, mede e fecha no exit. Cache off.
 import { argv, stdout } from "node:process";
