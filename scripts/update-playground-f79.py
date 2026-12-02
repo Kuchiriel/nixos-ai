@@ -79,7 +79,11 @@ for i, blk in enumerate(re.findall(r"<script>(.*?)</script>", s2, re.S)):
         raise SystemExit(3)
 
 FACTS.write_text(json.dumps(facts, indent=2) + "\n", encoding="utf-8")
-html = subprocess.run(["curl", "-s", "-m", "20", "http://127.0.0.1:8091/lab"],
+# MEDIDO 02/12: a porta :8091 (agent-hub standalone) esta MORTA desde a
+# migracao do mission control para o Vite 5173 (0 listeners; as rotas da
+# 8091 davam 000). A rota do lab no Vite e' http://127.0.0.1:5173/lab
+# (medido 200).
+html = subprocess.run(["curl", "-s", "-m", "20", "http://127.0.0.1:5173/lab"],
                       capture_output=True, text=True).stdout
 finish("atualizado", {"backup": str(backup), "val": entry["val"],
                       "acc": entry["acc"], "params_M": entry["params"],

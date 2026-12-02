@@ -291,11 +291,20 @@ def snmp_sysdescr(ip: str, community: str = "public", timeout: float = 1.5) -> s
 
 def hub_agents() -> list[dict]:
     tok_file = HOME / ".config/opencode/agent-hub.token"
-    if not tok_file.exists():
-        return []
-    tok = tok_file.read_text().strip()
-    req = urllib.request.Request("http://127.0.0.1:8091/api/agents",
-                                 headers={"x-agent-hub-token": tok})
+    tok = tok_file.read_text().strip() if tok_file.exists() else ""
+    # MEDIDO 02/12: a porta :8091 (agent-hub standalone) esta MORTA desde a
+    # migracao do mission control para o Vite 5173 (0 listeners; as rotas
+    # da 8091 davam 000). A base vem do agent-config (fonte unica) e o
+    # token deixou de ser pre-condicao (/api/agents responde 200 SEM token).
+    import os as _os, sys as _sys
+    _sys.path.insert(0, str(Path.home() / "projects/nixos-ai/scripts"))
+    try:
+        from agent_config import carregar as _cfg
+        _base = _cfg().url("agent_hub")
+    except Exception:
+        _base = "http://127.0.0.1:5173"
+    _headers = {"x-agent-hub-token": tok} if tok else {}
+    req = urllib.request.Request(_base + "/api/agents", headers=_headers)
     try:
         with urllib.request.urlopen(req, timeout=6) as r:
             d = json.loads(r.read())
