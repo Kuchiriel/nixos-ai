@@ -1,5 +1,10 @@
 # Laboratório A/B (dungeon × modelos) — mapa e contrato
 
+> **MEDIDO 02/12**: a porta `:8091` (agent-hub standalone) está **morta** desde a
+> migração do mission control para o Vite `:5173` (0 listeners; as rotas da 8091
+> davam 000). As rotas do hub no Vite vivem em **`/legacy/api/*`** — as `/api/*`
+> do Vite são as nativas do SvelteKit (`/api/transcript` e `/api/wake` dão 404).
+
 Tudo aqui roda no host `nitro-v15` (Linux). O celular (Termux) só **comanda**
 por SSH; nenhum processo do laboratório roda no celular.
 
@@ -34,7 +39,7 @@ Do celular: `lab status` (wrapper em `~/bin/lab`, mesma CLI).
 | `scripts/prova_checkers.py` | valida os 3 checkers (referência deve passar, baseline falhar) | repo |
 | `modules/ai/jarvis/src/nightwatch/dungeon.py` | tarefas, níveis, fila | repo |
 | `modules/ai/jarvis/src/nightwatch/harness.py` | execução; fallback de arquivo inteiro | repo |
-| `scripts/agent-hub.mjs` + `-ui.html` | mission control (porta 8091) | repo |
+| `scripts/agent-hub.mjs` + `-ui.html` | mission control (porta 5173, Vite) | repo |
 | `logs/ab_loop/results.jsonl` | histórico de medições | host (dado) |
 | `~/.local/state/jarvis/nightwatch/ab_loop.control` | canal de comando do painel | host (runtime) |
 

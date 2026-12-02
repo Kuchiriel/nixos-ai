@@ -1,11 +1,23 @@
 # HANDOFF — Lab 3D da arquitetura (28/11)
 
+> **MEDIDO 02/12 (3D)**: o comando acima apontava para `/lab`, que HOJE nao
+> tem o 3D (medido: `/lab` = 26.798 B com **0** marcadores `lab3dCanvas` /
+> `id="lab3d"`), enquanto o 3D vive em `/lab-arquitetura` (medido: 335.510 B,
+> `lab3dCanvas` = 1, `id="lab3d"` = 1). O comando foi corrigido e testado:
+> agora devolve **1**. Quem mede o 3D de verdade e' `node scripts/lab-3d-check.js`
+> (medido: 52 stages, pecas por cena min 54 / max 54, total 2808 pecas, 0 falhas).
+
+> **MEDIDO 02/12**: a porta `:8091` (agent-hub standalone) está **morta** desde a
+> migração do mission control para o Vite `:5173` (0 listeners; as rotas da 8091
+> davam 000). As rotas do hub no Vite vivem em **`/legacy/api/*`** — as `/api/*`
+> do Vite são as nativas do SvelteKit (`/api/transcript` e `/api/wake` dão 404).
+
 > Para outro agente retomar sem contexto: leia isto, depois `~/ai-mesh/docs/night-shift.md`
 > (bloco `## PROXIMA`) e `~/ai-mesh/docs/lab-3d-maquina-2026-11-28.md`.
 
 ## Estado entregue
 
-`/lab` no host nitro-v15 (porta 8091, `agent-hub.mjs`) abre com:
+`/lab-arquitetura` no host nitro-v15 (porta **5173**, Vite) abre com:
 1. **Máquina 2D isométrica** — 27 peças clicáveis, 21 setas, vista explodida
    do bloco, memória KV, timelapse de 8 marcos.
 2. **Máquina 3D** — Three.js r158 self-hosted, órbita/zoom, `Raycaster`,
@@ -39,7 +51,7 @@ Módulos novos só entram se eu integrar colando o conteúdo no HTML.
 timeout 120 ssh -6 -o ConnectTimeout=8 nixos@fd7a:115c:a1e0::7f01:64bd '<comando>'
 
 # verificar o lab sem navegador
-curl -s http://127.0.0.1:8091/lab | grep -c 'id="lab3dCanvas"'
+curl -s http://127.0.0.1:5173/lab-arquitetura | grep -c 'lab3dCanvas'
 
 # validar a cena 3D com THREE real + renderer mockado
 timeout 150 ssh -6 -o ConnectTimeout=8 nixos@fd7a:115c:a1e0::7f01:64bd 'node /tmp/lab3d_validate.js'

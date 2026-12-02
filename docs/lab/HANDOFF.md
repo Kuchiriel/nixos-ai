@@ -1,5 +1,10 @@
 # HANDOFF — laboratório A/B (atualizado 17/11, 07:00 -03)
 
+> **MEDIDO 02/12**: a porta `:8091` (agent-hub standalone) está **morta** desde a
+> migração do mission control para o Vite `:5173` (0 listeners; as rotas da 8091
+> davam 000). As rotas do hub no Vite vivem em **`/legacy/api/*`** — as `/api/*`
+> do Vite são as nativas do SvelteKit (`/api/transcript` e `/api/wake` dão 404).
+
 > **Para quem chega agora (humano ou modelo):** leia esta página inteira,
 > depois rode `scripts/lab.sh status` e `scripts/lab.sh doctor`. Não invente
 > um caminho novo antes de fechar o diagnóstico. O histórico completo do dia
@@ -9,7 +14,7 @@
 
 - `scripts/ab_loop.sh` (PID no `~/.local/state/jarvis/nightwatch/ab_loop.pid`)
   mede 3 braços × 3 níveis, em ciclo: **bonsai**, **mtp**, **api** (remoto).
-- `agent-hub.service` (user, porta 8091) serve o mission control; a aba
+- `mission-control-vite.service` (user, porta **5173**) serve o mission control; a aba
   **laboratório A/B** tem matriz modelo × nível, VRAM ao vivo e botões.
 - O residente da casa (`llama-uncensored-4b.service`, `:8092`) é **emprestado**
   ao laboratório por ciclo e devolvido no fim (`llm-swap.sh takeover|release`).
@@ -63,7 +68,7 @@ scripts/lab.sh doctor
 ```
 
 Ele (a) roda `prova_checkers.py` — referência BFS tem de aprovar 5/5 nos três
-níveis; (b) confere loop vivo; (c) conta `ck=v3`; (d) confere o hub na 8091.
+níveis; (b) confere loop vivo; (c) conta `ck=v3`; (d) confere o hub na 5173.
 
 Se `doctor` falhar, **pare**: medir com checker quebrado é pior que não medir.
 
