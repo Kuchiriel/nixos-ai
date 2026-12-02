@@ -124,7 +124,10 @@ class AgentConfig:
 
     @property
     def HUB_URL(self) -> str:
-        return self.ambiente.get("AGENT_HUB_URL", "http://127.0.0.1:8091")
+        # MEDIDO 02/12: a porta :8091 (agent-hub standalone) esta MORTA desde a
+        # migracao do mission control para o Vite 5173 (0 listeners; as
+        # rotas da 8091 davam 000). Fallback corrigido para 5173.
+        return self.ambiente.get("AGENT_HUB_URL", "http://127.0.0.1:5173")
 
     @property
     def COORD_URL(self) -> str:

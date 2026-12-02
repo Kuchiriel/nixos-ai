@@ -14,7 +14,17 @@ SRC = REPO / "modules" / "ai" / "jarvis" / "src"
 if str(SRC) not in sys.path:
     sys.path.insert(0, str(SRC))
 
-HUB = "http://127.0.0.1:8091"
+# MEDIDO 02/12: a porta :8091 (agent-hub standalone) esta MORTA desde a
+# migracao do mission control para o Vite 5173 (0 listeners; as rotas da
+# 8091 davam 000). A base vem do agent-config (fonte unica) com fallback.
+import sys as _sys, os as _os
+_REPO = _os.path.expanduser("~/projects/nixos-ai")
+_sys.path.insert(0, _REPO + "/scripts")
+try:
+    from agent_config import carregar as _cfg
+    HUB = _cfg().url("agent_hub")
+except Exception:
+    HUB = "http://127.0.0.1:5173"
 TOKEN = "6a15e1087f49ec29b5c701bb6fe9ffba55a61c56c6cb27b1"
 
 def http_get(path):
