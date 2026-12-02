@@ -5,6 +5,7 @@ lr_ttt ∈ {0.001,0.01,0.1} × steps {2,10,50}. Reset do checkpoint por braço,
 next-token chunk-wise, somente ff.2, hash dos demais parâmetros. NaN/inf interrompe
 o braço. NÃO escala 160k e NÃO promove; gate global inalterado.
 """
+import argparse
 import datetime
 import hashlib
 import json
@@ -39,6 +40,12 @@ def next_token_loss(model, x, y):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--lrs', default='0.001,0.01,0.1')
+    ap.add_argument('--steps', default='2,10,50')
+    ap.add_argument('--out', default=str(OUT))
+    a = ap.parse_args()
+    out = Path(a.out)
     torch.set_num_threads(16)
     st = json.loads(STATS.read_text())
     vocab = int(st['vocab'])
@@ -51,8 +58,8 @@ def main():
     hold_x = torch.tensor(np.asarray(val[:SEQ]), dtype=torch.long).unsqueeze(0)
     hold_y = torch.tensor(np.asarray(val[1:SEQ + 1]), dtype=torch.long).unsqueeze(0)
     rows = []
-    for lr in (0.001, 0.01, 0.1):
-        for steps in (2, 10, 50):
+    for lr in [float(x) for x in a.lrs.split(",")]:
+        for steps in [int(x) for x in a.steps.split(",")]:
             t0 = time.time()
             torch.manual_seed(SEED)
             model = ScaleLM(vocab, D, 'ngpt_only').cpu()
@@ -129,8 +136,8 @@ def main():
         'arms_ok': len(valid), 'arms_total': len(rows),
         'scale_160k': False, 'promoted': False, 'gate_global': 'val<=1,4058 e acc>=0,6267',
     }
-    OUT.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
-    print('RESULT ' + json.dumps({'arms_ok': len(valid), 'arms_total': len(rows), 'best': best, 'output': str(OUT)}, ensure_ascii=False), flush=True)
+    out.write_text(json.dumps(result, ensure_ascii=False, indent=2) + '\n')
+    print('RESULT ' + json.dumps({'arms_ok': len(valid), 'arms_total': len(rows), 'best': best, 'output': str(out)}, ensure_ascii=False), flush=True)
 
 
 if __name__ == '__main__':
