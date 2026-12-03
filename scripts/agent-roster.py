@@ -645,9 +645,33 @@ def cmd_claim(args) -> int:
               "agente, ou use --window/--pid para claim manual",
               file=sys.stderr)
         return 2
+
+    # --- sessao explicita vs auto-detect ---
+    explicit_session = (getattr(args, "session", "") or "").strip()
+    if explicit_session:
+        if not explicit_session.startswith("ses_"):
+            print(f"agent-roster: --session deve começar com 'ses_' (recebido: {explicit_session})", file=sys.stderr)
+            return 6
+        session = explicit_session
+    else:
+        # Auto-detect: env -> ppid walk (mesma logica de own_window)
+        session = own.get("session", "") if own else ""
+        if not session:
+            print("agent-roster: nao foi possivel auto-detectar sessao; use --session explícito", file=sys.stderr)
+            return 7
+
+    # --- validacao: sessao duplicada ---
     with _Lock():
         data = load()
         agents = data["agents"]
+        for e in agents:
+            if e.get("session") == session and e["name"] != args.name:
+                if not getattr(args, "force", False):
+                    print(f"agent-roster: SESSAO DUPLICADA — '{e['name']}' ja usa sessao {session} — use --force para forçar (duas identidades na mesma sessao corrompem wake/entrega)", file=sys.stderr)
+                    return 8
+                else:
+                    print(f"agent-roster: AVISO — forçando claim com sessao duplicada ({e['name']} tambem usa {session})", file=sys.stderr)
+
         for e in agents:
             # (07/11) O re-claim do PROPRIO nome tinha que ser possível: sem
             # --force, nao dava para atualizar codinome/aliases/contexto de um
@@ -765,9 +789,9 @@ def cmd_claim(args) -> int:
             "repo": args.repo or "",
             "files": args.files or [],
             "note": args.note or "",
-            "window": own["address"],
-            "pid": own["pid"],
-            "session": own.get("session", ""),
+            "window": own["address"] if own else "",
+            "pid": own["pid"] if own else 0,
+            "session": session,
             "claimed_at": int(time.time()),
             # (15/11) prova de vida do claim: `claimed_at` e' o inicio,
             # `heartbeat_at` e' a ultima renovacao (ver cmd_list).
@@ -1059,8 +1083,10 @@ def main() -> int:
     p.add_argument("--task", default="",
                    help="tarefa atual: sugere MBTI/persona via team.persona_for_task "
                         "(só preenche se --mbti/--persona não forem informados)")
+    p.add_argument("--session", default="",
+                   help="session ID explícita (ses_...). OBRIGATÓRIO para evitar herdar sessao do processo ancestral (ex: servidor opencode). Se omitido, tenta auto-detectar via env OPENCODE_SESSION_ID/OPENCODE_PID ou walk de ppid.")
     p.add_argument("--force", action="store_true",
-                   help="assume mesmo com colisão de arquivos")
+                   help="assume mesmo com colisão de arquivos OU sessao duplicada")
     p.set_defaults(func=cmd_claim)
 
     p = sub.add_parser("release", help="libera a claim")
