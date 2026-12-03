@@ -74,17 +74,49 @@ FAILED_FILES = [
     "/home/nixos/Books/papers/frontier-2026-11-27/alien-testados-nao-serviu.md",
 ]
 
+# (03/12) os registros por frente vivem em alien-registros/*.md (loop-mini family,
+# dory two-point, braco C, piso real, core). Antes NAO entravam no filtro: o
+# sampler bloqueava 11 termos e ignorava 'molt-kv'/'ternario' documentados la.
+FAILED_DIRS = [
+    "/home/nixos/Books/papers/alien-registros",
+]
+
 def failed_filter():
-    """Le o registro canônico de TESTADO-NAO-SERVIU e devolve (termos, motivos, fonte)."""
-    fp = next((Path(x) for x in FAILED_FILES if Path(x).exists()), None)
-    if fp is None:
+    """Le o registro canônico de TESTADO-NAO-SERVIU e devolve (termos, motivos, fonte).
+
+    03/12: passou a somar TODOS os arquivos de alien-registros/ (registro por
+    frente) e a descartar cabecalho/boilerplate dos motivos — antes o filtro
+    lia so 1 arquivo e devolvia 6 linhas que eram titulo/secao, nao motivo.
+    """
+    fps = [Path(x) for x in FAILED_FILES if Path(x).exists()]
+    for d in FAILED_DIRS:
+        dp = Path(d)
+        if dp.is_dir():
+            fps += sorted(dp.glob("alien-testados-*.md"))
+    if not fps:
         return [], [], None
-    txt = fp.read_text(encoding="utf-8", errors="replace").lower()
+    txt = "\n".join(f.read_text(encoding="utf-8", errors="replace")
+                     for f in fps).lower()
     termos = ["cma", "curriculum", "ngpt_only", "molt-kv", "flt", "tensorio", "ternario",
               "ttt", "two-point", "dory", "loop-mini", "floodgate", "tala", "wsd"]
     ativos = [t for t in termos if t in txt]
-    motivos = [l.strip()[:110] for l in txt.splitlines() if "falsificado" in l or "nao serviu" in l or "não serviu" in l][:8]
-    return ativos, motivos, str(fp)
+    ruido = ("nunca sugerir", "checar", "registro para o alien-sampling",
+             "sugerir varia", "falsificado / nao serviu", "falsificado / não serviu",
+             "## falsificado", "testado e nao serviu", "testado e não serviu")
+    motivos = []
+    for l in txt.splitlines():
+        l = l.strip()
+        if not l or l.startswith("#") or l.startswith("//"):
+            continue
+        if not ("falsificado" in l or "nao serviu" in l or "não serviu" in l
+                or "invalido" in l or "inválido" in l):
+            continue
+        if any(l.startswith(r) or r in l[:40] for r in ruido):
+            continue
+        motivos.append(l[:110])
+        if len(motivos) >= 8:
+            break
+    return ativos, motivos, str(fps[0]) + (" (+%d)" % (len(fps) - 1) if len(fps) > 1 else "")
 
 
 def main():
